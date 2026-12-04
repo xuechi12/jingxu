@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>镜叙 2.0 · 衣橱、形象与服务</title>
+<meta name="description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴、服务预约与匿名灵感广场。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="镜叙">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
+<meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="assets.css"></noscript>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#F4F1E9">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="assets/icons/icon-192.png">
+</head>
+<body>
+<div class="stage">
+<div class="phone" id="phone">
+  <div class="statusbar"><span class="mono">9:41</span><span class="right"><span class="sb-dot"></span><span class="sb-dot"></span><span class="sb-dot"></span></span></div>
+
+  <main class="app" id="app">
+
+    <!-- 00 welcome -->
+    <section class="view active" id="v-welcome">
+      <div class="welcome welcomeNew">
+        <div class="veil"></div>
+        <div class="wart" aria-hidden="true">
+          <svg viewBox="0 0 360 380" fill="none" stroke="#1B1A17" stroke-width="1" stroke-linecap="round">
+            <g class="wrail">
+              <path d="M30 64H330" stroke-opacity=".45"/>
+              <path d="M30 64v-7M330 64v-7" stroke-opacity=".35"/>
+            </g>
+            <g class="wgar wg1">
+              <circle cx="104" cy="58" r="3.2" stroke-opacity=".55"/>
+              <path d="M104 61v5M94 66h20M104 66l-14 12M104 66l14 12" stroke-opacity=".7"/>
+              <path d="M104 78l-9 20 9 11 9-11z" fill="#E9E2D3" fill-opacity=".95" stroke-opacity=".6"/>
+              <path d="M90 84l-12 9-6 76 12 4 6-64z" fill="#E9E2D3" fill-opacity=".9"/>
+              <path d="M118 84l12 9 6 76-12 4-6-64z" fill="#E9E2D3" fill-opacity=".9"/>
+              <path d="M86 86l-2 104q21 7 40 0l-2-104" fill="#E9E2D3" fill-opacity=".95"/>
+              <path d="M78 158h52" stroke-opacity=".28"/>
+            </g>
+            <g class="wgar wg2">
+              <circle cx="180" cy="58" r="3.2" stroke-opacity=".55"/>
+              <path d="M180 61v5M170 66h20M180 66l-12 11M180 66l12 11" stroke-opacity=".7"/>
+              <path d="M168 77l-4 8-3 40q19 6 38 0l-3-40-4-8z" fill="#DFD7C7" fill-opacity=".95"/>
+              <path d="M161 125l-11 105q30 10 60 0l-11-105" fill="#DFD7C7" fill-opacity=".95"/>
+              <path d="M162 162h36" stroke-opacity=".25"/>
+            </g>
+            <g class="wgar wg3">
+              <circle cx="256" cy="58" r="3.2" stroke-opacity=".55"/>
+              <path d="M256 61v5M246 66h20M256 66l-12 11M256 66l12 11" stroke-opacity=".7"/>
+              <path d="M244 84l-12 11 4 52 10-3z" fill="#F4EFE2" fill-opacity=".95"/>
+              <path d="M268 84l12 11-4 52-10-3z" fill="#F4EFE2" fill-opacity=".95"/>
+              <path d="M244 84l-3 4v112h30v-112l-3-4" fill="#F4EFE2" fill-opacity=".95"/>
+              <path d="M256 77l-8 11 8 8 8-8z" fill="#F4EFE2" fill-opacity=".95" stroke-opacity=".55"/>
+              <path d="M256 96v88" stroke-opacity=".22"/>
+              <circle cx="256" cy="120" r="1.2" stroke-opacity=".45"/><circle cx="256" cy="142" r="1.2" stroke-opacity=".45"/>
+            </g>
+            <path d="M84 292h192" stroke-opacity=".14"/>
+            <ellipse cx="180" cy="300" rx="86" ry="6" stroke-opacity=".1"/>
+            <circle class="accentdot" cx="104" cy="158" r="2" fill="#7B3B33" stroke="none"/>
+          </svg>
+        </div>
+        <div class="brand">
+          <div class="mark">镜叙</div>
+          <div class="tag">JINGXU · 衣橱、天气、今天</div>
+        </div>
+        <div class="bottom">
+          <div class="line">你有的衣服，<br>够你今天穿。</div>
+          <button class="btn btn-primary" data-go="auth">开始</button>
+          <button class="wlogin" data-act="openLogin">已有账号，登录</button>
+          <div class="foot">内测版 2.0 · 资料只存在这台设备</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 00 auth -->
+    <section class="view" id="v-auth">
+      <div class="authbox">
+        <button class="authback" data-act="authBack" aria-label="返回">‹</button>
+        <div class="authmark">镜叙</div>
+        <div class="eyebrow" style="margin-top:14px">邀请制内测</div>
+        <h1 id="authTitle">先认识一下</h1>
+        <p class="sub" id="authSub">只用来找回你的衣橱。手机号不会出现在社区里。</p>
+        <div class="seg" id="authSeg">
+          <button class="on" data-authmode="reg">注册</button>
+          <button data-authmode="login">登录</button>
+        </div>
+        <div class="field">
+          <label>手机号</label>
+          <div class="inputrow"><span class="pre">+86</span><input id="authPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel"></div>
+        </div>
+        <div class="field">
+          <label>验证码</label>
+          <div class="inputrow"><input id="authCode" inputmode="numeric" maxlength="4" placeholder="4 位数字"><button class="send" id="sendCode" data-act="sendCode">发送验证码</button></div>
+        </div>
+        <div class="agree">
+          <button class="cbox" id="agreeBox" data-act="agree" aria-label="同意社区公约"></button>
+          <div>我已阅读并同意 <button class="lnk" data-sheet="rules">《社区公约》</button> 和 <button class="lnk" data-go="privacy">《隐私说明》</button></div>
+        </div>
+        <button class="btn btn-primary" id="authSubmit" style="margin-top:20px;width:100%" data-act="authSubmit">注册并开始</button>
+        <button class="authskip" data-act="authSkip">先看看，不注册</button>
+        <div class="afoot">内测版 · 仅限受邀成员 · 不评价长相</div>
+      </div>
+    </section>
+
+    <!-- 00b community quiz -->
+    <section class="view" id="v-quiz">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">社区公约 · 三题</div>
+      <h1>先答三题<br>再开口</h1>
+      <p class="sub">三个场景，答完就知道这里能说什么、不能说什么。</p>
+      <div id="quizBody"></div>
+    </section>
+
+    <!-- 01 guide 1 -->
+    <section class="view" id="v-guide1">
+      <div class="eyebrow">01 / 03</div>
+      <h1>先说<br>不用做的事</h1>
+      <p class="sub">开始只需要十件。先把最常穿的放进来，别的以后再说。</p>
+      <div style="margin-top:22px">
+        <div class="rule"><b>01</b><h3>不用一次建完整</h3><p>十件就能开始，剩下的慢慢补。没拍完也不会被卡住。</p></div>
+        <div class="rule"><b>02</b><h3>不用被评分</h3><p>不评价长相，也没有排行榜。不评价长相，也不评价身材。</p></div>
+        <div class="rule"><b>03</b><h3>不用公开</h3><p>衣橱默认私密。求助是临时的，24 小时后自动收回。</p></div>
+      </div>
+      <div class="bottomdock"><button class="btn btn-primary" data-go="guide2">继续</button></div>
+    </section>
+
+    <!-- 02 guide 2 -->
+    <section class="view" id="v-guide2">
+      <div class="eyebrow">02 / 03</div>
+      <h1>今天想看起来<br>怎样？</h1>
+      <p class="sub">同一件衣服，换个状态，搭配会不一样。选一个更接近今天的。</p>
+      <div class="tonegrid" id="toneGrid">
+        <button class="tone on" data-tone="松弛"><div class="tt">松弛</div><div class="td">棉麻、灰调、宽一点的裤腿</div></button>
+        <button class="tone" data-tone="利落"><div class="tt">利落</div><div class="td">衬衫、直线、黑与米</div></button>
+        <button class="tone" data-tone="温柔"><div class="tt">温柔</div><div class="td">针织、裙装、暖一点的色</div></button>
+        <button class="tone" data-tone="有精神"><div class="tt">有精神</div><div class="td">有结构的肩线，露一点脚踝</div></button>
+      </div>
+      <div class="bottomdock"><button class="btn btn-primary" data-go="guide3">继续</button></div>
+    </section>
+
+    <!-- 03 guide 3 -->
+    <section class="view" id="v-guide3">
+      <div class="eyebrow">03 / 03</div>
+      <h1>先放<br>十件进来</h1>
+      <p class="sub">不用拍完。十件常穿的就够跑出第一套。</p>
+      <div class="slots" id="slots"></div>
+      <button class="btn btn-ghost" style="margin-top:18px" data-act="fillSlots">从相册导入十件</button>
+      <div class="bottomdock">
+        <button class="btn btn-primary" data-go="home">看今天这套</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-go="home">先跳过，随便逛逛</button>
+      </div>
+    </section>
+
+    <!-- 04 home -->
+    <section class="view with-tab" id="v-home">
+      <div class="betabar"><span>镜叙 2.0 内测</span><span>所有预约与发布仅在本机演示</span></div>
+      <div class="eyebrow" id="homeDate">12.03 · 周四</div>
+      <h1>今天，穿这一套。</h1>
+      <p class="sub" id="homeSub">深圳 · 通勤 · 想看起来松弛</p>
+      <div class="dayrow">
+        <button class="daytemp" data-sheet="weather" style="background:none;border:0"><b>22°</b><span>多云 · 湿度 61%</span></button>
+        <button class="luck" data-sheet="luck"><span class="sw"></span>今日幸运色 · 雾灰 <i>›</i></button>
+      </div>
+      <div class="chips" id="moodChips">
+        <button class="chip on" data-mood="松弛">松弛</button>
+        <button class="chip" data-mood="利落">利落</button>
+        <button class="chip" data-mood="温柔">温柔</button>
+        <button class="chip" data-mood="有精神">有精神</button>
+      </div>
+
+      <div class="look" id="lookCard"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="wearBtn" data-act="wear">今天穿这套 · 记一笔</button>
+        <div class="btn-row">
+          <button class="btn btn-ghost" data-act="reroll">换一套</button>
+          <button class="btn btn-ghost" data-sheet="swap">换一件</button>
+        </div>
+      </div>
+
+      <div class="ritual" id="ritual">
+        <div class="step done" id="s1"><b>01</b><span>推荐一套</span></div>
+        <div class="step" id="s2"><b>02</b><span>穿出门</span></div>
+        <div class="step" id="s3"><b>03</b><span>回来记一笔</span></div>
+      </div>
+      <div class="ritual-line"><i><b id="ritualFill"></b></i></div>
+      <div class="wearreceipt" id="wearReceipt"></div>
+
+      <button class="weeklink" data-go="beauty" id="groomLink">
+        <div><b>今日打理 · 低马尾 + 通勤裸妆</b><span>按这套的圆领和材质配的。换一套，这里也会跟着换。</span></div>
+        <em>›</em>
+      </button>
+
+      <div class="todaypage">
+        <div class="lbl">今日记录 · 037</div>
+        <p class="quote">灰色针织第 15 次出门。<br>黑西裤第 23 次。</p>
+        <div class="from">四件都来自你的衣橱 · 今天不用再想</div>
+        <div class="more">
+          <button data-act="prevPage">翻到昨天</button>
+          <button data-go="atlas">看本月图鉴</button>
+        </div>
+      </div>
+
+      <button class="weeklink" data-go="weekplan">
+        <div><b>本周还有 2 个场合没排</b><span>周五汇报 · 周六见朋友。先用衣橱里有的。</span></div>
+        <em>›</em>
+      </button>
+    </section>
+
+    <!-- 05 wardrobe -->
+    <section class="view with-tab" id="v-wardrobe">
+      <div class="wtop"><div class="eyebrow">衣橱</div><button class="wmeta" data-sheet="cats">分类管理</button></div>
+      <div class="wnamerow">
+        <h1 id="wTitle">我的衣橱</h1>
+        <button class="wrename" data-sheet="rename" aria-label="编辑衣橱名字">改名</button>
+      </div>
+      <div class="wsearchrow">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8B8577" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+          <input id="wSearch" placeholder="搜颜色、品类">
+        </div>
+        <button class="wround" data-sheet="filter" aria-label="筛选">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
+        <button class="wround solid" data-sheet="add" aria-label="添加衣服">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="catbar" id="wCats"></div>
+      <div class="subbar" id="wSubs" style="display:none"></div>
+      <div class="wtools">
+        <button class="primary" data-go="builder">搭一套</button>
+        <button class="wtoolghost" data-go="board">拖一件，自动配</button>
+      </div>
+      <div class="closet">
+        <div class="closet-top"><span>全部单品</span><span style="display:flex;align-items:center"><button class="closetmode" data-sheet="sort">排序</button><button class="closetmode" id="closetMode" data-act="toggleCloset">全部展开</button></span></div>
+        <div class="wgrid" id="wGrid"></div>
+      </div>
+      <button class="mirrorfoot" data-sheet="service">
+        <span>衣橱服务 · 改衣 / 洗护 / 修补</span>
+        <span>预约意向 ›</span>
+      </button>
+    </section>
+
+    <!-- 06 item -->
+    <section class="view" id="v-item">
+      <button class="back" data-go="wardrobe">‹ 衣橱</button>
+      <div id="itemBody"></div>
+    </section>
+
+    <!-- 07 mutual -->
+    <section class="view with-tab" id="v-mutual">
+      <div class="eyebrow">服务与灵感</div>
+      <h1>先问人，再决定。</h1>
+      <p class="sub">需要专业帮助，或只是想听听别人的眼光。默认匿名，只公开你勾选的那几件。</p>
+      <div class="seg" id="mSeg">
+        <button class="on" data-seg="square">匿名声援</button>
+        <button data-seg="buddy">找服务</button>
+      </div>
+      <div id="buddyPane" style="display:none"></div>
+      <div id="squarePane"></div>
+    </section>
+
+    <!-- 08 request detail -->
+    <section class="view" id="v-request">
+      <button class="back" data-back>‹ 一起挑</button>
+      <div id="requestBody"></div>
+    </section>
+
+    <!-- 07b builder -->
+    <section class="view" id="v-builder" style="padding-bottom:16px">
+      <button class="back" data-go="wardrobe">‹ 衣橱</button>
+      <div class="eyebrow" style="margin-top:18px">自己搭一套</div>
+      <h1>从你的衣橱里<br>挑一套</h1>
+      <p class="sub">一行选一件。裙子选了，上装和下装会自动让位。至少三件才能生成。</p>
+      <div id="buildBody"></div>
+      <div class="builddock">
+        <button class="btn btn-ghost" data-act="buildClear">清空</button>
+        <button class="btn btn-primary" id="buildGo" data-act="buildMake">生成 Look 卡 · 0 件</button>
+      </div>
+    </section>
+
+    <!-- 07c look card -->
+    <section class="view" id="v-lookcard">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">你的 Look 卡</div>
+      <div id="lookCardBody"></div>
+      <div class="dock" style="margin-top:22px">
+        <button class="btn btn-primary" id="saveLookBtn" data-act="saveLook">存进图鉴</button>
+        <button class="btn btn-ghost" data-act="editLook">改一搭</button>
+      </div>
+    </section>
+
+    <!-- 09 me -->
+    <!-- 08a post detail -->
+    <section class="view" id="v-post">
+      <button class="back" data-back>‹ 返回</button>
+      <div id="postBody"></div>
+    </section>
+
+    <!-- 08b saved -->
+    <section class="view" id="v-saved">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">收藏夹</div>
+      <h1>收藏的<br>搭配</h1>
+      <p class="sub">只存思路和单品，不存购买链接。取消收藏随时可以。</p>
+      <div id="savedBody"></div>
+    </section>
+
+    <!-- 08c notify -->
+    <section class="view" id="v-notify">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">互动</div>
+      <h1>谁喜欢了<br>你的搭配</h1>
+      <p class="sub">喜欢、被抄，都在这里。点进去能看到是哪一套。</p>
+      <div id="notifyBody"></div>
+    </section>
+
+    <!-- 08d2 avatar -->
+    <section class="view" id="v-avatar">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">头像馆 · 每月 1 次</div>
+      <h1>不露脸<br>也能认出你</h1>
+      <p class="sub">手绘小物，不上传真人照片。每月换 1 次，新主题会持续更新。</p>
+      <div id="avatarBody"></div>
+    </section>
+
+    <!-- 08d profile -->
+    <section class="view" id="v-profile">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">我的资料</div>
+      <h1>只有你能看到的<br>一份资料</h1>
+      <p class="sub">身高、体重和围度默认不公开；社区里只出现你愿意露出的昵称与头像。</p>
+      <div id="profileBody"></div>
+    </section>
+
+    <!-- 08f image platform -->
+    <section class="view with-tab" id="v-image">
+      <div class="eyebrow">形象 · 四件事</div>
+      <h1>从头到脚，慢慢清楚。</h1>
+      <p class="sub">今日穿搭、私密档案、妆发图鉴、身体数据与审美学院。不是体检报告，是每天能用的判断。</p>
+      <div id="imageBody"></div>
+    </section>
+
+    <section class="view" id="v-board">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">服装搭配</div>
+      <h1>把一套穿在一起看。</h1>
+      <p class="sub">先选自动配，还是自己搭。自动配会按穿衣顺序排好：上衣在左上，裤子在左下，外套叠在内搭上。</p>
+      <div id="boardBody"></div>
+    </section>
+
+    <section class="view" id="v-outfit">
+      <button class="back" data-back>‹ 打理</button>
+      <div class="eyebrow" style="margin-top:18px">01 / 04 · 穿搭</div>
+      <h1>穿过的，<br>都算数。</h1>
+      <p class="sub">徽章来自你在这款软件里真实穿过的搭配。没有购买记录，也没有打卡惩罚。</p>
+      <div id="outfitBody"></div>
+    </section>
+
+    <section class="view" id="v-archive">
+      <button class="back" data-back>‹ 打理</button>
+      <div class="eyebrow" style="margin-top:18px">个人档案 · 模拟形象</div>
+      <h1>你的模拟档案</h1>
+      <p class="sub">按你填的资料生成一个示意身形，再给版型和颜色方向。它和衣橱里的“拖一件，自动配”不是同一件事：这里看的是你，那里看的是衣服。</p>
+      <div id="archiveBody"></div>
+    </section>
+
+    <section class="view" id="v-beauty">
+      <button class="back" data-back>‹ 打理</button>
+      <div class="eyebrow" style="margin-top:18px">02 / 04 · 妆发护理</div>
+      <h1>头发和妆面，按这套来。</h1>
+      <p class="sub">按领口、肩线和材质选，不按脸型打分。</p>
+      <div id="beautyBody"></div>
+    </section>
+
+    <section class="view" id="v-body">
+      <button class="back" data-back>‹ 打理</button>
+      <div class="eyebrow" style="margin-top:18px">03 / 04 · 身材管理</div>
+      <h1>数据是<br>用来选版型的</h1>
+      <p class="sub">围度、运动和体态都记在这里。没有体重排名，也没有卡路里惩罚。</p>
+      <div id="bodyBody"></div>
+    </section>
+
+    <section class="view" id="v-academy">
+      <button class="back" data-back>‹ 打理</button>
+      <div class="eyebrow" style="margin-top:18px">04 / 04 · 审美学院</div>
+      <h1>自己会看<br>才不用一直问</h1>
+      <p class="sub">短课、拆解和挑战。学的是判断，不是背几个流行词。</p>
+      <div id="academyBody"></div>
+    </section>
+
+    <section class="view" id="v-weekplan">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">本周 · 场景日历</div>
+      <h1>把这周<br>先排一遍</h1>
+      <p class="sub">有场合的先排，没场合的留白。不用每天重新想。</p>
+      <div id="weekplanBody"></div>
+    </section>
+
+    <section class="view with-tab" id="v-me">
+      <div class="eyebrow">我</div>
+      <div class="profile">
+        <div class="avatar" id="meAvatar"></div>
+        <div style="flex:1">
+          <div class="pn" id="meName">林漾</div>
+          <div class="pm" id="meMeta">27 · 深圳 · 衣橱 12 件 · 加入 12 天</div>
+        </div>
+        <button class="minilink" data-go="profile">编辑资料</button>
+      </div>
+      <button class="badge" id="memberBadge" data-go="member">内测版 · 功能预览 · 仅本机</button>
+
+      <div class="rows" style="margin-top:24px">
+        <button class="row" data-go="atlas"><span class="rl">图鉴</span><span class="rr"><span id="atlasMeCount">21</span> 套 <i class="chev"></i></span></button>
+        <button class="row" data-go="saved"><span class="rl">我的收藏</span><span class="rr"><span id="savedCount">1</span> 套 <i class="chev"></i></span></button>
+        <button class="row" data-go="weekly"><span class="rl">衣橱周报</span><span class="rr">本周已更新 <i class="chev"></i></span></button>
+        <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr">完整版 <i class="chev"></i></span></button>
+        <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
+      </div>
+
+      <div class="label">社区</div>
+      <div class="rows">
+        <button class="row" data-go="notify"><span class="rl">互动消息</span><span class="rr"><span id="notifyCount">3</span> 条 <i class="chev"></i></span></button>
+        <button class="row" data-go="quiz"><span class="rl">社区公约</span><span class="rr" id="rulesState">3 题 · 约 1 分钟 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="mentor"><span class="rl">申请成为服务者</span><span class="rr" id="mentorState">审核制 <i class="chev"></i></span></button>
+        <button class="row" data-act="about"><span class="rl">产品模块与内测说明</span><span class="rr">7 个模块 <i class="chev"></i></span></button>
+      </div>
+
+      <div class="label">设置</div>
+      <div class="rows">
+        <button class="row" data-act="notice"><span class="rl">通知</span><span class="rr">只在早上 7:30 <i class="chev"></i></span></button>
+        <button class="row" data-go="privacy"><span class="rl">隐私与数据</span><span class="rr">本地优先 <i class="chev"></i></span></button>
+        <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr"><i class="chev"></i></span></button>
+      </div>
+      <button class="btn-text" style="margin:26px auto 8px;display:block" data-act="reset">重置内测数据</button>
+    </section>
+
+    <!-- 10 atlas -->
+    <section class="view" id="v-atlas">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">图鉴 · 十一月</div>
+      <h1>穿过的，<br>都记在这里</h1>
+      <div class="bignum"><span id="atlasTotal">21</span><small>套</small></div>
+      <div class="stat3">
+        <div><b>14</b><span>盘活件数</span></div>
+        <div><b>3</b><span>少买的重复款</span></div>
+        <div><b>¥860</b><span>省下的钱</span></div>
+      </div>
+      <div class="agrid" id="atlasGrid"></div>
+      <div class="label">更早</div>
+      <div class="rows">
+        <button class="row" data-sheet="card" data-i="0"><span class="rl">11.16 · 见朋友</span><span class="rr">4 星 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="card" data-i="1"><span class="rl">11.09 · 出差</span><span class="rr">3 星 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="card" data-i="2"><span class="rl">11.02 · 一个人逛展</span><span class="rr">5 星 <i class="chev"></i></span></button>
+      </div>
+    </section>
+
+    <!-- 11 member -->
+    <section class="view" id="v-member">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">会员</div>
+      <h1>先用<br>再决定要不要付费</h1>
+      <p class="sub">免费版能完整建衣橱、每天拿到一套。付费买的是更多次数和周报，不是"更好看的 AI"。</p>
+      <div id="plans">
+        <button class="plan" data-plan="轻会员"><div><div class="pname">轻会员</div><div class="pdesc">每日 3 次 AI · 衣橱 60 件</div></div><div class="pprice">9.9<small>元 / 月</small></div></button>
+        <button class="plan on" data-plan="完整版"><div><div class="pname">完整版</div><div class="pdesc">不限衣橱 · 每日 10 次 · 周报</div></div><div class="pprice">19<small>元 / 月</small></div></button>
+        <button class="plan" data-plan="买断"><div><div class="pname">买断</div><div class="pdesc">一次付清 · 不含 AI 点数</div></div><div class="pprice">168<small>元</small></div></button>
+      </div>
+      <div class="bene" style="margin-top:20px">
+        <li>每日一套，附一句为什么</li>
+        <li>衣橱周报：盘活几件、少买几件</li>
+        <li>数据导出 ZIP，图片带水印</li>
+        <li>不做自动续费陷阱，随时可停</li>
+      </div>
+      <div class="bottomdock"><button class="btn btn-primary" data-act="subscribe">选择这个方案</button></div>
+    </section>
+
+    <!-- 12 privacy -->
+    <section class="view" id="v-privacy">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">隐私与数据</div>
+      <h1>默认私密<br>可以验证</h1>
+      <p class="sub">这不是一句口号，是三条可以逐条验证的规则。</p>
+      <div style="margin-top:16px">
+        <div class="togrow"><div><div class="tl">衣橱默认私密</div><div class="td">不会出现在任何推荐流，也没有"一键公开"。</div></div><button class="toggle on" data-tog><i></i></button></div>
+        <div class="togrow"><div><div class="tl">求助 24 小时收回</div><div class="td">到期后单品自动从对方手机移除，只保留方案图。</div></div><button class="toggle on" data-tog><i></i></button></div>
+        <div class="togrow"><div><div class="tl">导出图片加隐形水印</div><div class="td">万一外流，能追到是哪个账号导出的。</div></div><button class="toggle" data-tog><i></i></button></div>
+      </div>
+      <div class="datacard">
+        <div class="dt">带走你的衣橱</div>
+        <div class="dd">一次导出：36 张原图 + 单品信息 CSV + 21 套搭配。任何 App 都能读。</div>
+        <button class="btn btn-ghost" style="margin-top:14px" data-act="export">导出 ZIP</button>
+      </div>
+      <p class="promise">"如果镜叙停止服务，<br>我们会提前 30 天开放完整导出。<br>这句话写进用户协议。"</p>
+    </section>
+
+    <!-- 13 weekly -->
+    <section class="view" id="v-weekly">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">11.25 – 12.01</div>
+      <h1>这周穿过的<br>六件</h1>
+      <div class="bignum">6<small>件</small></div>
+      <div class="stat3">
+        <div><b>黑西裤</b><span>最常穿 · 4 次</span></div>
+        <div><b>3</b><span>仍在闲置</span></div>
+        <div><b>¥18</b><span>平均单次成本</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar"><span class="bl">上装</span><div class="btrack"><div class="bfill" data-w="66%"></div></div><span class="bv">8</span></div>
+        <div class="bar"><span class="bl">下装</span><div class="btrack"><div class="bfill" data-w="50%"></div></div><span class="bv">6</span></div>
+        <div class="bar"><span class="bl">鞋履</span><div class="btrack"><div class="bfill" data-w="33%"></div></div><span class="bv">3</span></div>
+        <div class="bar"><span class="bl">外套</span><div class="btrack"><div class="bfill" data-w="12%"></div></div><span class="bv">1</span></div>
+      </div>
+      <div class="tips">
+        <div class="tip"><i>01</i><span>驼色大衣只穿过 1 次。不是不好看，是没有合适的温度——下周有两天 12°，给它排上。</span></div>
+        <div class="tip"><i>02</i><span>三件闲置里有两条黑裤子。建议留一条，另一条挂去闲置。</span></div>
+        <div class="tip"><i>03</i><span>你今年买了 5 件灰调上装。下次想买灰的，先回来看一眼。</span></div>
+      </div>
+      <div class="bottomdock"><button class="btn btn-primary" data-act="nextWeek">排下周的五套</button></div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab on" data-go="home">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5L17.1 6.9M6.9 17.1L5.5 18.5"/></svg>
+      <span>今天</span>
+    </button>
+    <button class="tab" data-go="wardrobe">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h8"/></svg>
+      <span>衣橱</span>
+    </button>
+    <button class="tab" data-go="image">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="10.2" r="3.4"/><path d="M4.6 20c.6-3.6 3.2-5.5 7.4-5.5s6.8 1.9 7.4 5.5"/><path d="M18.5 4.5l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7Z"/></svg>
+      <span>打理</span>
+    </button>
+    <button class="tab" data-go="mutual">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.4 5.5-4.4S14 16 14.6 19"/><path d="M15.5 18.6c.4-2.2 1.8-3.2 3.5-3.2 1.3 0 2.4.6 3 1.8"/></svg>
+      <span>服务</span>
+    </button>
+    <button class="tab" data-go="me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.2"/><path d="M5.4 20c.7-3.6 3.3-5.4 6.6-5.4s5.9 1.8 6.6 5.4"/></svg>
+      <span>我</span>
+    </button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <button class="close" data-close>×</button>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+</div>
+
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>

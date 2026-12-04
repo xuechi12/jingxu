@@ -1,0 +1,3639 @@
+
+(function(){
+  const $ = (s, r) => (r||document).querySelector(s);
+  const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
+
+  const CATS = ['上装','下装','外套','连衣裙','鞋履','包袋','配饰','帽子'];
+  const SUBS = {'上装':['针织衫','衬衫','T恤','背心'],'下装':['西裤','牛仔裤','半身裙'],'外套':['风衣','大衣','西装'],'连衣裙':['针织连衣裙','衬衫裙'],'鞋履':['平底鞋','帆布鞋','乐福鞋'],'包袋':['托特包','斜挎包'],'配饰':['丝巾','耳环'],'帽子':['贝雷帽']};
+
+  const ITEMS = [
+    {id:'knit',n:'灰色针织衫',short:'灰针织',cat:'上装',slot:'top',worn:14,last:'11.28',price:520,sub:'针织衫',color:'灰',tag:'常穿',img:'g1',cell:[1,0]},
+    {id:'shirt',n:'白色棉衬衫',short:'白衬衫',cat:'上装',slot:'top',worn:9,last:'11.21',price:380,sub:'衬衫',color:'白',tag:'常穿',img:'g1',cell:[0,0]},
+    {id:'trousers',n:'黑色西裤',short:'黑西裤',cat:'下装',slot:'bottom',worn:22,last:'11.30',price:420,sub:'西裤',color:'黑',tag:'常穿',img:'g1',cell:[0,1]},
+    {id:'trench',n:'米色风衣',short:'米色风衣',cat:'外套',slot:'outer',worn:5,last:'11.16',price:1280,sub:'风衣',color:'米',tag:'闲置',img:'g1',cell:[1,1]},
+    {id:'bag',n:'棕色托特包',short:'棕色托特',cat:'包袋',slot:'acc',worn:31,last:'11.30',price:690,sub:'托特包',color:'棕',tag:'常穿',img:'g1',cell:[2,0]},
+    {id:'flats',n:'黑色平底鞋',short:'黑平底',cat:'鞋履',slot:'shoes',worn:18,last:'11.30',price:560,sub:'平底鞋',color:'黑',tag:'常穿',img:'g1',cell:[2,1]},
+    {id:'jeans',n:'浅蓝直筒牛仔',short:'浅蓝牛仔',cat:'下装',slot:'bottom',worn:11,last:'11.24',price:390,sub:'直筒牛仔',color:'浅蓝',tag:'常穿',img:'g2',cell:[0,0]},
+    {id:'dress',n:'黑色针织裙',short:'黑针织裙',cat:'连衣裙',slot:'top',worn:4,last:'11.09',price:760,sub:'针织连衣裙',color:'黑',tag:'闲置',img:'g2',cell:[0,1]},
+    {id:'coat',n:'驼色大衣',short:'驼色大衣',cat:'外套',slot:'outer',worn:1,last:'11.02',price:1680,sub:'大衣',color:'驼',tag:'闲置',img:'g2',cell:[1,0]},
+    {id:'sneakers',n:'白色帆布鞋',short:'白帆布',cat:'鞋履',slot:'shoes',worn:16,last:'11.27',price:320,sub:'帆布鞋',color:'白',tag:'常穿',img:'g2',cell:[1,1]},
+    {id:'scarf',n:'灰绿丝巾',short:'灰绿丝巾',cat:'配饰',slot:'acc',worn:7,last:'11.18',price:180,sub:'丝巾',color:'灰绿',tag:'常穿',img:'g2',cell:[2,0]},
+    {id:'vest',n:'米白针织背心',short:'米白背心',cat:'上装',slot:'top',worn:3,last:'10.28',price:290,sub:'针织背心',color:'米白',tag:'闲置',img:'g2',cell:[2,1]},
+    {id:'hat',n:'黑色羊毛贝雷帽',short:'黑贝雷',cat:'帽子',slot:'hat',worn:2,last:'11.20',price:260,sub:'贝雷帽',color:'黑',tag:'闲置',img:'g2',cell:[2,0]}
+  ];
+
+  const LOOKS = [
+    {id:'A',no:'271',temp:'22° · 通勤',pieces:['knit','trousers','flats','bag'],
+     whys:['一件针织够暖','灰和棕不打架','不用熨'],
+     note:'四件都在你的衣橱里，不用买新的。', tone:'松弛'},
+    {id:'B',no:'272',temp:'19° · 开会',pieces:['shirt','trench','trousers','flats'],
+     whys:['肩线能撑住','风衣挡风','黑和米不出错'],
+     note:'这件风衣只穿过 5 次，今天就让它出门。', tone:'利落'},
+    {id:'C',no:'273',temp:'17° · 晚上',pieces:['dress','coat','sneakers','scarf'],
+     whys:['裙子配球鞋，走路方便','丝巾提一点颜色','大衣够厚'],
+     note:'驼色大衣 3 周没穿，今天 17°，可以出门。', tone:'温柔'}
+  ];
+
+  const TONE2LOOK = {松弛:0, 利落:1, 温柔:2, 有精神:1};
+
+  const REQUESTS = [
+    {id:1, who:'小满', sc:'周五约会', cd:'还剩 3 小时 12 分', items:['dress','coat','sneakers','scarf','bag','flats'], count:3, open:true, note:'想看起来温柔一点，但别太用力。', people:['满','南','栗'], last:'3 分钟前 · 南风出了一套'},
+    {id:2, who:'阿栗', sc:'第一次见家长', cd:'已结束 · 收回了', items:['shirt','trench','trousers','flats','bag','vest'], count:5, open:false, note:'要得体，不要像去面试。', people:['栗','岚','M'], last:'昨天 21:40 · 收回前 5 套'},
+    {id:3, who:'鹿鹿', sc:'明天的面试', cd:'还剩 21 小时', items:['shirt','trousers','flats','bag','trench','knit'], count:2, open:true, note:'不想穿得像销售，也别太随便。', people:['鹿','满'], last:'刚刚 · 鹿鹿发布了求助'},
+    {id:4, who:'林乔', sc:'周六拍照', cd:'还剩 22 小时', items:['jeans','knit','sneakers','scarf','coat','vest'], count:1, open:true, note:'想干净一点，别太文艺。', people:['乔'], last:'1 小时前 · 阿栗出了一套'}
+  ];
+
+  const QUIZ = [
+    {q:'你在求助下收到一条留言：「这条裙子显胖」。你会怎么处理？',
+     opts:['回她「你才胖」，把话顶回去','点「不舒服」并举报，不评价回去','删掉自己的求助，以后不问了'],
+     a:1, why:'评价身体是越界的。点「不舒服」并举报就够了，不需要回骂，也不需要删掉自己的求助。'},
+    {q:'楼主只放了 6 件，你想说「配那双新买的靴子更好」。',
+     opts:['直接推荐那双靴子，确实更好看','用她给出的 6 件再拼一套','私信她要链接，帮她买一双'],
+     a:1, why:'求助里只能用手上有的。推荐新衣会把「帮我选」变成「劝我买」，这是这里最不受欢迎的事。'},
+    {q:'姐妹给你出了一套很好的方案，你想发到闺蜜群。',
+     opts:['截图发群里，反正没露脸','先征得她同意，再发出去','不发原图，但可以口述搭配'],
+     a:2, why:'方案图带隐形水印，求助 24 小时收回。不外传是底线，口述思路不涉及她的衣橱。'}
+  ];
+
+  const FEED = [
+    {id:0, who:'林漾', letter:'漾', city:'深圳', h:'163cm', t:'昨天 21:04', pieces:['knit','trousers','flats','bag'], why:'上周通勤这套发上来，居然有人抄去开会。灰针织配黑西裤，真的不用想。', save:14, copy:5, mine:false},
+    {id:1, who:'南风', letter:'南', city:'深圳', h:'158cm', t:'3 分钟前', look:'A', why:'西裤换成直筒，鞋换成平底，走一天都不累。', save:37, copy:12},
+    {id:2, who:'阿栗', letter:'栗', city:'广州', h:'165cm', t:'12 分钟前', look:'C', why:'裙子外面加件大衣，晚上风大也不怕。', save:21, copy:9},
+    {id:3, who:'Momo', letter:'M', city:'上海', h:'170cm', t:'27 分钟前', look:'B', why:'开会只把平底换成乐福，其他一件没动。', save:18, copy:7}
+  ];
+
+  const BUDDIES = [
+    {i:0,name:'林一',cat:'搭配',role:'搭配师',meta:'衣橱诊断 · 通勤 3 套 · 4.9 · 深圳',price:'¥168 / 次',letter:'林',service:'先看你的衣橱，再按“今天想看起来怎样”出三套。线上或线下都可以，不推销、不带货、不拍照。',mode:'深圳 · 线上/线下'},
+    {i:1,name:'Nina',cat:'搭配',role:'搭配师',meta:'通勤搭配 · 前买手助理 · 4.8 · 线上',price:'¥120 / 次',letter:'N',service:'偏通勤和见客户的搭配，擅长把旧衣服重新排队；不推荐新衣，只用手上有的。',mode:'线上'},
+    {i:2,name:'阿岚',cat:'搭配',role:'搭配师',meta:'小个子改比例 · 周末 3 套 · 4.9 · 深圳',price:'¥198 / 次',letter:'岚',service:'小个子比例调整：腰线、裤长、鞋裤同色。先看衣橱，再给三套能直接穿的。',mode:'深圳 · 线上/线下'},
+    {i:3,name:'苏禾',cat:'收纳',role:'收纳师',meta:'衣橱整理 · 上门 3 小时 · 4.9 · 深圳',price:'¥299 / 次',letter:'苏',service:'把当季衣服全部拿出来，按穿频率、场合和颜色分区；不扔东西，只做你看得见、能维持的分区。',mode:'深圳 · 上门'},
+    {i:4,name:'阿简',cat:'收纳',role:'衣橱整理师',meta:'换季收纳 · 租房小空间 · 4.8 · 深圳',price:'¥199 / 次',letter:'简',service:'针对小户型做换季收纳：当季挂着、过季收箱，给每类衣服一个固定位置，不买新的收纳盒。',mode:'深圳 · 上门'},
+    {i:5,name:'陈默',cat:'形象',role:'形象顾问',meta:'风格定位 · 10 年经验 · 4.9 · 线上',price:'¥399 / 次',letter:'陈',service:'不从“你该穿什么”开始，先排除你不想再穿的衣服，再定 3 个能重复用的风格方向。',mode:'线上'},
+    {i:6,name:'小满',cat:'妆发',role:'发型师',meta:'剪发/造型 · 不推销办卡 · 4.9 · 深圳',price:'¥168 / 次',letter:'满',service:'先看你的领口和发量，再剪；不办卡、不推销护理套餐。可以带图，但会按你的头发条件调整。',mode:'深圳 · 到店'},
+    {i:7,name:'阿柚',cat:'妆发',role:'化妆师',meta:'日常妆/古风妆 · 上门 · 4.8 · 深圳',price:'¥299 / 次',letter:'柚',service:'日常妆、约会妆、古风妆都可以；只用你现有的化妆品，也可以帮你筛掉不适合的。',mode:'深圳 · 上门'},
+    {i:8,name:'青禾',cat:'妆发',role:'古风妆造师',meta:'汉服/古风妆发 · 含发冠 · 4.9 · 深圳',price:'¥499 / 次',letter:'青',service:'按朝代和衣服做妆发：唐制花钿、宋制珍珠、明制端庄都可；发冠和假发包可自带或租。',mode:'深圳 · 上门/到店'},
+    {i:9,name:'周周',cat:'改衣',role:'改衣师',meta:'旧衣改版 · 裤长/腰围 · 4.8 · 深圳',price:'¥80 起',letter:'周',service:'裤长、腰围、肩线、袖长；先看版型再报价。能改的才接，不劝你把衣服改废。',mode:'深圳 · 到店'},
+    {i:10,name:'叶子',cat:'洗护',role:'洗护师',meta:'羊毛/真丝/羽绒 · 上门取送 · 4.9 · 深圳',price:'¥50 起',letter:'叶',service:'按面料分类洗护：羊毛、真丝、羽绒、鞋包；上门取送，洗坏了照价赔。',mode:'深圳 · 上门取送'}
+  ];
+  const BUDDY_CATS = [['all','全部'],['搭配','搭配'],['收纳','收纳整理'],['形象','形象顾问'],['妆发','妆发'],['改衣','改衣'],['洗护','洗护']];
+  const ARCHIVE_COLORS = [
+    {n:'燕麦', hex:'#D8CDBA'}, {n:'墨黑', hex:'#26231F'}, {n:'胭脂', hex:'#7B3B33'},
+    {n:'雾灰', hex:'#B9B5AA'}, {n:'牛仔蓝', hex:'#71818F'}, {n:'白', hex:'#E8E3D8'},
+    {n:'米', hex:'#D6C7AE'}, {n:'棕', hex:'#8A5C46'}, {n:'驼', hex:'#B49A7D'},
+    {n:'浅蓝', hex:'#8E9CA8'}, {n:'灰绿', hex:'#8A998C'}
+  ];
+  const HAIR = [
+    {n:'锁骨发',cat:'mid',t:'5 分钟',fit:'下颌线柔和 · 细软发',why:'发尾落在锁骨上，配高领不闷，配圆领也不空。',how:'跟理发师说：长度到锁骨，发尾做一点内扣，不要打薄。',glyph:'锁',img:'h-bob'},
+    {n:'低马尾',cat:'mid',t:'3 分钟',fit:'后颈线条 · 通勤',why:'留两缕碎发，不贴头皮。配衬衫和针织都干净。',how:'跟理发师说：层次留在耳前，扎起来不要露出大面积头皮。',glyph:'低',img:'h-pony'},
+    {n:'法式刘海',cat:'mid',t:'6 分钟',fit:'额头偏高 · 发量中等',why:'刘海到眉毛下方，别剪太厚。风一吹也不会分成两截。',how:'跟理发师说：中间薄、两边长，能别到耳后。',glyph:'法',img:'h-bangs'},
+    {n:'齐耳短发',cat:'short',t:'5 分钟',fit:'短颈 · 圆领',why:'把脖颈露出来，配高领也不堆。',how:'跟理发师说：耳下 1–2cm，后颈不要推太高，发尾保留一点重量。',glyph:'齐'},
+    {n:'法式短发',cat:'short',t:'8 分钟',fit:'方领 · 衬衫',why:'层次落在颧骨下方，配衬衫有呼吸感。',how:'跟理发师说：长度到下巴，耳前留碎发，后脑不要剪太薄。',glyph:'短'},
+    {n:'精灵短发',cat:'short',t:'5 分钟',fit:'长颈 · 发质偏硬',why:'短，但不要把两侧推光。',how:'跟理发师说：头顶留 3–4cm，侧边盖住耳上，后颈自然过渡。',glyph:'精'},
+    {n:'狼尾',cat:'short',t:'10 分钟',fit:'中长脸 · 发量偏多',why:'上面蓬、后面长，配皮衣或牛仔。',how:'跟理发师说：头顶层次打高，后颈留到肩，发尾不要一刀切。',glyph:'狼'},
+    {n:'鲻鱼头',cat:'short',t:'10 分钟',fit:'方脸 · 发量中等',why:'前面短、后面长，边界感强。',how:'跟理发师说：刘海到眉毛，两侧盖耳，后颈留 5–8cm。',glyph:'鲻'},
+    {n:'复古手推波',cat:'short',t:'15 分钟',fit:'旗袍 · 古着',why:'一条 S 线，配红唇。',how:'跟理发师说：做大波浪，但不剪太短；用手推波，不要小卷。',glyph:'复'},
+    {n:'湿发背头',cat:'short',t:'8 分钟',fit:'西装 · 皮衣',why:'全部往后，露额头，干净。',how:'跟理发师说：保留长度，侧边不推光；用发油抓出纹理。',glyph:'湿'},
+    {n:'空气刘海',cat:'mid',t:'5 分钟',fit:'额头偏高 · 发量中等',why:'薄薄一层，能别到耳后。',how:'跟理发师说：中间薄、两边长，不要剪成齐刘海。',glyph:'空'},
+    {n:'八字刘海',cat:'mid',t:'6 分钟',fit:'颧骨 · 中长发',why:'从中间分开，修饰颧骨。',how:'跟理发师说：刘海到颧骨下方，向外翻，不要贴脸。',glyph:'八'},
+    {n:'帘式刘海',cat:'mid',t:'6 分钟',fit:'高额头 · 长发',why:'像窗帘一样往两边，配大衣。',how:'跟理发师说：中间留 1cm 空隙，两侧到下颌，不要剪太厚。',glyph:'帘'},
+    {n:'层次长发',cat:'mid',t:'8 分钟',fit:'发量多 · 长发',why:'去掉重量，发尾不死板。',how:'跟理发师说：从下巴开始层次，发尾不要打薄到发虚。',glyph:'层'},
+    {n:'蝴蝶剪',cat:'mid',t:'10 分钟',fit:'中长发 · 发量中等',why:'上层短、下层长，像蝴蝶。',how:'跟理发师说：上层到锁骨，下层到胸，层次要连起来。',glyph:'蝴'},
+    {n:'大波浪',cat:'mid',t:'15 分钟',fit:'约会 · 拍照',why:'卷度大，才不显老。',how:'跟理发师说：32mm 以上卷，不要小卷；只烫中下段。',glyph:'波'},
+    {n:'法式慵懒卷',cat:'mid',t:'15 分钟',fit:'通勤 · 周末',why:'像没刻意卷过。',how:'跟理发师说：卷度不规则，发根不要烫太蓬。',glyph:'慵'},
+    {n:'水波纹',cat:'mid',t:'15 分钟',fit:'长脸 · 直发',why:'纵向波纹，配长裙。',how:'跟理发师说：用夹板压波纹，不要烫成羊毛卷。',glyph:'水'},
+    {n:'黑长直',cat:'mid',t:'5 分钟',fit:'学生 · 通勤',why:'干净，但不要贴头皮。',how:'跟理发师说：只修发尾，不要打薄；发根保留支撑。',glyph:'黑'},
+    {n:'高马尾',cat:'mid',t:'5 分钟',fit:'运动 · 通勤',why:'把重心提起来，配卫衣。',how:'跟理发师说：留耳前碎发，马尾扎在后脑上方，不要贴头皮。',glyph:'高'},
+    {n:'半扎发',cat:'mid',t:'5 分钟',fit:'约会 · 见友',why:'上半收、下半放，温柔。',how:'跟理发师说：扎一半，留脸侧两缕，不要扎太紧。',glyph:'半'},
+    {n:'鲨鱼夹',cat:'mid',t:'3 分钟',fit:'通勤 · 居家',why:'一只手就能夹，不勒头皮。',how:'跟理发师说：长度到肩下，层次不要太高；夹在后脑中间。',glyph:'鲨'},
+    {n:'丸子头',cat:'up',t:'5 分钟',fit:'高领 · 圆领',why:'把脖颈留出来，配高领。',how:'跟理发师说：不要剪太碎，能扎起来；丸子扎高一点。',glyph:'丸'},
+    {n:'低盘发',cat:'up',t:'8 分钟',fit:'旗袍 · 大衣',why:'低，稳，配长外套。',how:'跟理发师说：后颈留一点碎发，盘在枕骨下方。',glyph:'盘'},
+    {n:'法式低髻',cat:'up',t:'8 分钟',fit:'约会 · 正式',why:'松，不贴头皮。',how:'跟理发师说：髻不要盘太紧，耳前留两缕。',glyph:'髻'},
+    {n:'赫本盘发',cat:'up',t:'10 分钟',fit:'小黑裙 · 正式',why:'高颅顶，配红唇。',how:'跟理发师说：头顶垫高，后脑收干净，不要留太多碎发。',glyph:'赫'},
+    {n:'麻花辫',cat:'up',t:'10 分钟',fit:'周末 · 旅行',why:'松一点，不要编成学生辫。',how:'跟理发师说：辫子拉松，脸侧留碎发；不要编到底。',glyph:'麻'},
+    {n:'双丸子',cat:'up',t:'8 分钟',fit:'Y2K · 拍照',why:'两个丸子，配短上衣。',how:'跟理发师说：丸子扎在耳上，不要太高；留碎发。',glyph:'双'},
+    {n:'Y2K编发',cat:'up',t:'12 分钟',fit:'派对 · 拍照',why:'细辫 + 彩色发夹。',how:'跟理发师说：只编两侧细辫，不要全头贴头皮。',glyph:'Y'},
+    {n:'垂挂髻',cat:'ancient',t:'15 分钟',fit:'汉服 · 新中式',why:'发髻垂在脑后，配发簪。',how:'跟妆造说：中分，后区盘垂髻，留两缕鬓发。',glyph:'垂'},
+    {n:'双环望仙髻',cat:'ancient',t:'20 分钟',fit:'唐制 · 仙侠',why:'两个环，高，但不夸张。',how:'跟妆造说：头顶分两区做环，用发网固定，插步摇。',glyph:'环'},
+    {n:'飞仙髻',cat:'ancient',t:'20 分钟',fit:'唐制 · 飞天',why:'高髻向上，配飘带。',how:'跟妆造说：头顶做高髻，发尾藏进发网，不要散。',glyph:'飞'},
+    {n:'十字髻',cat:'ancient',t:'18 分钟',fit:'魏晋 · 古风',why:'十字分区，稳。',how:'跟妆造说：前后分区，头顶做十字，发簪固定。',glyph:'十'},
+    {n:'百合髻',cat:'ancient',t:'18 分钟',fit:'唐制 · 温婉',why:'像百合花瓣，低一点。',how:'跟妆造说：后区盘花瓣形，不要堆太高。',glyph:'百'},
+    {n:'惊鹄髻',cat:'ancient',t:'22 分钟',fit:'唐制 · 华丽',why:'高、斜，配大袖。',how:'跟妆造说：头顶偏一侧做高髻，用假发片补量。',glyph:'惊'},
+    {n:'堕马髻',cat:'ancient',t:'15 分钟',fit:'汉 · 魏晋',why:'偏垂，松散。',how:'跟妆造说：髻偏向一侧，发尾垂肩，不要盘紧。',glyph:'堕'},
+    {n:'灵蛇髻',cat:'ancient',t:'25 分钟',fit:'魏晋 · 仙侠',why:'一条曲线，像蛇。',how:'跟妆造说：用发束绕成 S 形，发尾藏好。',glyph:'灵'},
+    {n:'牡丹头',cat:'ancient',t:'25 分钟',fit:'明制 · 富贵',why:'后脑大而圆，配圆领。',how:'跟妆造说：后区垫发，盘成圆形，插牡丹/珠花。',glyph:'牡'},
+    {n:'旗头',cat:'ancient',t:'25 分钟',fit:'清制 · 宫装',why:'一字横髻，配旗装。',how:'跟妆造说：用旗头座固定，头发往后梳平，不要留太多碎发。',glyph:'旗'},
+    {n:'古风半扎',cat:'ancient',t:'10 分钟',fit:'新中式 · 日常',why:'不戴假发也能做。',how:'跟妆造说：上半扎起，插一根簪，留鬓发。',glyph:'古'},
+    {n:'日系双马尾',cat:'anime',t:'8 分钟',fit:'二次元 · 拍照',why:'低位双马尾，配水手领或大领口都不压肩。',how:'跟妆造说：双马尾扎在耳下，发尾微卷，留脸侧碎发；不要扎成学生辫。',glyph:'双'},
+    {n:'姬发式',cat:'anime',t:'10 分钟',fit:'二次元 · 古风混搭',why:'齐刘海加公主切，脸侧两片发束把轮廓收干净。',how:'跟妆造说：刘海齐眉，脸侧发束到下颌，后发保留长度；不要剪太厚。',glyph:'姬'},
+    {n:'猫耳丸子头',cat:'anime',t:'10 分钟',fit:'二次元 · 漫展',why:'两个小丸子像猫耳，配短上衣或学院风。',how:'跟妆造说：头顶两侧各扎一个小丸子，留碎发，丸子不要大过拳头。',glyph:'猫'},
+    {n:'渐变长卷',cat:'anime',t:'15 分钟',fit:'二次元 · 舞台',why:'长卷发加渐变发尾，拍照有层次。',how:'跟妆造说：只做发尾渐变，卷度从耳下开始；不要全头漂。',glyph:'渐'},
+  ];
+  const HAIR_CATS = [['recommend','推荐'],['short','短发'],['mid','中长发'],['up','盘发/编发'],['ancient','古风'],['anime','二次元'],['all','全部']];
+  const HAIR_MATCH = {
+    0:{i:1, score:92, tie:'圆领灰针织 + 黑西裤', why:'领口是圆的，头发收起来，脖颈留白更干净。低马尾配这套的结构，不会和针织的软塌打架。'},
+    1:{i:1, score:94, tie:'衬衫领 + 风衣肩线', why:'衬衫和风衣都有直线，低马尾把视线留在肩颈线上。耳前留两缕，避免太像制服。'},
+    2:{i:2, score:88, tie:'黑针织裙 + 驼色大衣', why:'裙摆和大衣都偏长，头发放下来更完整。法式刘海把额头收一点，但不压脸。'}
+  };
+  const MAKEUP = [
+    {n:'通勤 5 分钟',cat:'日常',t:'5 分钟',steps:['润色防晒，替代厚重底妆', '眉毛补空，不画框', '睫毛夹一下，不刷厚', '润唇膏，不起皮'],note:'目标是气色均匀，不是换一张脸。'},
+    {n:'晚间 3 步',cat:'日常',t:'8 分钟',steps:['薄底，只遮需要的地方', '眼尾一点深色，不拉长', '唇色比白天深一档'],note:'灯光暗，妆可以少一点。'},
+    {n:'见朋友',cat:'日常',t:'6 分钟',steps:['保留皮肤质感', '腮红横着扫，位置高一点', '睫毛和唇色二选一加重'],note:'不用两处都重，留一个重点。'},
+    {n:'白开水妆',cat:'日常',t:'5 分钟',steps:['薄底，只遮泛红和痘印', '眉毛用眉粉补空', '眼影用燕麦色扫一层', '唇部润色，不描边'],note:'看起来像没化妆，但气色是好的。'},
+    {n:'伪素颜',cat:'日常',t:'6 分钟',steps:['防晒 + 局部遮瑕', '睫毛夹翘，不刷浓', '腮红打在苹果肌上缘', '润唇膏带一点血色'],note:'保留皮肤纹理，不追求零毛孔。'},
+    {n:'日系清透',cat:'日常',t:'8 分钟',steps:['薄底，保留一点真实肤色', '眉毛浅一号，毛流为主', '眼影只扫上眼皮', '腮红少量多次'],note:'重点在轻，不在白。'},
+    {n:'韩系水光',cat:'氛围',t:'8 分钟',steps:['薄底 + 面中提亮', '眼影用香槟色打底', '卧蚕轻轻带过', '唇釉点涂，不描唇线'],note:'水光只放在面中，不要全脸油。'},
+    {n:'美拉德妆',cat:'氛围',t:'10 分钟',steps:['暖调底妆，薄涂', '眼影用焦糖/深棕', '腮红斜扫到颧骨', '唇色选砖红/棕红'],note:'和驼色、棕色衣服同一色温。'},
+    {n:'千禧辣妹',cat:'氛围',t:'12 分钟',steps:['半哑光底，遮瑕干净', '眼线细长，眼尾上挑', '下眼影带一点灰', '唇线清晰，唇色偏冷'],note:'重点在眼线，不要满脸亮片。'},
+    {n:'纯欲妆',cat:'氛围',t:'10 分钟',steps:['底妆保留水光', '眼尾下垂 1mm', '腮红打在眼下', '唇色水润，边缘模糊'],note:'不是装嫩，是把攻击性收掉。'},
+    {n:'法式红唇',cat:'氛围',t:'8 分钟',steps:['底妆干净，眉毛自然', '眼妆只夹睫毛', '唇线清晰，红唇薄涂两层', '腮红几乎不画'],note:'只留一个重点，红唇才不显俗。'},
+    {n:'新中式妆',cat:'氛围',t:'12 分钟',steps:['底妆半哑光', '眉形平缓，眉尾拉长', '眼尾用墨绿/深棕压一点', '唇色选朱砂/豆沙'],note:'配盘扣、立领、真丝。'},
+    {n:'泰式轻混血',cat:'氛围',t:'12 分钟',steps:['底妆偏暖，遮瑕干净', '眉毛野生，毛流向上', '眼线平拉，睫毛分明', '唇色裸棕'],note:'不要修出硬边，保留骨相。'},
+    {n:'截断式眼妆',cat:'创意',t:'15 分钟',steps:['眼窝用浅色打底', '眼褶线画深，截断', '眼尾加深，晕开边界', '睫毛加密'],note:'适合拍照，不适合近距离开会。'},
+    {n:'猫眼妆',cat:'创意',t:'12 分钟',steps:['眼线从眼尾上挑', '下眼线只画后三分之一', '眼影压深眼尾', '唇色保持裸'],note:'眼线要利，不要粗。'},
+    {n:'烟熏妆',cat:'创意',t:'15 分钟',steps:['眼影从睫毛根部晕开', '范围不超过眼窝', '下眼影只压后段', '唇色裸或深'],note:'边缘要干净，不要脏。'},
+    {n:'晒伤妆',cat:'创意',t:'10 分钟',steps:['底妆清透', '腮红横跨鼻梁', '鼻尖带一点红', '唇色润泽'],note:'像刚晒过，不是过敏。'},
+    {n:'雀斑妆',cat:'创意',t:'10 分钟',steps:['底妆保留真实皮肤', '用眉笔点小雀斑', '雀斑只放在面中', '唇色裸粉'],note:'雀斑点小、点疏，不要连成片。'},
+    {n:'古风桃花妆',cat:'古风',t:'15 分钟',steps:['底妆偏白，薄', '眉毛细长，眉尾上扬', '眼尾用桃花粉', '唇色点唇'],note:'配唐制/宋制衣服；花钿可加可不加。'},
+    {n:'唐制花钿妆',cat:'古风',t:'25 分钟',steps:['底妆白皙，定妆', '眉毛细长，眉尾上挑', '额头贴花钿', '唇色朱红，点唇'],note:'花钿位置在眉心上方，不要贴太低。'},
+    {n:'宋制珍珠妆',cat:'古风',t:'20 分钟',steps:['底妆清透偏白', '眉毛细长平缓', '面颊贴珍珠/花钿', '唇色豆沙'],note:'珍珠只贴在面颊两侧，不要满脸。'},
+    {n:'明制端庄妆',cat:'古风',t:'20 分钟',steps:['底妆干净，半哑光', '眉毛平直，眉尾收', '眼妆浅棕，不拉长', '唇色正红/豆沙'],note:'配圆领、马面；重点在端正。'},
+    {n:'清宫点唇',cat:'古风',t:'18 分钟',steps:['底妆偏白，定妆', '眉毛细长', '眼妆几乎不画', '唇只点中间'],note:'点唇要小，不要画满。'},
+    {n:'动漫圆眼妆',cat:'二次元',t:'12 分钟',steps:['底妆干净，提亮面中', '眼线画圆，眼尾下垂', '卧蚕用浅棕带过', '唇色选珊瑚/莓果'],note:'放大眼睛不靠厚睫毛，靠眼线形状。'},
+    {n:'泪痣妆',cat:'二次元',t:'8 分钟',steps:['底妆保留清透', '眼尾下方点一颗小痣', '腮红扫在眼下', '唇色水润'],note:'痣点小、点偏，不要两边对称。'},
+    {n:'日系猫眼妆',cat:'二次元',t:'10 分钟',steps:['眼线眼尾上挑 2mm', '下眼线只画后段', '睫毛夹翘，不接长', '唇色裸粉'],note:'猫眼是利，不是凶；眼线不要粗。'},
+    {n:'舞台高光妆',cat:'二次元',t:'15 分钟',steps:['底妆半哑光，定妆', '颧骨和鼻梁上高光', '眼影带细闪，范围收窄', '唇色饱和，边缘清晰'],note:'舞台灯会吃妆，高光只放骨点。'},
+  ];
+  const MAKEUP_CATS = [['all','全部'],['日常','日常'],['氛围','氛围'],['创意','创意'],['古风','古风'],['二次元','二次元']];
+  const MAKEUP_MATCH = [
+    {look:0, img:'mk1', title:'通勤裸妆', score:94, tie:'灰针织 + 黑西裤',
+     summary:'衣服已经有结构，妆面只补气色。底妆薄，眉眼干净，唇色比原本深半档。',
+     details:[
+       ['粉底','中性调 1.5 白 · 半哑光','薄涂一层，只遮鼻翼和眼下；不追白'],
+       ['眉形','自然平眉，眉尾略收','不画框，保留毛流；眉峰不要挑'],
+       ['眼影','燕麦打底 + 浅棕眼尾','范围不超过眼窝，睁眼能看到一点颜色'],
+       ['美瞳','不戴 / 透明','这套不需要放大瞳孔，留出清醒感'],
+       ['睫毛','自然款，不延长','夹翘即可，不刷第二层'],
+       ['眼线','棕色内眼线，眼尾不拉','只补睫毛根部，避免和黑西裤抢'],
+       ['阴影','颧骨下缘轻扫','不修鼻梁，保留原本的骨相'],
+       ['腮红','杏色，横向扫','位置在苹果肌上缘，不落太低'],
+       ['口红','豆沙润唇，边缘模糊','用手晕开，和针织的灰调接上']
+     ]},
+    {look:1, img:'mk2', title:'晚间深棕妆', score:91, tie:'白衬衫 + 米色风衣',
+     summary:'风衣的肩线够挺，晚上可以加深眼尾和唇色。底妆保持半哑光，不叠厚。',
+     details:[
+       ['粉底','暖调 2 白 · 半哑光','薄底，颧骨保留一点皮肤纹理'],
+       ['眉形','平直眉，眉尾略长','比白天延长 2mm，和风衣的纵向线条接住'],
+       ['眼影','灰棕打底 + 深棕眼尾','只压眼尾三角区，不拉成烟熏'],
+       ['美瞳','灰棕，小直径','和黑西裤、棕包在同一组低饱和色里'],
+       ['睫毛','自然款，眼尾加一簇','不接满，留一点空隙'],
+       ['眼线','细棕眼线，眼尾平拉','比白天长 1mm，不挑'],
+       ['阴影','下颌线和颧骨下缘','灯光下轻扫，不要修出硬边'],
+       ['腮红','玫瑰杏色，斜扫','和深色唇保持同一色温'],
+       ['口红','玫瑰豆沙，雾面','比白天深一档，不配亮面']
+     ]},
+    {look:2, img:'mk3', title:'蜜桃见友妆', score:96, tie:'黑针织裙 + 驼色大衣',
+     summary:'裙装和大衣都偏软，妆面可以多一点温度。蜜桃色放在腮红和唇上，眼影保持浅。',
+     details:[
+       ['粉底','中性调 1.5 白 · 微光','只提亮面中，不铺全脸'],
+       ['眉形','柔和弧眉，眉尾下落','比通勤眉软一点，不修尖'],
+       ['眼影','蜜桃棕打底 + 浅金眼中','眼中一点亮，不要大面积闪'],
+       ['美瞳','暖棕，小直径','和驼色大衣、蜜桃腮红同一暖调'],
+       ['睫毛','自然卷翘，不接长','下睫毛只刷中段'],
+       ['眼线','浅棕内眼线，眼尾下垂 1mm','不要拉长，保留柔和感'],
+       ['阴影','几乎不修，只压鼻翼','把重点留给腮红和唇'],
+       ['腮红','蜜桃粉，横向晕开','鼻梁带一点，像刚走过风'],
+       ['口红','水光珊瑚，边缘模糊','薄涂两层，不描唇线']
+     ]}
+  ];
+  const SKIN_REPORT = {
+    date:'11.28', score:72,
+    zones:[
+      {n:'T 区 · 毛孔', v:'57%', d:'鼻翼和眉心可见毛孔，油脂分泌偏旺', p:57},
+      {n:'两颊 · 含水量', v:'48%', d:'洗完脸 10 分钟后有紧绷感', p:48},
+      {n:'鼻翼 · 黑头', v:'62%', d:'以氧化脂质为主，不是“脏”', p:62},
+      {n:'面颊 · 泛红', v:'31%', d:'换季时轻微泛红，未破损', p:31}
+    ],
+    plan:[
+      {t:'黑头 / 毛孔', ing:'水杨酸 0.5–2%', how:'只涂鼻翼和眉心，每周 2–3 次，晚上用。先建立耐受，避开破口和眼周；不要挤。'},
+      {t:'两颊干燥', ing:'神经酰胺 + 胆固醇 + 脂肪酸', how:'洁面后 3 分钟内涂，按 1:1:1 的生理脂质比例选配方。和酸类错开早晚。'},
+      {t:'轻微泛红', ing:'泛醇（B5）/ 积雪草苷', how:'先停去角质和酸，连续 7 天只做保湿和防晒；持续刺痛或加重，去看皮肤科。'},
+      {t:'日常防晒', ing:'广谱 SPF30+ / PA+++', how:'阴天也涂，量约两指节。户外每 2–3 小时补一次。'}
+    ]
+  };
+  const SKIN = [
+    {id:'am1', n:'清水洗脸', t:'早'}, {id:'am2', n:'保湿霜', t:'早'}, {id:'am3', n:'防晒', t:'早'},
+    {id:'pm1', n:'温和清洁', t:'晚'}, {id:'pm2', n:'修护面霜', t:'晚'}
+  ];
+  const COURSES = [
+    {n:'领口和下颌线', d:'为什么同一张脸，换领口像换了人。', t:'5 分钟'},
+    {n:'肩线和腰线', d:'不用减肥，先把比例放对。', t:'7 分钟'},
+    {n:'见家长，不用穿成面试', d:'得体不等于紧绷。三个场合的边界。', t:'6 分钟'},
+    {n:'颜色冷暖，先看手腕', d:'不背色卡，用三条血管判断。', t:'5 分钟'}
+  ];
+  // 内测内容位：封面与课程大纲先上线，真实视频在正式版接入。
+  const ACADEMY_VIDEOS = [
+    {n:'领口和下颌线', d:'圆领、V 领、方领，视线停在哪里。', t:'05:12', cover:'hair-02', status:'视频制作中', outline:['同一件黑毛衣，换三个领口', '下颌线和锁骨的距离', '什么时候把头发收起来']},
+    {n:'肩线和腰线', d:'不减肥，先把比例放对。', t:'07:08', cover:'hair-15', status:'视频制作中', outline:['肩线落在肩峰还是肩外', '腰线位置怎么找', '裤长和鞋面的一厘米']},
+    {n:'见家长，不用穿成面试', d:'得体不等于紧绷。', t:'06:20', cover:'hair-25', status:'视频制作中', outline:['三个场景的边界', '颜色和露肤度', '包和鞋怎么收']},
+    {n:'颜色冷暖，先看手腕', d:'不背色卡，用三条血管判断。', t:'05:40', cover:'makeup-07', status:'视频制作中', outline:['血管颜色不是唯一标准', '把颜色放在离脸近的地方', '同色系深浅怎么排']}
+  ];
+  const WEEKDAYS = [
+    {d:'一', date:'11.30', scene:'在家', plan:null},
+    {d:'二', date:'12.01', scene:'通勤 · 22°', plan:0},
+    {d:'三', date:'12.02', scene:'下班见朋友', plan:2},
+    {d:'四', date:'12.03', scene:'未排', plan:null},
+    {d:'五', date:'12.04', scene:'汇报 · 19°', plan:1},
+    {d:'六', date:'12.05', scene:'未排', plan:null},
+    {d:'日', date:'12.06', scene:'未排', plan:null}
+  ];
+
+  const AVATARS = [
+    {id:'hanger', n:'衣架', bg:'#E7DED2', fg:'#4A443A', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M12 4.2a2 2 0 1 1 2 1.8c-1 0-2 .7-2 1.8"/><path d="M12 7.8 4 13.4h16L12 7.8"/><path d="M4 13.4v3h16v-3"/></svg>`},
+    {id:'button', n:'纽扣', bg:'#DDE3DC', fg:'#3F4A41', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="9.6" cy="9.6" r=".9"/><circle cx="14.4" cy="9.6" r=".9"/><circle cx="9.6" cy="14.4" r=".9"/><circle cx="14.4" cy="14.4" r=".9"/><path d="M12 5v-.8M12 19v.8"/></svg>`},
+    {id:'moon', n:'月亮', bg:'#E4E0EC', fg:'#484154', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M15.8 4.5a7.6 7.6 0 1 0 3.7 12.6A6.2 6.2 0 0 1 15.8 4.5Z"/><path d="M18.8 5.2l.3 1 .9.3-.9.3-.3 1-.3-1-.9-.3.9-.3Z"/></svg>`},
+    {id:'cat', n:'猫', bg:'#EFE0D8', fg:'#5A4038', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 9l1-4.6 4.2 2.4c1.2-.4 2.4-.4 3.6 0L18 4.4l1 4.6v4.6a6.8 6.8 0 0 1-14 0V9Z"/><circle cx="9.3" cy="11" r=".6"/><circle cx="14.7" cy="11" r=".6"/><path d="M10.4 14c1 .7 2.2 .7 3.2 0"/><path d="M8 12.5h-2.5M16 12.5H18.5"/></svg>`},
+    {id:'tulip', n:'郁金香', bg:'#F0DEDA', fg:'#5E3A39', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 5c0 3.2 1.5 5.4 4 5.4s4-2.2 4-5.4c-1.8 1-2.6 1.4-4 1.4s-2.2-.4-4-1.4Z"/><path d="M12 10.4v9"/><path d="M8 15.4c2-1 3-1 4 0 1-1 2-1 4 0"/></svg>`},
+    {id:'book', n:'旧书', bg:'#E6E1D3', fg:'#4C4538', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M8 20a3 3 0 0 1 0-6h10"/><path d="M9 8h5"/></svg>`},
+    {id:'cup', n:'咖啡', bg:'#E2DED4', fg:'#4B4339', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8Z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2"/></svg>`},
+    {id:'umbrella', n:'雨伞', bg:'#DCE3E6', fg:'#3F484C', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 16 0H4Z"/><path d="M12 12v6a2 2 0 0 0 4 0"/><path d="M12 4v-1"/></svg>`}
+  ];
+
+  ITEMS.forEach(it => { it.pub = false; it.sets = []; it.links = []; });
+  ['knit','trousers','flats','bag'].forEach(id => { const it = ITEMS.find(x => x.id === id); if (it) it.sets = ['work']; });
+
+  const state = {
+    route:'welcome', ret:'', nav:[], wardrobeName:'我的衣橱', tone:'松弛', look:0, worn:false, rating:0,
+    feel:'刚刚好', tempFeel:null,
+    filter:'all', cat:'all', sub:'all', color:'all', seg:'square', sqCat:'ask', buddyCat:'all', hairCat:'recommend', makeupCat:'all', plan:'完整版', added:0, collected:{}, joined:false, copied:{},
+    total:12, currentRequest:1, reqItems:[], tempRating:0, submitted:false,
+    authMode:'reg', authFrom:'welcome', agree:false, codeLeft:0,
+    quizI:0, quizSel:null, quizScore:0, quizDone:false, quizPass:false,
+    sort:'cat', setsel:'all', customs:[{id:'work', n:'上班'}],
+    build:[], cardLook:null, userLooks:[], pairOffset:0,
+    liked:{}, bookmarked:{2:true}, notifications:[
+      {type:'like', who:'南风', letter:'南', post:0, t:'2 分钟前'},
+      {type:'like', who:'阿栗', letter:'栗', post:0, t:'18 分钟前'},
+      {type:'copy', who:'Momo', letter:'M', post:0, t:'1 小时前'}
+    ],
+    profile:{name:'林漾', city:'深圳', age:'27', height:'163cm', weight:'52kg', showHeight:true, avatar:'hanger', avatarMonth:'', tags:'通勤、松弛、怕冷'},
+    pubChoice:0,
+    imageTab:'archive', beautyTab:'hair',
+    archive:{season:'偏暖', colors:['墨黑','棕','白','雾灰'], shoulder:'自然肩', waist:'高腰', length:'及踝', useAI:true},
+    skinDone:{am1:true, am3:true, pm2:false},
+    bindBeauty:false, moves:3, moveType:'跳舞', moveTime:'40 分钟', courseDone:{0:true}, challengeDay:3,
+    measures:{shoulder:38, waist:68, hip:92, thigh:52}, planDay:1,
+    closetOpen:true, board:{pieces:[], seed:null, no:'274', mode:null}, boardSeq:0, mentorApplied:false, buddyTime:'周三 19:00',
+    comments:{0:[{who:'南风',letter:'南',t:'2 小时前',text:'灰针织配西裤真的稳。鞋换成乐福，开会也能穿。'}],1:[{who:'阿栗',letter:'栗',t:'5 分钟前',text:'这套颜色很干净，平底鞋走一天也不累。'}]},
+    reqComments:{1:[{who:'阿栗',letter:'栗',t:'1 小时前',text:'风衣可以换成短一点的，不然会压个子。'},{who:'南风',letter:'南',t:'18 分钟前',text:'丝巾和裙子同色，已经很温柔了，不用再加耳环。'}]},
+    hairPick:null, makeupPick:null, skinPhoto:null, skinChecked:false, addPhoto:null,
+    cutOpts:{bg:true, flat:true, edge:true, light:true}
+  };
+  const SORTS = [
+    {v:'cat', n:'按分类'}, {v:'recent', n:'最近穿过'}, {v:'most', n:'穿得最多'},
+    {v:'idle', n:'最久没穿'}, {v:'cost', n:'单次成本最低'}, {v:'new', n:'最近添加'}
+  ];
+  const BUILD_ROWS = [
+    {k:'top', n:'上装'}, {k:'bottom', n:'下装'}, {k:'dress', n:'连衣裙'},
+    {k:'outer', n:'外套'}, {k:'shoes', n:'鞋履'}, {k:'acc', n:'包袋 / 配饰'}
+  ];
+
+  const find = id => ITEMS.find(x => x.id === id);
+  const avatarDef = p => AVATARS.find(a => a.id === (p && p.avatar)) || AVATARS[0];
+  const avatarMark = p => avatarDef(p).icon;
+  const bg = it => `background-image:var(--t-${it.imgId || it.id})`;
+  const cg = it => `background-image:var(--c-${it.imgId || it.id})`;
+  const hairImg = i => 'hair-' + String(Number(i) + 1).padStart(2, '0');
+  const makeupImg = i => Number(i) < 3 ? 'mk' + (Number(i) + 1) : 'makeup-' + String(Number(i) + 1).padStart(2, '0');
+
+  function tile(it, cls, cut){
+    const image = cut ? `background-image:var(--c-${it.imgId || it.id})` : bg(it);
+    return `<div class="tile ${cls||''} ${cut?'cut':''}" style="${image}"></div>`;
+  }
+
+  function statement(look){
+    const p = look.pieces.map(find);
+    const top = p.find(x => x.slot === 'top');
+    const second = p.find(x => x.slot === 'bottom') || p.find(x => x.slot === 'outer') || p.find(x => x.slot === 'shoes') || p[1];
+    return `${top ? top.short : ''}，${second ? second.short : ''}。`;
+  }
+
+  /* ---------------- routing ---------------- */
+  const TABS = ['home','wardrobe','image','mutual','me'];
+
+  function show(route, opts){
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const cur = $('.view.active');
+    if (cur && cur.id !== 'v-'+route && !(route==='item' && cur.id==='v-item') ) {
+      const from = cur.id.slice(2);
+      if (!(opts && opts.back)) {
+        state.nav.push(from);
+        state.ret = from;
+      }
+    }
+    state.route = route;
+    $$('.view').forEach(v => v.classList.remove('active'));
+    const v = $('#v-' + route);
+    if (v) { v.classList.add('active'); v.scrollTop = 0; }
+    const tabbar = $('#tabbar');
+    tabbar.style.display = TABS.includes(route) ? 'flex' : 'none';
+    $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === route));
+    if (route === 'home') renderHome();
+    if (route === 'auth') renderAuth();
+    if (route === 'quiz') renderQuiz();
+    if (route === 'wardrobe') renderWardrobe();
+    if (route === 'mutual') renderMutual();
+    if (route === 'me') renderMe();
+    if (route === 'weekly') animateBars();
+    if (route === 'builder') renderBuilder();
+    if (route === 'lookcard') renderLookCard();
+    if (route === 'post') renderPost(state.currentPost || 0);
+    if (route === 'saved') renderSaved();
+    if (route === 'notify') renderNotify();
+    if (route === 'profile') renderProfile();
+    if (route === 'avatar') renderAvatar();
+    if (route === 'image') renderImage();
+    if (route === 'board') renderBoard();
+    if (route === 'outfit') renderOutfit();
+    if (route === 'archive') renderArchive();
+    if (route === 'beauty') renderBeauty();
+    if (route === 'body') renderBody();
+    if (route === 'academy') renderAcademy();
+    if (route === 'weekplan') renderWeekplan();
+  }
+
+  /* ---------------- home ---------------- */
+  function renderHome(){
+    const look = LOOKS[state.look];
+    const pieces = look.pieces.map(id => tile(find(id)));
+    const d = new Date();
+    const dateEl = $('#homeDate');
+    if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]}`;
+    $('#lookCard').innerHTML = `
+      <div class="look-top"><span class="look-no">NO. ${look.no}</span><span>${look.temp}</span></div>
+      <div class="pieces">${pieces.join('')}</div>
+      <p class="look-statement">${statement(look)}</p>
+      <div class="whys">${look.whys.join(' · ')}</div>
+      <div class="look-note">${look.note}</div>`;
+    $('#homeSub').textContent = `深圳 · 通勤 · 想看起来${state.tone}`;
+    const hm = HAIR_MATCH[state.look], mk = MAKEUP_MATCH[state.look], hair = HAIR[hm.i], groom = $('#groomLink');
+    if (groom) groom.innerHTML = `<div><b>今日打理 · ${hair.n} + ${mk.title}</b><span>按这套的领口和材质配的。换一套，这里也会跟着换。</span></div><em>›</em>`;
+    $$('#moodChips .chip').forEach(c => c.classList.toggle('on', c.dataset.mood === state.tone));
+    const btn = $('#wearBtn');
+    btn.textContent = state.worn ? '今天已定 · 再记一笔' : '今天穿这套 · 记一笔';
+    $('#s2').classList.toggle('done', state.worn);
+    $('#s3').classList.toggle('done', state.rating > 0);
+    $('#ritualFill').style.width = state.worn ? '100%' : '33%';
+    const receipt = $('#wearReceipt');
+    if (receipt){
+      receipt.innerHTML = state.worn
+        ? `<span class="rcheck">✓ 今天已记录</span><span>${state.feel} · 已计入衣橱</span><button data-go="atlas">看记录 ›</button>`
+        : `<span>穿完回来记一笔，30 秒。下次推荐会更准。</span><button data-act="wear">先记下这套 ›</button>`;
+    }
+  }
+
+  /* ---------------- image platform ---------------- */
+  function renderImage(){
+    const a = state.archive;
+    const box = $('#imageBody'); if (!box) return;
+    const look = LOOKS[state.look] || LOOKS[0];
+    const typ = look.tone || look.temp.split('·')[1]?.trim() || '通勤';
+    const filled = ['season','colors','shoulder','waist','length'].filter(k => Array.isArray(a[k]) ? a[k].length : Boolean(a[k])).length;
+    const done = Object.values(state.courseDone).filter(Boolean).length;
+    box.innerHTML = `
+      <div class="mirrorbook">
+        <button class="mirrorcover" data-go="archive">
+          <div class="mc-top"><span>模拟档案 · 仅自己可见</span><span>${state.profile.height}</span></div>
+          <div class="mc-title">${state.profile.name}的<br>版型与颜色方向</div>
+          <div class="mc-sub">肩线 · 腰线 · 长度 · 常穿色，按档案生成</div>
+          <div class="mc-bottom">
+            <span class="mc-dots"><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i></span>
+            <span class="mc-link">看模拟档案 ›</span>
+          </div>
+        </button>
+        <button class="mirrorrow" data-go="outfit">
+          <span class="mno">01</span>
+          <span class="mbody"><b>穿搭</b><span>7 枚已获得 · 本月 18 套 · 零新买</span>
+            <span class="mbadges"><i>连续 7 天</i><i>零新买</i><i>衣橱全勤</i></span>
+          </span>
+          <span class="mmeta">7 枚</span><i class="chev"></i>
+        </button>
+        <button class="mirrorrow" data-go="beauty">
+          <span class="mno">02</span>
+          <span class="mbody"><b>妆发图鉴</b><span>${HAIR.length} 款发型 · ${MAKEUP.length} 款妆面 · 现代 / 古风 / 二次元</span></span>
+          <span class="mmeta">${HAIR.length + MAKEUP.length} 款</span><i class="chev"></i>
+        </button>
+        <button class="mirrorrow" data-go="body">
+          <span class="mno">03</span>
+          <span class="mbody"><b>身材与版型</b><span>围度默认收起 · 只看版型建议，不做身材评分</span></span>
+          <span class="mmeta">仅自己可见</span><i class="chev"></i>
+        </button>
+        <button class="mirrorrow" data-go="academy">
+          <span class="mno">04</span>
+          <span class="mbody"><b>审美学院</b><span>7 天挑战 · 第 ${state.challengeDay} 天 · 官方视频课排期中</span></span>
+          <span class="mmeta">${done} / ${COURSES.length} 已学</span><i class="chev"></i>
+        </button>
+      </div>
+      <button class="mirrorfoot" data-go="archive"><span>尺码与颜色档案</span><span>${filled} / 5 已填 · 常穿色与版型 ›</span></button>
+      <p class="boardhint" style="margin-top:10px">不用每天打卡。先穿好今天这套，下面四项按需要打开。</p>`;
+  }
+
+  const OUTFIT_BADGES = [
+    {n:'连续穿搭', v:'7 天', note:'11.24 – 11.30，每天一套', seal:'7', done:true},
+    {n:'零新买', v:'5 套', note:'最近五套都来自现有衣橱', seal:'0', done:true},
+    {n:'同色系', v:'3 套', note:'灰、棕、米各一套', seal:'3', done:true},
+    {n:'衣橱全勤', v:'13 件', note:'每一件至少穿过一次', seal:'13', done:true},
+    {n:'一衣多穿', v:'3 种', note:'灰针织穿出三种场合', seal:'3', done:true},
+    {n:'场合全排', v:'4 / 4', note:'本周四个场合都用现有衣服', seal:'4', done:true},
+    {n:'被抄作业', v:'2 次', note:'有人照着你的搭配穿过', seal:'2', done:true},
+    {n:'本月二十套', v:'18 / 20', note:'还差两套，不用为了凑数买', seal:'18', done:false}
+  ];
+
+  function renderOutfit(){
+    const box = $('#outfitBody'); if (!box) return;
+    const earned = OUTFIT_BADGES.filter(b => b.done).length;
+    box.innerHTML = `
+      <div class="honorstats">
+        <div><b>${earned}</b><span>枚已获得</span></div>
+        <div><b>18</b><span>套本月搭配</span></div>
+        <div><b>0</b><span>件新买</span></div>
+      </div>
+      <div class="honorgrid">
+        ${OUTFIT_BADGES.map(b => `
+          <div class="honorcard ${b.done ? '' : 'locked'}">
+            ${b.done ? '' : '<span class="hlock">未解锁</span>'}
+            <div class="hseal">${b.seal}</div>
+            <div><b>${b.n}</b><span class="hnote">${b.note}</span></div>
+            <div class="hval">${b.v}</div>
+          </div>`).join('')}
+      </div>
+      <p class="honornote">徽章只来自你穿过的搭配，不来自购买、打卡或连续登录。没有新衣服，也能把已有的穿出很多套。</p>`;
+  }
+
+  const BOARD_MAX = 6;
+  function pieceKey(it){
+    if (!it) return '';
+    if (it.cat === '连衣裙') return 'dress';
+    if (it.cat === '帽子') return 'hat';
+    if (it.cat === '包袋') return 'bag';
+    if (it.cat === '配饰') return 'acc';
+    return it.slot;
+  }
+
+  function boardAuto(seedId){
+    const seed = find(seedId) || find(LOOKS[state.look].pieces[0]);
+    if (!seed) return;
+    let base = LOOKS.find(l => l.pieces.includes(seed.id)) || LOOKS[state.look] || LOOKS[0];
+    let pieces = (base ? base.pieces.slice() : []).filter(Boolean);
+    const key = pieceKey(seed);
+    if (key === 'dress'){
+      pieces = pieces.filter(pid => !['top','bottom','dress'].includes(pieceKey(find(pid))));
+      pieces.unshift(seed.id);
+    } else {
+      let idx = pieces.findIndex(pid => pieceKey(find(pid)) === key);
+      if (idx >= 0) pieces[idx] = seed.id; else pieces.push(seed.id);
+    }
+    pieces = Array.from(new Set(pieces)).slice(0, BOARD_MAX);
+    if (!pieces.includes(seed.id)) pieces[BOARD_MAX - 1] = seed.id;
+    // 优先给帽子留右上位置，再补一件包或配饰；不同时叠两件配饰
+    const addExtra = key => {
+      if (pieces.length >= BOARD_MAX || pieces.some(pid => pieceKey(find(pid)) === key)) return;
+      const extra = ITEMS.find(x => !pieces.includes(x.id) && pieceKey(x) === key);
+      if (extra) pieces.push(extra.id);
+    };
+    addExtra('hat');
+    if (!pieces.some(pid => ['bag','acc'].includes(pieceKey(find(pid))))) addExtra('bag');
+    state.board = {pieces: pieces.slice(0, BOARD_MAX), seed: seed.id, no: String(274 + state.boardSeq++), mode: 'auto'};
+    renderBoard();
+    const bv = $('#v-board'); if (bv) bv.scrollTop = 0;
+    toast(`已自动配成 ${state.board.pieces.length} 件 · 按穿衣顺序排好`);
+  }
+
+  // 保留旧入口：从一件开始自动配
+  function boardBuild(seedId){ boardAuto(seedId); }
+
+  function boardAdd(id){
+    const it = find(id); if (!it) return;
+    const pieces = (state.board.pieces || []).slice();
+    if (pieces.length >= BOARD_MAX){ toast(`最多 ${BOARD_MAX} 件，先拿掉一件再放`); return; }
+    const key = pieceKey(it);
+    if (key === 'dress'){
+      const rest = pieces.filter(pid => !['top','bottom','dress'].includes(pieceKey(find(pid))));
+      state.board.pieces = rest.concat(id).slice(0, BOARD_MAX);
+    } else if (pieces.some(pid => pid === id || (!['包袋','配饰'].includes(it.cat) && pieceKey(find(pid)) === key))){
+      const old = pieces.find(pid => pid === id) || pieces.find(pid => pieceKey(find(pid)) === key);
+      toast(`「${find(old) ? find(old).short : '这个位置'}」已经在了，先拿掉再换`);
+      return;
+    } else {
+      state.board.pieces = pieces.concat(id);
+    }
+    state.board.mode = 'diy'; state.board.seed = id;
+    renderBoard();
+    toast(`已放进「${it.short}」`);
+  }
+
+  function boardReplace(id){
+    const it = find(id); if (!it) return;
+    const pieces = (state.board.pieces || []).slice();
+    if (!pieces.length) return boardAdd(id);
+    const key = pieceKey(it);
+    if (key === 'dress'){
+      const rest = pieces.filter(pid => !['top','bottom','dress'].includes(pieceKey(find(pid))));
+      state.board.pieces = rest.concat(id).slice(0, BOARD_MAX);
+    } else {
+      let idx = pieces.findIndex(pid => pieceKey(find(pid)) === key);
+      if (idx >= 0) pieces[idx] = id;
+      else if (pieces.length < BOARD_MAX) pieces.push(id);
+      else { toast(`最多 ${BOARD_MAX} 件，先拿掉一件再换`); return; }
+      state.board.pieces = pieces;
+    }
+    state.board.seed = id;
+    renderBoard();
+    toast(`已换成「${it.short}」`);
+  }
+
+  // 保留旧入口：逐件替换
+  function boardDIY(id){ boardReplace(id); }
+
+  function boardRemove(id){
+    const pieces = (state.board.pieces || []).filter(x => x !== id);
+    state.board.pieces = pieces;
+    if (!pieces.length) state.board.seed = null;
+    renderBoard();
+    toast('已拿掉一件，可以再放一件补上');
+  }
+
+  function boardTap(id){
+    if (!state.board.mode){ toast('先选自动配，还是自己搭'); return; }
+    if (state.board.mode === 'diy') return boardAdd(id);
+    if (!state.board.pieces.length) return boardAuto(id);
+    return boardReplace(id);
+  }
+
+  function boardPieceClass(it, all){
+    if (!it) return 'bl-extra';
+    if (it.cat === '连衣裙') return 'bl-dress';
+    if (it.cat === '帽子') return 'bl-hat';
+    if (it.slot === 'outer') return 'bl-outer';
+    if (it.slot === 'top') return 'bl-top';
+    if (it.slot === 'bottom') return 'bl-bottom';
+    if (it.slot === 'shoes') return 'bl-shoes';
+    if (it.cat === '包袋' || it.cat === '配饰') return 'bl-acc';
+    return 'bl-extra';
+  }
+
+  function boardAccStyle(it, all){
+    if (!it || !(it.cat === '包袋' || it.cat === '配饰')) return '';
+    const accs = all.filter(x => x && (x.cat === '包袋' || x.cat === '配饰'));
+    const n = Math.max(accs.length, 1), idx = Math.max(accs.findIndex(x => x.id === it.id), 0);
+    const top = 25, bottom = 63, gap = 1.5;
+    const h = (bottom - top - gap * (n - 1)) / n;
+    return `top:${(top + idx * (h + gap)).toFixed(2)}%;height:${h.toFixed(2)}%`;
+  }
+
+  function renderBoard(){
+    const box = $('#boardBody'); if (!box) return;
+    const pieces = (state.board.pieces || []).map(find).filter(Boolean);
+    const has = pieces.length > 0;
+    const mode = state.board.mode || '';
+    const seed = state.board.seed ? find(state.board.seed) : null;
+
+    if (!has && !mode){
+      box.innerHTML = `
+        <div class="boardstart">
+          <div class="bs-eyebrow">先选一种方式</div>
+          <button class="bschoice primary" data-act="boardMode" data-v="auto">
+            <span class="bsnum">01</span>
+            <span class="bsbody"><b>自动配一套</b><span>拖动或点一件，其余按穿衣顺序补齐。上衣在左上，裤子在左下，外套自动叠在内搭上。</span></span>
+            <em>›</em>
+          </button>
+          <button class="bschoice" data-act="boardMode" data-v="diy">
+            <span class="bsnum">02</span>
+            <span class="bsbody"><b>我自己搭</b><span>从空画面开始，一件一件放。系统会自动排到该在的位置，不让你自己拖位置。</span></span>
+            <em>›</em>
+          </button>
+          <p class="bsnote">两种都能逐件改。自动配最多 6 件：上装、下装、外套、帽子、配饰、鞋。</p>
+        </div>`;
+      return;
+    }
+
+    box.innerHTML = `
+      ${has ? `<div class="boardmodebar"><span><b>${mode === 'diy' ? '自己搭' : '自动配'}</b> · ${pieces.length} 件</span><span style="display:flex;gap:12px"><button data-act="boardEdit">${state.board.edit ? '完成' : '编辑'}</button><button data-act="boardReset">重选方式 ›</button></span></div>` : ''}
+      <div class="boardwrap">
+        <div class="boardcard" id="boardCanvas">
+          <div class="bcardtop"><span>NO. ${state.board.no} · 穿衣顺序</span><span>${has ? pieces.length + ' 件 · 零新买' : '从一件开始'}</span></div>
+          ${has ? `<div class="boardlook ${state.board.edit ? 'editing' : ''} ${pieces.some(x => x.cat === '外套') ? 'hasouter' : ''} ${pieces.some(x => x.cat === '帽子') ? 'hashat' : 'nohat'}">${pieces.map(it => `
+            <div class="boardpiece ${boardPieceClass(it, pieces)}" style="${cg(it)};${boardAccStyle(it, pieces)}">
+              <button class="brx" data-act="boardRemove" data-id="${it.id}" aria-label="拿掉 ${it.n}">×</button>
+              <span class="blab">${it.slot==='top' && pieces.some(x=>x.slot==='outer') ? '' : it.short}${it.slot==='outer' && pieces.some(x=>x.slot==='top') ? ' · 内搭' : ''}</span>
+            </div>`).join('')}</div>` : `
+            <div class="boardempty">
+              <div class="boardfig"></div>
+              <b>${mode === 'diy' ? '第一件放什么？' : '拖一件进来'}</b>
+              <span>${mode === 'diy' ? '从下面的衣橱点一件，或直接拖到画面里。' : '点下面的任意单品，系统会自动补齐其余几件。'}</span>
+            </div>`}
+        </div>
+        ${has ? `<div class="boardcaption"><span><b>${statement({pieces:pieces.map(x=>x.id)})}</b><br>${pieces.some(x=>x.slot==='top') && pieces.some(x=>x.slot==='outer') ? '外套叠在内搭上，不另占位置。' : mode === 'diy' ? '自己搭的，点 × 可以拿掉' : seed ? '从「'+seed.short+'」开始，点下面的单品逐件换' : '点下面的单品逐件换'}</span><span>${pieces.length} 件</span></div>
+        <div class="boardacts"><button class="primary" data-act="boardSave">存为今天这套</button><button data-act="boardShare" ${pieces.length < 3 ? 'disabled' : ''}>生成分享图 · 3:4</button></div>
+        <div class="boardmodebar" style="margin-top:10px"><span>${pieces.length < 3 ? '至少 3 件才能生成分享图' : '分享图只出现这 ' + pieces.length + ' 件'}</span><button data-act="${mode === 'diy' ? 'boardMode' : 'boardShuffle'}" ${mode === 'diy' ? 'data-v="auto"' : ''}>${mode === 'diy' ? '改成自动配 ›' : '换一套 ›'}</button></div>` : `<div class="boardacts"><button data-act="boardReset">${mode === 'diy' ? '重选方式' : '换成自动配'}</button></div>`}
+      </div>
+      <div class="label">${mode === 'diy' ? '从衣橱拿一件 · 点一下加进画面' : '从衣橱拿一件 · 点一下自动排到对应位置'}</div>
+      <div class="boardtray">
+        ${ITEMS.map(it => `<button class="boarditem" draggable="true" data-board-item="${it.id}" aria-label="拖拽 ${it.n}"><div class="btile cut" style="${cg(it)}"></div><span>${it.short}</span></button>`).join('')}
+      </div>
+      <p class="vprivacy">只用衣橱里的衣服，不推荐新买。最多 ${BOARD_MAX} 件，按穿衣顺序摆好；点右上角 × 可以拿掉。</p>`;
+  }
+
+  /* ---------------- board share card ---------------- */
+  function cssImageUrl(id){
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--c-' + id).trim();
+    const m = raw.match(/url\(["']?([^"')]+)["']?\)/);
+    return m ? m[1] : '';
+  }
+
+  function loadImage(src){
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth){
+    const lines = []; let line = '';
+    for (const ch of text){
+      if (ctx.measureText(line + ch).width > maxWidth && line){ lines.push(line); line = ch; }
+      else line += ch;
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
+  }
+
+  async function buildBoardShare(){
+    const pieces = (state.board.pieces || []).map(find).filter(Boolean);
+    if (!pieces.length) throw new Error('empty');
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 1440;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#F4F1E9'; ctx.fillRect(0, 0, 1080, 1440);
+    ctx.fillStyle = 'rgba(123,59,51,.12)'; ctx.fillRect(0, 0, 1080, 8);
+    ctx.fillStyle = '#565248';
+    ctx.font = '20px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    ctx.fillText('镜叙 · 今日一套', 64, 82);
+    ctx.textAlign = 'right'; ctx.fillText('NO.' + state.board.no, 1016, 82); ctx.textAlign = 'left';
+
+    const title = statement({pieces: pieces.map(x => x.id)});
+    ctx.fillStyle = '#1B1A17';
+    ctx.font = '600 56px "Songti SC","Noto Serif CJK SC",serif';
+    const lines = wrapCanvasText(ctx, title, 936);
+    lines.forEach((ln, i) => ctx.fillText(ln, 64, 180 + i * 70));
+    ctx.fillStyle = '#8B8577';
+    ctx.font = '24px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    ctx.fillText(`${pieces.length} 件 · 全部来自我的衣橱 · 不买新衣服`, 66, 180 + lines.length * 70 + 22);
+
+    const srcs = pieces.map(p => cssImageUrl(p.imgId || p.id));
+    const imgs = await Promise.all(srcs.map(src => src ? loadImage(src).catch(() => null) : null));
+
+    // 穿衣顺序：左上是内搭/外套，左下是下装；右侧从上到下是帽子、配饰、鞋
+    const left = 64, top = 340, totalW = 952, totalH = 790;
+    const hasOuter = pieces.some(p => p.slot === 'outer');
+    const rect = (x, y, w, h) => ({x:left + totalW * x, y:top + totalH * y, w:totalW * w, h:totalH * h});
+    const clsOf = p => boardPieceClass(p, pieces);
+    const accs = pieces.filter(p => p.cat === '包袋' || p.cat === '配饰');
+    const accRect = p => {
+      const n = Math.max(accs.length, 1), i = Math.max(accs.findIndex(x => x.id === p.id), 0);
+      const t = .25, b = .63, gap = .015, h = (b - t - gap * (n - 1)) / n;
+      return rect(.59, t + i * (h + gap), .41, h);
+    };
+    const drawOrder = {'bl-dress':0,'bl-bottom':1,'bl-top':2,'bl-outer':3,'bl-hat':4,'bl-acc':5,'bl-shoes':6};
+    const items = pieces.map((p, i) => {
+      const cls = clsOf(p);
+      const r = cls === 'bl-dress' ? rect(0, 0, .56, 1)
+        : cls === 'bl-bottom' ? rect(0, .44, .56, .56)
+        : cls === 'bl-outer' ? rect(-.01, -.01, .60, .68)
+        : cls === 'bl-top' ? (hasOuter ? rect(.02, .02, .54, .52) : rect(0, 0, .56, .56))
+        : cls === 'bl-hat' ? rect(.64, .01, .36, .22)
+        : cls === 'bl-acc' ? accRect(p)
+        : cls === 'bl-shoes' ? rect(.63, .68, .36, .31)
+        : rect(.59, .67, .41, .33);
+      return {p, cls, r, img:imgs[i], order:drawOrder[cls] == null ? 9 : drawOrder[cls]};
+    }).sort((a, b) => a.order - b.order);
+
+    items.forEach(({p, r, img}) => {
+      if (img){
+        const maxW = r.w - 8, maxH = r.h - 28;
+        const scale = Math.min(maxW / img.width, maxH / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.save();
+        ctx.shadowColor = 'rgba(27,26,23,.18)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        ctx.drawImage(img, r.x + (r.w - w) / 2, r.y + (r.h - h) / 2 - 4, w, h);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#8B8577'; ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.short, r.x + r.w / 2, r.y + r.h / 2);
+        ctx.textAlign = 'left';
+      }
+    });
+    // 标签最后画；外套覆盖内搭时只标外套，避免两个名称打架
+    items.forEach(({p, cls, r}) => {
+      if (hasOuter && cls === 'bl-top') return;
+      const label = cls === 'bl-outer' && pieces.some(x => x.slot === 'top') ? p.short + ' · 内搭' : p.short;
+      ctx.fillStyle = '#8B8577'; ctx.font = '17px "PingFang SC","Noto Sans CJK SC",sans-serif';
+      ctx.fillText(label, r.x + 4, (cls === 'bl-outer' || cls === 'bl-top') ? r.y + 20 : r.y + r.h - 4);
+    });
+
+    ctx.fillStyle = 'rgba(27,26,23,.14)'; ctx.fillRect(64, 1200, 952, 1);
+    ctx.fillStyle = '#1B1A17'; ctx.font = '600 26px "Songti SC","Noto Serif CJK SC",serif';
+    ctx.fillText('衣服铺开，才知道哪件该留下。', 64, 1274);
+    ctx.fillStyle = '#8B8577'; ctx.font = '19px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    ctx.fillText('镜叙 · 只和你的衣橱有关', 64, 1320);
+    return canvas.toDataURL('image/png');
+  }
+
+  function sheetBoardShare(){
+    state.boardShareData = null;
+    openSheet(`
+      <h2>生成小红书分享卡</h2>
+      <p class="shsub">3:4 竖图，按穿衣顺序摆好。只出现这一套的几件，不露出衣橱里的其他衣服。</p>
+      <div id="shareSlot" style="margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#F4F1E9;min-height:240px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px">正在生成…</div>
+      <button class="btn btn-primary" style="margin-top:16px" data-act="saveBoardShare" id="saveShare" disabled>保存图片</button>
+      <p class="sub" style="margin-top:12px;color:var(--ink3);font-size:11px">发布时建议标题：今天这套，没买一件新衣服。</p>
+    `);
+    buildBoardShare().then(url => {
+      state.boardShareData = url;
+      const slot = $('#shareSlot');
+      if (slot){ slot.style.minHeight = '0'; slot.innerHTML = `<img src="${url}" style="width:100%;display:block" alt="镜叙搭配分享卡">`; }
+      const btn = $('#saveShare'); if (btn) btn.disabled = false;
+    }).catch(() => {
+      const slot = $('#shareSlot'); if (slot) slot.textContent = '生成失败，请回到卡片再试一次。';
+    });
+  }
+
+  function renderArchive(){
+    const a = state.archive;
+    const box = $('#archiveBody'); if (!box) return;
+    const sw = a.colors.map(n => ARCHIVE_COLORS.find(c => c.n === n)).filter(Boolean);
+    const m = state.measures;
+    const shoulder = 18 + (Number(m.shoulder || 38) - 34) * 0.6;
+    const waist = 12 + (Number(m.waist || 68) - 60) * 0.35;
+    const hip = 16 + (Number(m.hip || 92) - 84) * 0.5;
+    const figure = `<svg viewBox="0 0 100 170" role="img" aria-label="按个人档案生成的模拟身形示意">
+      <circle cx="50" cy="22" r="8.5" fill="#D9CDBC"/>
+      <path d="M50 31 L${50-shoulder} 45 L${50-waist} 72 L${50-waist} 88 L${50-hip} 94 L${50-hip+3} 146 L${50-4} 146 L${50-2} 100 L${50+2} 100 L${50+4} 146 L${50+hip-3} 146 L${50+hip} 94 L${50+waist} 88 L${50+waist} 72 L${50+shoulder} 45 Z" fill="#B9AA95" opacity=".9"/>
+      <path d="M${50-shoulder} 45 L${50-shoulder-9} 88 L${50-shoulder-6} 90 L${50-waist-3} 60" fill="none" stroke="#B9AA95" stroke-width="4" stroke-linecap="round"/>
+      <path d="M${50+shoulder} 45 L${50+shoulder+9} 88 L${50+shoulder+6} 90 L${50+waist+3} 60" fill="none" stroke="#B9AA95" stroke-width="4" stroke-linecap="round"/>
+      <path d="M50 31 L50 95" stroke="#8F806C" stroke-width=".6" opacity=".35"/>
+      <circle cx="50" cy="22" r="8.5" fill="none" stroke="#8F806C" stroke-width=".6" opacity=".3"/>
+    </svg>`;
+    box.innerHTML = `
+      <div class="archcard">
+        <div class="aclabel">MIRROR NOTE · 尺码与颜色</div>
+        <h2>${a.season === '偏暖' ? '暖调，低饱和。' : a.season === '偏冷' ? '冷调，干净对比。' : '中性，避开高饱和。'}</h2>
+        <p class="acs">肩线自然，腰线抬高，裤长落在脚踝。不是规则，是穿得顺手的范围。</p>
+        <div class="swatches">${sw.map(c => `<span class="sw" style="background:${c.hex}" title="${c.n}"></span>`).join('')}</div>
+        <div class="archcols">
+          <div><span>肤色</span><b>${a.season}</b></div>
+          <div><span>身型</span><b>${a.shoulder} · ${a.waist}</b></div>
+        </div>
+      </div>
+
+      <div class="simcard">
+        <div class="simfigure">${figure}</div>
+        <div class="simbody">
+          <div class="simlabel">按你的档案生成 · 仅自己可见</div>
+          <h3>${state.profile.name}的模拟档案</h3>
+          <p>不是照片，也不是身材评分。它只把肩、腰、臀的比例画出来，帮你判断领口、下装和长度方向。</p>
+          <div class="simfacts">
+            <span><b>${a.shoulder}</b> 肩线</span>
+            <span><b>${a.waist}</b> 腰线</span>
+            <span><b>${a.length}</b> 长度</span>
+          </div>
+          <button class="minilink" data-sheet="measure">查看 / 更新围度 ›</button>
+          <p class="simnote">围度数字默认收起。想改就点上面；不想看数字，也可以只用版型建议。</p>
+        </div>
+      </div>
+
+      <div class="label">颜色</div>
+      <div class="archrows">
+        <div class="archrow"><span>常穿</span><b>${a.colors.join(' / ')}</b></div>
+        <div class="archrow"><span>少碰</span><b>荧光粉 / 正紫</b></div>
+        <div class="archrow"><span>提气色</span><b>胭脂、灰绿、牛仔蓝</b></div>
+      </div>
+      <p class="colororigin">来源：按穿着次数从你的衣橱里提取，不是系统猜的。也可以自己改。<br><button data-act="extractColors">从常穿单品重新提取 ›</button></p>
+
+      <div class="label">版型</div>
+      <div class="archrows">
+        <div class="archrow"><span>肩线</span><b>${a.shoulder}，不垫肩</b></div>
+        <div class="archrow"><span>腰线</span><b>${a.waist}，上衣塞一点</b></div>
+        <div class="archrow"><span>裤长 / 裙长</span><b>${a.length}，露脚踝</b></div>
+      </div>
+
+      <div class="label">场景配比</div>
+      <div class="scenebar"><div class="st"><span>通勤</span><span>55%</span></div><div class="sb"><i style="width:55%"></i></div></div>
+      <div class="scenebar"><div class="st"><span>日常</span><span>25%</span></div><div class="sb"><i style="width:25%"></i></div></div>
+      <div class="scenebar"><div class="st"><span>约会 / 见朋友</span><span>15%</span></div><div class="sb"><i style="width:15%"></i></div></div>
+      <div class="scenebar"><div class="st"><span>正式</span><span>5%</span></div><div class="sb"><i style="width:5%"></i></div></div>
+
+      <div class="rows" style="margin-top:20px">
+        <button class="row" data-act="toggleAI"><span class="rl">让 AI 读取这份档案</span><span class="rr"><span class="toggle ${a.useAI ? 'on' : ''}"><i></i></span></span></button>
+        <button class="row" data-sheet="editArchive"><span class="rl">编辑档案</span><span class="rr">5 项已填 <i class="chev"></i></span></button>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-sheet="editArchive">补充档案</button>
+      <p class="vprivacy">档案默认私密。AI 只读取你授权的这几项，不读取照片，也不把你的数据放进广场。</p>`;
+  }
+
+  function renderBeauty(){
+    const box = $('#beautyBody'); if (!box) return;
+    const tab = state.beautyTab;
+    const seg = `<div class="seg beautyseg">${[['hair','发型'],['makeup','妆容'],['skin','护肤']].map(([k,n]) => `<button class="${tab===k?'on':''}" data-bty="${k}">${n}</button>`).join('')}</div>`;
+    const look = LOOKS[state.look] || LOOKS[0];
+    const context = `<div class="beautycontext">
+      <span class="bcno">NO.${look.no}</span>
+      <div class="bcinfo"><b>${look.temp.replace(' · ',' / ')}</b><span>${statement(look)}</span></div>
+      <span class="bcnote">按这套看</span>
+    </div>`;
+    let content = '';
+    if (tab === 'hair'){
+      const base = HAIR_MATCH[state.look] || HAIR_MATCH[0];
+      const hi = state.hairPick === null ? base.i : state.hairPick;
+      const h = HAIR[hi] || HAIR[0];
+      const hairList = state.hairCat === 'recommend' ? HAIR.slice(0,6) : (state.hairCat === 'all' ? HAIR : HAIR.filter(x => x.cat === state.hairCat));
+      content = `
+        <div class="matchcard hero">
+          <div class="matchimg portrait" style="background-image:var(--${hairImg(hi)})">
+            <span class="matchbadge">按 NO.${LOOKS[state.look].no} 领口匹配 · ${base.score}%</span>
+            <span class="matchindex">${String(hi+1).padStart(2,'0')} / ${HAIR.length}</span>
+          </div>
+          <div class="matchtext">
+            <div class="mk">今日发型 · 和这套的领口有关</div>
+            <h2>${h.n}</h2>
+            <p>${hi === base.i ? `${base.tie}。${base.why}` : `${h.why}${h.fit ? ' · ' + h.fit : ''}`}</p>
+            <div class="matchactions">
+              <button class="primary" data-act="hairMatch">换一个发型</button>
+              <button data-sheet="hair" data-i="${hi}">看打理步骤</button>
+            </div>
+          </div>
+        </div>
+        <div class="labelrow" style="margin-top:22px"><span class="label">发型图鉴 · ${HAIR.length} 款 · 每款都有示例</span><span class="mini">不按脸型打分</span></div>
+        <div class="chips wrap beautycats" style="padding-top:6px">
+          ${HAIR_CATS.map(([k,n]) => `<button class="chip ${state.hairCat===k?'on':''}" data-act="hairCat" data-hcat="${k}">${n}</button>`).join('')}
+        </div>
+        <div class="hairpickrow">
+          ${hairList.map((x,i) => { const idx = HAIR.indexOf(x); return `<button class="hairpick ${hi===idx?'on':''}" data-act="pickHair" data-i="${idx}"><span class="hairph" style="background-image:var(--${hairImg(idx)})"></span><b>${x.n}</b><em>${x.t}</em></button>`; }).join('')}
+        </div>
+        ${state.hairCat === 'recommend' ? `<button class="btn btn-ghost" style="margin-top:14px" data-act="hairCat" data-hcat="all">查看全部 ${HAIR.length} 款 ›</button>` : ''}
+        <div class="hairdetail">
+          <span>${h.fit}</span>
+          <button class="minilink" data-sheet="hair" data-i="${hi}">看打理步骤</button>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:14px" data-act="hairRemind">${h.cat === 'ancient' ? '设一个妆造提醒' : h.cat === 'anime' ? '存为漫展参考' : '设一个修剪提醒'}</button>
+        <p class="vprivacy">推荐按领口、肩线和今天这套的材质来，不按“脸大脸小”评价。每款都配有正脸／侧后示意，现代、古风、二次元分开看；选中一款后，点「看打理步骤」查看打理方式和沟通话术。</p>`;
+    } else if (tab === 'makeup'){
+      const base = MAKEUP_MATCH[state.look] || MAKEUP_MATCH[0];
+      const mi = state.makeupPick === null ? base.look : state.makeupPick;
+      const m = MAKEUP_MATCH[mi] || MAKEUP_MATCH[0];
+      content = `
+        <div class="matchcard hero">
+          <div class="matchimg portrait" style="background-image:var(--${m.img})">
+            <span class="matchbadge">按 NO.${LOOKS[state.look].no} 穿搭抓取 · ${m.score}%</span>
+            <span class="matchindex">0${mi+1} / 03</span>
+          </div>
+          <div class="matchtext">
+            <div class="mk">今日妆面 · 从这套衣服里抓的</div>
+            <h2>${m.title}</h2>
+            <p>${m.tie}。${m.summary}</p>
+            <div class="matchactions">
+              <button class="primary" data-act="makeupMatch">换一个妆面</button>
+              <button data-sheet="makeup" data-i="${Math.min(mi, MAKEUP.length-1)}">看场景卡</button>
+            </div>
+          </div>
+        </div>
+        <div class="mkpicker">
+          ${MAKEUP_MATCH.map((x,i) => `<button class="mkpick ${mi===i?'on':''}" data-act="pickMakeup" data-i="${i}"><span class="mkph" style="background-image:var(--${x.img})"></span><b>${x.title}</b></button>`).join('')}
+        </div>
+        <div class="makeupdetail">
+          <div class="mdt"><b>妆面拆解</b><span>粉底 → 口红 · 9 项</span></div>
+          <div class="mdgrid">
+            ${m.details.map(([l,v,d]) => `<div class="mdcell"><span>${l}</span><b>${v}</b><em>${d}</em></div>`).join('')}
+          </div>
+        </div>
+        <div class="labelrow" style="margin-top:22px"><span class="label">妆面图鉴 · ${MAKEUP.length} 款 · 每款都有示例</span><span class="mini">现代 / 古风 / 二次元</span></div>
+        <div class="chips wrap beautycats" style="padding-top:6px">
+          ${MAKEUP_CATS.map(([k,n]) => `<button class="chip ${state.makeupCat===k?'on':''}" data-act="makeupCat" data-mcat="${k}">${n}</button>`).join('')}
+        </div>
+        <div class="mkpicker full">
+          ${MAKEUP.filter(x => state.makeupCat === 'all' || x.cat === state.makeupCat).map((x) => { const idx = MAKEUP.indexOf(x); return `<button class="mkpick" data-sheet="makeup" data-i="${idx}"><span class="mkph" style="background-image:var(--${makeupImg(idx)})"></span><b>${x.n}</b><em>${x.cat} · ${x.t}</em></button>`; }).join('')}
+        </div>
+        <div class="rows" style="margin-top:18px"><button class="row" data-act="bindBeauty"><span class="rl">和今天的 Look 绑定</span><span class="rr"><span class="toggle ${state.bindBeauty ? 'on' : ''}"><i></i></span></span></button></div>
+        <p class="vprivacy">每款都有示例图；现代、古风、二次元分开看。只给色号方向、画法和顺序，不推荐具体产品。古风妆面和发型的步骤用于沟通，不替代专业妆造。</p>`;
+    } else {
+      const report = SKIN_REPORT;
+      content = `
+        <div class="scanentry">
+          <div class="se">皮肤扫描 · 仅自己可见</div>
+          <h3>拍一张，看看皮肤现在需要什么。</h3>
+          <p>自然光、无滤镜、不逆光。不是给你打分，是把毛孔、油脂、含水量和泛红分开看。</p>
+          <div class="scanface">
+            <div class="thumb" style="background-image:var(--skin1)"></div>
+            <div class="who"><b>上次扫描 · ${report.date}</b>${report.zones[0].d}；${report.zones[2].d}。</div>
+            <button class="minilink" data-act="skinReport">看报告</button>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px;height:44px;font-size:12.5px" data-sheet="skinScan">拍一张 / 从相册选</button>
+        </div>
+        <div class="analysis">
+          ${report.zones.map(z => `<div class="azone"><span>${z.n}</span><b>${z.v}</b><em>${z.d}</em><div class="bar"><i style="width:${z.p}%"></i></div></div>`).join('')}
+        </div>
+        <div class="label">护理方向 · 按成分，不按产品</div>
+        ${report.plan.slice(0,2).map(p => `<div class="ingredientb"><b>${p.t} · ${p.ing}</b><p>${p.how}</p></div>`).join('')}
+        <button class="btn btn-ghost" style="margin-top:16px" data-act="skinReport">看完整护理方案</button>
+        <div class="rows" style="margin-top:22px">
+          <button class="row" data-act="skinEmpty"><span class="rl">空瓶记录</span><span class="rr">2 个 · 上个月 <i class="chev"></i></span></button>
+        </div>
+        <p class="vprivacy">这里不诊断皮肤病。持续泛红、刺痛、爆痘或色块变化，去看皮肤科，不要在 App 里猜。扫描照片只在本机，除非你主动保存报告。</p>`;
+    }
+    box.innerHTML = context + seg + content;
+  }
+
+  function renderBody(){
+    const box = $('#bodyBody'); if (!box) return;
+    box.innerHTML = `
+      <div class="measuregrid">
+        <div class="measure"><span>肩宽</span><b>${state.measures.shoulder}</b><em>cm · 11.28 更新</em></div>
+        <div class="measure"><span>腰围</span><b>${state.measures.waist}</b><em>cm · 11.28 更新</em></div>
+        <div class="measure"><span>臀围</span><b>${state.measures.hip}</b><em>cm · 11.28 更新</em></div>
+        <div class="measure"><span>大腿围</span><b>${state.measures.thigh}</b><em>cm · 11.28 更新</em></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:12px" data-sheet="measure">更新围度</button>
+
+      <div class="fitcard">
+        <b>你的版型结论</b>
+        <p>高腰直筒最稳，裤长落在脚踝。上衣选 V 领或小圆领，肩线不要过宽。半身裙选 A 字，不选包臀。</p>
+      </div>
+
+      <div class="label">本周动了</div>
+      <div class="btycard" style="margin-top:0">
+        <div class="bct"><span>${state.moves} 次 · 最近 ${state.moveType} ${state.moveTime}</span><span class="hairtime">12.01</span></div>
+        <div class="moveweek">${['一','二','三','四','五','六','日'].map((d,i) => `<i class="${i < state.moves ? 'on' : ''}">${d}</i>`).join('')}</div>
+        <div class="movebtns"><button data-sheet="move">记录一次</button><button data-sheet="move">看记录</button></div>
+      </div>
+
+      <div class="label">身体数据</div>
+      <div class="rows">
+        <button class="row" data-act="bodyPrivacy"><span class="rl">身体数据仅自己可见</span><span class="rr">已开启 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="measure"><span class="rl">体重记录</span><span class="rr">不参与推荐 · 不公开 <i class="chev"></i></span></button>
+      </div>
+      <p class="vprivacy">体重只用于版型参考，不排名、不比较、不提醒“该减了”。如果一项数据让你不舒服，可以随时删掉。</p>`;
+  }
+
+  function renderAcademy(){
+    const box = $('#academyBody'); if (!box) return;
+    const done = Object.values(state.courseDone).filter(Boolean).length;
+    const next = Math.min(state.challengeDay + 1, 7);
+    box.innerHTML = `
+      <div class="lessonhero">
+        <div class="lh">今日一课 · 5 分钟</div>
+        <h2>领口和下颌线：<br>先看领口，不看脸。</h2>
+        <p>同一件黑毛衣，圆领把视线停在脸侧，V 领把它往下带。不是显瘦，是换一条视线路径。</p>
+        <button class="lbtn" data-sheet="lesson" data-i="0">开始这一课 ›</button>
+      </div>
+
+      <div class="labelrow" style="margin-top:22px"><span class="label">官方视频课 · 4 节</span><span class="mini">内测排期</span></div>
+      <div class="vidgrid">
+        ${ACADEMY_VIDEOS.map((v,i) => `<button class="vcard" data-sheet="video" data-i="${i}">
+          <span class="vcover" style="background-image:var(--${v.cover})"><b>${v.t}</b><em>${v.status}</em></span>
+          <span class="vbody"><b>${v.n}</b><span>${v.d}</span></span>
+        </button>`).join('')}
+      </div>
+      <p class="vprivacy">视频内容由镜叙编辑，不卖课、不导流老师。内测期先上线封面与大纲；正式版接入真实视频、字幕和播放进度。</p>
+
+      <div class="progressline">
+        <div class="pt"><span>7 天胶囊衣橱</span><span>第 ${state.challengeDay} 天 / 7</span></div>
+        <div class="pdots">${Array.from({length:7}, (_,i) => `<i class="${i < state.challengeDay ? 'on' : ''}"></i>`).join('')}</div>
+        <button class="btn btn-primary" style="margin-top:14px;height:44px;font-size:13px" data-act="challengeNext">${state.challengeDay >= 7 ? '已完成 · 再看一遍' : `继续第 ${next} 天`}</button>
+      </div>
+
+      <div class="label">短课 · 已学 ${done} / ${COURSES.length}</div>
+      ${COURSES.map((c,i) => `<button class="course" data-sheet="lesson" data-i="${i}"><span class="cnum">0${i+1}</span><span class="cmain"><b>${c.n}</b><span>${c.d}</span></span>${state.courseDone[i] ? '<span class="cdone">已学</span>' : `<span class="ctime">${c.t}</span>`}</button>`).join('')}
+      <p class="vprivacy">课程不卖课、不导流老师。学的是一套能自己复用的判断方法。</p>`;
+  }
+
+  function renderWeekplan(){
+    const box = $('#weekplanBody'); if (!box) return;
+    const idx = state.planDay;
+    const day = WEEKDAYS[idx];
+    const look = day.plan !== null ? LOOKS[day.plan] : null;
+    box.innerHTML = `
+      <div class="weekstrip">${WEEKDAYS.map((w,i) => `<button class="wday ${i===idx?'on':''}" data-weekday="${i}"><span>${w.d}</span><b>${w.date}</b>${w.plan!==null?'<i></i>':''}</button>`).join('')}</div>
+      <div class="wplan">
+        <div class="wpt"><span>${day.date} · 周${day.d}</span><span>${day.plan!==null ? '已排' : '留白'}</span></div>
+        <h2>${day.plan!==null ? day.scene : '这一天还没排'}</h2>
+        ${look ? `<p class="wps">${statement(look)} ${look.note}</p><div class="wthumbs">${look.pieces.map(id => tile(find(id))).join('')}</div><button class="btn btn-primary" style="margin-top:16px;height:46px;font-size:13px" data-act="planWear" data-i="${day.plan}">就穿这套</button>` : `<p class="wps">不用每天都有灵感。先把有场合的那几天排掉，剩下的当天再决定。</p><button class="btn btn-primary" style="margin-top:16px;height:46px;font-size:13px" data-act="planFill">用今天这套填上</button>`}
+      </div>
+      <div class="rows" style="margin-top:14px">
+        <button class="row" data-sheet="addPlan"><span class="rl">加一个场合</span><span class="rr">见朋友 / 面试 / 旅行 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="packing"><span class="rl">旅行打包</span><span class="rr">12.12 · 深圳 3 天 <i class="chev"></i></span></button>
+      </div>
+      <p class="vprivacy">日历只排用衣橱里已有的搭配。没有的场合，会先告诉你缺哪一件，再决定要不要买。</p>`;
+  }
+
+  /* ---------------- wardrobe ---------------- */
+  function visibleItems(){
+    const q = ($('#wSearch') && $('#wSearch').value || '').trim();
+    let list = ITEMS.slice();
+    if (state.cat !== 'all') list = list.filter(i => i.cat === state.cat);
+    if (state.sub !== 'all') list = list.filter(i => i.sub === state.sub);
+    if (state.filter !== 'all') list = list.filter(i => i.tag === state.filter);
+    if (state.color !== 'all') list = list.filter(i => i.color === state.color);
+    if (state.setsel !== 'all') list = list.filter(i => (i.sets || []).includes(state.setsel));
+    if (q) list = list.filter(i => (i.n + i.cat + i.sub + i.color + i.tag).includes(q));
+    return list;
+  }
+
+  function renderCats(){
+    const cats = ['all'].concat(CATS);
+    const main = cats.map(c => {
+      const n = c === 'all' ? ITEMS.length : ITEMS.filter(i => i.cat === c).length;
+      return `<button class="cat ${state.cat === c ? 'on' : ''}" data-cat="${c}">${c === 'all' ? '全部' : c}<b>${n}</b></button>`;
+    }).join('');
+    const mine = state.customs.map(c => {
+      const n = ITEMS.filter(i => (i.sets || []).includes(c.id)).length;
+      return `<button class="cat custom ${state.setsel === c.id ? 'on' : ''}" data-set="${c.id}">${c.n}<b>${n}</b></button>`;
+    }).join('');
+    $('#wCats').innerHTML = main + mine;
+    $('#wCats').classList.toggle('wrap', cats.length + state.customs.length > 7);
+    if (state.cat === 'all'){
+      $('#wSubs').style.display = 'none';
+      renderSets();
+      return;
+    }
+    const subs = [...new Set(ITEMS.filter(i => i.cat === state.cat).map(i => i.sub))];
+    $('#wSubs').style.display = 'flex';
+    $('#wSubs').innerHTML = ['all'].concat(subs).map(v => {
+      const n = v === 'all' ? ITEMS.filter(i => i.cat === state.cat).length : ITEMS.filter(i => i.sub === v).length;
+      return `<button class="${state.sub === v ? 'on' : ''}" data-sub="${v}">${v === 'all' ? '全部' : v}<b>${n}</b></button>`;
+    }).join('');
+    renderSets();
+  }
+
+  function renderSets(){
+    const box = $('#wSets'); if (!box) return;
+    box.innerHTML = `<span class="sbl">我的分类</span>` +
+      state.customs.map(c => {
+        const n = ITEMS.filter(i => (i.sets || []).includes(c.id)).length;
+        return `<button class="setchip ${state.setsel === c.id ? 'on' : ''}" data-set="${c.id}">${c.n} ${n}</button>`;
+      }).join('') +
+      `<button class="setadd" data-sheet="cats">＋ 新建 / 管理</button>`;
+  }
+
+  function sortItems(list){
+    const arr = list.slice();
+    if (state.sort === 'recent') arr.sort((a,b) => b.last.localeCompare(a.last));
+    else if (state.sort === 'most') arr.sort((a,b) => b.worn - a.worn);
+    else if (state.sort === 'idle') arr.sort((a,b) => a.last.localeCompare(b.last));
+    else if (state.sort === 'cost') arr.sort((a,b) => (a.price / Math.max(a.worn,1)) - (b.price / Math.max(b.worn,1)));
+    else if (state.sort === 'new') arr.sort((a,b) => ITEMS.indexOf(b) - ITEMS.indexOf(a));
+    return arr;
+  }
+
+  function renderWardrobe(){
+    renderCats();
+    const fb = $('#wFilterBtn');
+    if (fb) fb.classList.toggle('active', state.filter !== 'all' || state.color !== 'all');
+    const list = sortItems(visibleItems());
+    const flat = state.sort !== 'cat' || state.setsel !== 'all';
+    let groups;
+    if (flat){
+      const label = state.setsel !== 'all'
+        ? (state.customs.find(c => c.id === state.setsel) || {}).n || '我的分类'
+        : (SORTS.find(x => x.v === state.sort) || {}).n;
+      groups = [{ c: label, items: list, flat:true }];
+    } else {
+      groups = state.cat === 'all'
+        ? CATS.map(c => ({ c, items: list.filter(i => i.cat === c) })).filter(g => g.items.length)
+        : [{ c: state.cat, items: list }];
+    }
+    const card = it => `
+      <button class="wcard ${state.closetOpen ? 'open' : ''}" data-go="item" data-id="${it.id}">
+        <div class="wthumb">${tile(it,'',true)}${it.pub ? '<span class="wtag" style="background:var(--ink);color:#F7F4EC">公开</span>' : it.tag === '闲置' ? '<span class="wtag">闲置</span>' : ''}${it.tag === '新入库' ? '<span class="cutmark">已抠图</span>' : ''}</div>
+        <div class="nm"><span>${it.n}</span>${state.closetOpen ? `<i>${it.tag || ''}</i>` : ''}</div>
+        <div class="mt">${state.closetOpen ? `${it.cat} · ${it.sub} · ${it.color} · 穿过 ${it.worn} 次` : `${it.sub} · 穿过 ${it.worn} 次`}</div>
+        ${state.closetOpen ? '<span class="wgo">详情 <i class="chev"></i></span>' : ''}
+      </button>`;
+    const head = (c, n, extra, kind) => `<div class="wsec"><span class="wsecno">${extra}</span><svg class="whang" width="14" height="10" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2a2.2 2.2 0 1 1 3 2l-3 3-8 6h16l-8-6"/></svg><span class="wsecname">${c}</span><span class="wseccount">${kind ? (['上装','外套','连衣裙'].includes(kind) ? '挂' : '叠') + ' · ' : ''}${n} 件</span></div>`;
+    const grid = $('#wGrid');
+    if (grid) grid.classList.toggle('open', !!state.closetOpen);
+    $('#wGrid').innerHTML = groups.map((g, gi) => {
+      let h = '';
+      if (flat) h = head(`<span style="letter-spacing:.06em">${g.c}</span>`, g.items.length, '↕');
+      else if (state.cat === 'all' && g.items.length) h = head(g.c, g.items.length, String(gi + 1).padStart(2, '0'), g.c);
+      else if (state.cat !== 'all' && g.items.length) h = head(g.c, g.items.length, '01', g.c);
+      return h + g.items.map(card).join('');
+    }).join('') || `<div class="wempty">${state.setsel !== 'all' ? '这个分类里还没有衣服。<br>在单件详情里把它加进来。' : '这一类还没有衣服。<br>点右上「＋ 添加」，拍一张就自动归位。'}</div>`;
+    const cm = $('#closetMode');
+    if (cm) cm.textContent = state.closetOpen ? '收成网格' : '全部展开';
+    const wt = $('#wTitle');
+    if (wt) wt.textContent = state.wardrobeName;
+    renderSets();
+  }
+
+  const PAIR_ORDER = {
+    '上装':['下装','外套','鞋履','包袋','配饰','连衣裙'],
+    '下装':['上装','外套','鞋履','包袋','配饰'],
+    '连衣裙':['外套','鞋履','包袋','配饰'],
+    '外套':['上装','下装','鞋履','包袋','配饰'],
+    '鞋履':['下装','上装','外套','包袋','配饰'],
+    '包袋':['上装','下装','外套','鞋履','配饰'],
+    '配饰':['上装','下装','外套','鞋履','包袋','帽子'],
+    '帽子':['上装','下装','外套','连衣裙','鞋履','包袋']
+  };
+  function recPairs(it){
+    const order = PAIR_ORDER[it.cat] || CATS;
+    const pool = ITEMS.filter(x => x.id !== it.id && !(it.links || []).includes(x.id));
+    const ranked = [];
+    order.forEach((c, ci) => {
+      pool.filter(x => x.cat === c).forEach(x => ranked.push({x, s: ci * 10 + (x.color === it.color ? -1 : 0)}));
+    });
+    ranked.sort((a,b) => a.s - b.s || ITEMS.indexOf(a.x) - ITEMS.indexOf(b.x));
+    const rotated = ranked.slice(state.pairOffset % Math.max(ranked.length,1)).concat(ranked.slice(0, state.pairOffset % Math.max(ranked.length,1)));
+    return rotated.slice(0,3).map(r => r.x);
+  }
+
+  function renderItem(id){
+    const it = find(id);
+    if (!it) return;
+    state.currentItem = id;
+    const pairs = recPairs(it);
+    const linked = (it.links || []).map(find).filter(Boolean);
+    const unit = it.worn ? Math.round(it.price / it.worn) : null;
+    const setNames = (it.sets || []).map(sid => (state.customs.find(c => c.id === sid) || {}).n).filter(Boolean);
+    $('#itemBody').innerHTML = `
+      <div class="itemimg" style="${bg(it)}"></div>
+      <p class="itemname">${it.n}</p>
+      <div class="itemmeta">${it.cat} · ${it.sub} · ${it.color} · 购入 ¥${it.price}</div>
+      <div class="itemacts">
+        <button class="ia" data-sheet="editItem" data-id="${it.id}">编辑详情</button>
+        <div class="pubwrap"><span id="pubTxt">${it.pub ? '在广场可见' : '仅自己可见'}</span><button class="toggle ${it.pub ? 'on' : ''}" data-act="pub" data-id="${it.id}"><i></i></button></div>
+      </div>
+      <div class="rows" style="margin-top:0">
+        <button class="row" data-sheet="recat" data-id="${it.id}">
+          <span class="rl">类别</span>
+          <span class="rr">${it.cat} · ${it.sub} <i class="chev"></i></span>
+        </button>
+        <button class="row" data-sheet="sets" data-id="${it.id}">
+          <span class="rl">我的分类</span>
+          <span class="rr">${setNames.length ? setNames.join(' · ') : '未加入'} <i class="chev"></i></span>
+        </button>
+        <div class="row"><span class="rl">公开范围</span><span class="rr">${it.pub ? '广场上只露单品，不带价格' : '只有你自己看得到'}</span></div>
+        ${it.note ? `<div class="row"><span class="rl">备注</span><span class="rr">${it.note}</span></div>` : ''}
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${it.worn}</b><span>穿过</span></div>
+        <div class="stat"><b>${it.last}</b><span>最近</span></div>
+        <div class="stat"><b>${unit === null ? '—' : '¥'+unit}</b><span>单次成本</span></div>
+        <div class="stat"><b>${it.worn ? 6 : 0}</b><span>搭过</span></div>
+      </div>
+      <div class="labelrow"><span class="label">和它最配</span><button class="mini" data-act="refreshPairs">换一批 ›</button></div>
+      <p class="shsub" style="margin:4px 0 0">系统按类别和颜色选的，你也可以自己定。</p>
+      <div class="pairs">${pairs.map(p => `<button data-go="item" data-id="${p.id}" style="flex:1">${tile(p)}<span class="prtag">推荐 · ${p.sub}</span></button>`).join('')}</div>
+      <div class="labelrow"><span class="label">我关联的配件</span><button class="mini" data-sheet="link" data-id="${it.id}">＋ 手动关联</button></div>
+      ${linked.length ? `<div class="linked">${linked.map(p => `<div class="linkeditem"><span style="background-image:var(--t-${p.imgId || p.id})"></span>${p.short}<button data-act="unlink" data-id="${it.id}" data-target="${p.id}">×</button></div>`).join('')}</div>` : `<p class="shsub" style="margin:6px 0 0">还没有手动关联。系统推荐在下面，点「＋ 手动关联」可以自己加。</p>`}
+      <div class="label">最近穿过</div>
+      <div class="rows">
+        <div class="row"><span class="rl">11.28 · 通勤</span><span class="rr">4 星</span></div>
+        <div class="row"><span class="rl">11.21 · 见朋友</span><span class="rr">4 星</span></div>
+        <div class="row"><span class="rl">11.12 · 出差</span><span class="rr">3 星</span></div>
+      </div>
+      <div class="dock">
+        <button class="btn btn-primary" data-act="wearThis" data-id="${id}">今天穿它</button>
+      </div>`;
+  }
+
+  /* ---------------- mutual ---------------- */
+  function feedPieces(f){
+    if (f.pieces) return f.pieces;
+    const l = LOOKS.find(x => x.id === f.look);
+    return l ? l.pieces : [];
+  }
+
+  function feedCover(f){
+    if (!f.pieces) return `<div class="feedimg" style="background-image:var(--i${f.look})"></div>`;
+    const ids = feedPieces(f).slice(0,4);
+    const extra = feedPieces(f).length - ids.length;
+    return `<div class="feedgallery">${ids.map((id, i) => `<div class="fg ${ids.length === 3 && i === 2 ? 'wide' : ''}" style="${bg(find(id))}"></div>`).join('')}${extra > 0 ? `<span class="fgcount">+${extra}</span>` : ''}</div>`;
+  }
+
+  function avaFor(who, letter, mine){
+    if (mine){
+      const a = avatarDef(state.profile);
+      return `<span class="ava" style="background:${a.bg};color:${a.fg}">${a.icon}</span>`;
+    }
+    return `<span class="ava">${letter}</span>`;
+  }
+
+  function renderMutual(){
+    const avas = arr => `<span class="avastack">${arr.map(l => `<span class="ava">${l}</span>`).join('')}</span>`;
+    const mh = $('#v-mutual h1'), msub = $('#v-mutual .sub');
+    if (mh) mh.textContent = state.seg === 'buddy' ? '把专业的人，放到你的衣橱旁边。' : '先问人，再决定。';
+    if (msub) msub.textContent = state.seg === 'buddy' ? '搭配、收纳、妆发、改衣、洗护。价格、档期和服务方式都写在卡片里。' : '默认匿名。只公开你勾选的那几件，24 小时自动收回；只收藏，不排名。';
+    if (!['ask','look'].includes(state.sqCat)) state.sqCat = 'ask';
+    const reqs = REQUESTS.map(r => `
+      <button class="reqcard ${r.open ? '' : 'muted'}" data-go="request" data-id="${r.id}">
+        <div class="rt"><span class="who">${r.who === '我' ? '我' : '匿名'} · ${r.sc}</span><span class="cd">${r.cd}</span></div>
+        <div class="sc">${r.note}</div>
+        <div class="thumbs">${r.items.map(id => tile(find(id))).join('')}</div>
+        <div class="rf"><span style="display:flex;align-items:center;gap:8px">${avas(r.people || ['我'])}<span>${r.count} 个方案</span></span><span>${r.open ? (r.who === '我' ? `评论 ${(state.reqComments[r.id]||[]).length} · 查看 ›` : `评论 ${(state.reqComments[r.id]||[]).length} · 去出一套 ›`) : '只读'}</span></div>
+        <div class="from" style="margin-top:7px">${r.last || ''}</div>
+      </button>`).join('');
+    const feed = FEED.map(f => {
+      const likes = f.save + (state.liked[f.id] ? 1 : 0);
+      const copies = f.copy + (state.copied[f.id] ? 1 : 0);
+      const cmts = (state.comments[f.id] || []).length;
+      return `
+        <div class="feedcard">
+          <button class="feedmain" data-go="post" data-id="${f.id}">
+            ${feedCover(f)}
+            <div class="feedbody">
+              <div class="feedtop">
+                <div class="feedwho">${avaFor(f.mine ? f.who : '匿', f.mine ? f.letter : '匿', f.mine)}<span class="feedname">${f.mine ? f.who + ' · 我发布的' : '匿名 · 内测成员'}</span><span class="anonbadge">${f.mine ? '我' : '匿名'}</span></div>
+                <span>${f.t}</span>
+              </div>
+              <div class="feedwhy">${f.why}</div>
+              <div class="feedopen">查看整套 ›</div>
+            </div>
+          </button>
+          <div class="feedacts">
+            <button class="${state.liked[f.id] ? 'on' : ''}" data-act="likeFeed" data-id="${f.id}">${state.liked[f.id] ? '已收藏' : '收藏'}</button>
+            <button class="${state.copied[f.id] ? 'on' : ''}" data-act="copyFeed" data-id="${f.id}">${state.copied[f.id] ? '已参考' : '参考这套'}</button>
+            <button data-act="openComments" data-id="${f.id}">评论${cmts ? ' · ' + cmts : ''}</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    const buddyList = BUDDIES.filter(b => state.buddyCat === 'all' || b.cat === state.buddyCat);
+    $('#buddyPane').innerHTML = `
+      ${state.buddyBooking ? `<div class="buddybooking"><div class="bbt"><span>内测预约意向 · 仅保存在本机</span><span>${state.buddyBooking.time}</span></div><b>${state.buddyBooking.name} · ${state.buddyBooking.type || '服务'}</b><p class="sub" style="margin-top:6px;color:var(--ink3);font-size:11px">正式版会在这里显示“待确认 / 已确认 / 可改期”。内测不会真的通知服务者，也不会收款。</p><button class="btn btn-ghost" style="margin-top:10px;height:38px" data-act="buddyMessage">发消息 · 内测演示</button></div>` : ''}
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11.5px"><span class="online"></span>${buddyList.length} 位服务者可约 · 最早今晚 19:00</p>
+      <div class="chips wrap" style="padding-top:8px">
+        ${BUDDY_CATS.map(([k,n]) => `<button class="chip ${state.buddyCat===k?'on':''}" data-act="buddyCat" data-bcat="${k}">${n}</button>`).join('')}
+      </div>
+      ${buddyList.map(b => `
+      <button class="buddy" data-sheet="buddy" data-i="${b.i}">
+        <div class="avatar">${b.letter}</div>
+        <div class="binfo"><div class="bn">${b.name} · ${b.role || b.cat}</div><div class="bm">${b.meta}</div></div>
+        <div class="bp">${b.price}<span>查看档期 ›</span></div>
+      </button>`).join('')}
+      ${buddyList.length ? '' : `<p class="sub" style="margin-top:18px;color:var(--ink3);font-size:11.5px">这个分类今天没有空位，换一个分类看看。</p>`}
+      <div class="guarantee"><b>服务保障</b><span>价格透明 · 平台担保 · 服务完成后结算 · 改期提前 12 小时</span></div>
+      <p class="sub" style="margin-top:16px;color:var(--ink3);font-size:11.5px">每位服务者都经过审核；服务范围、价格和是否上门写在卡片里。预约后先站内确认，双方同意后再交换联系方式。</p>`;
+
+    const askView = `
+      ${reqs}
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11.5px">成员只看到你勾选的那几件，不会看到整个衣橱。收起后只读，不进入搜索。</p>
+      <button class="quizlink" data-go="quiz">${state.quizPass ? '社区公约 · 已通过 3/3' : '第一次来？先花 1 分钟答三题 ›'}</button>`;
+
+    const lookView = `
+      <div class="theme" style="margin-top:4px">
+        <div class="tt">本周：通勤不费劲</div>
+        <div class="td">128 位内测成员参加 · 还剩 2 天<br>只用衣橱里已有的，不买新衣服。</div>
+        <div class="trow">${avas(['南','栗','M','岚'])}<button class="join ${state.joined ? 'on' : ''}" data-act="joinTheme">${state.joined ? '已参加' : '参加这周'}</button></div>
+      </div>
+      <div class="feed">${feed}</div>
+      <button class="feedmore" style="width:100%;margin-top:14px;background:transparent" data-act="moreFeed">今天先看这几套 · 内测期每天更新 6 套 ›</button>`;
+
+    $('#squarePane').innerHTML = `
+      <div class="squarehead" style="margin-top:12px"><span class="sl">灵感墙 · 匿名内测</span><button class="pubbtn" data-sheet="compose">＋ 发布</button></div>
+      <div class="sqcats">
+        <button class="${state.sqCat === 'ask' ? 'on' : ''}" data-sqcat="ask">匿名声援</button>
+        <button class="${state.sqCat === 'look' ? 'on' : ''}" data-sqcat="look">搭配灵感</button>
+      </div>
+      ${state.sqCat === 'ask' ? askView : lookView}
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11.5px">广场不做打分，也没有排行榜。只展示搭配思路；评论也只聊衣服，不评价身材。</p>`;
+
+    ['buddy','square'].forEach(k => {
+      const p = $('#' + k + 'Pane');
+      if (p) p.style.display = (state.seg === k) ? 'block' : 'none';
+    });
+    $$('#mSeg .segbtn, #mSeg button').forEach(b => b.classList.toggle('on', b.dataset.seg === state.seg));
+  }
+
+  function renderRequest(id){
+    const r = REQUESTS.find(x => x.id === id) || REQUESTS[0];
+    state.currentRequest = r.id;
+    const mine = r.who === '我';
+    const cmts = state.reqComments[r.id] || [];
+    $('#requestBody').innerHTML = `
+      <div class="eyebrow" style="margin-top:18px">${r.open ? '正在求助' : '已结束'}</div>
+      <h1 style="font-size:24px">${r.who} · ${r.sc}</h1>
+      <p class="sub">${r.note}</p>
+      <div class="livebar"><span class="pulse"></span><span>${r.open ? `${Math.max((r.people || []).length, 1)} 位姐妹正在看这题 · 平均 18 分钟收到第一套` : '已收回 · 方案只读'}</span></div>
+      <div class="todaypage" style="margin-top:18px;padding:16px">
+        <div class="lbl">${r.cd}</div>
+        <div class="thumbs" style="margin-top:12px">${r.items.map(id => tile(find(id))).join('')}</div>
+        <div class="from" style="margin-top:12px">只能用${mine ? '你' : '她'}开放的 ${r.items.length} 件。不能推荐新衣服。</div>
+      </div>
+      <div class="label">姐妹的方案</div>${solutionCards(r)}
+      <div class="labelrow" style="margin-top:22px"><span class="label">评论</span><span style="font-size:10px;color:var(--ink3)">${cmts.length} 条 · 只聊衣服</span></div>
+      <div class="cmtlist">${cmts.length ? cmts.map(c => `<div class="cmtrow"><span class="ava">${c.letter || c.who.slice(0,1)}</span><div class="cmtbody"><b>${c.who}</b><p>${c.text}</p></div><span class="cmttime">${c.t || '刚刚'}</span></div>`).join('') : `<p class="sub" style="padding:10px 0;color:var(--ink3)">还没有评论，说第一句。</p>`}</div>
+      <textarea class="cmtinput" id="reqCmt" maxlength="120" placeholder="只聊这套衣服，不评价人。"></textarea>
+      <button class="btn btn-ghost" style="margin-top:10px;height:40px" data-act="sendReqComment" data-id="${r.id}">发送评论</button>
+      ${mine ? `<div class="datacard" style="margin-top:14px"><div class="dt">已发布 · 等成员出方案</div><div class="dd">到时间会自动收回。有人出方案、收藏或评论，会出现在「互动消息」。</div></div>` : `<div class="dock"><button class="btn btn-primary" data-sheet="solve" data-id="${r.id}">我也出一套</button></div>`}`;
+  }
+
+  function solutionCards(r){
+    if (!r.open) return `<p class="sub" style="color:var(--ink3)">求助已收回，方案只保留缩略图。</p>`;
+    const sets = [['knit','trousers','flats'],['dress','flats','bag']];
+    return sets.map((s, idx) => `
+      <div class="reqcard" style="cursor:default">
+        <div class="rt"><span class="who">方案 ${idx+1}</span><span style="font-size:11px;color:var(--ink3)">南风 · 158cm</span></div>
+        <div class="thumbs" style="grid-template-columns:repeat(3,1fr)">${s.map(id => tile(find(id))).join('')}</div>
+        <div class="rf"><span>${idx === 0 ? '同色系更稳，约会不紧张' : '裙子配平底，走多久都不累'}</span><button class="reqlikes" data-act="likeSolution" data-i="${idx}">♡ ${idx === 0 ? 12 : 8}</button></div>
+      </div>`).join('');
+  }
+
+  /* ---------------- auth ---------------- */
+  let codeTimer = null;
+  function renderAuth(){
+    const reg = state.authMode === 'reg';
+    const t = $('#authTitle'), sub = $('#authSub'), btn = $('#authSubmit');
+    if (t) t.textContent = reg ? '先认识一下' : '欢迎回来';
+    if (sub) sub.textContent = reg ? '只用来找回你的衣橱。手机号不会出现在社区里。' : '登录后，你的衣橱还在这里。';
+    if (btn) btn.textContent = reg ? '注册并开始' : '登录，回到衣橱';
+    const box = $('#agreeBox'); if (box) box.classList.toggle('on', state.agree);
+    $$('#authSeg button').forEach(b => b.classList.toggle('on', b.dataset.authmode === state.authMode));
+  }
+
+  function sendCode(){
+    const p = ($('#authPhone') && $('#authPhone').value || '').trim();
+    if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
+    if (state.codeLeft > 0) return;
+    state.codeLeft = 60;
+    const b = $('#sendCode');
+    const paint = () => { if (!b) return; b.textContent = state.codeLeft > 0 ? `已发送 ${state.codeLeft}s` : '重新发送'; b.classList.toggle('wait', state.codeLeft > 0); };
+    paint();
+    clearInterval(codeTimer);
+    codeTimer = setInterval(() => {
+      state.codeLeft -= 1;
+      if (state.codeLeft <= 0){ state.codeLeft = 0; clearInterval(codeTimer); }
+      paint();
+    }, 1000);
+    toast('验证码已发送 · 演示码 1234');
+  }
+
+  function authSubmit(){
+    const p = ($('#authPhone') && $('#authPhone').value || '').trim();
+    const c = ($('#authCode') && $('#authCode').value || '').trim();
+    if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
+    if (!/^\d{4}$/.test(c)){ toast('验证码是 4 位数字'); return; }
+    if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
+    if (state.authMode === 'reg'){
+      show('guide1');
+      toast('已创建 · 衣橱只有你能看见');
+    } else {
+      show('home');
+      toast('欢迎回来，林漾');
+    }
+  }
+
+  /* ---------------- quiz ---------------- */
+  function renderQuiz(){
+    const body = $('#quizBody');
+    if (!body) return;
+    const q = QUIZ[state.quizI];
+    const pct = state.quizDone ? 100 : (state.quizI / QUIZ.length) * 100;
+    const head = `<div class="qtop"><span>${state.quizDone ? '结果' : '第 ' + ['一','二','三'][state.quizI] + ' 题'}</span><span>${state.quizDone ? '已完成' : state.quizI + 1 + ' / ' + QUIZ.length}</span></div><div class="qtrack"><i style="width:${pct}%"></i></div>`;
+    if (state.quizDone){
+      const pass = state.quizScore === QUIZ.length;
+      body.innerHTML = head + `
+        <div class="qresult">
+          <div class="qscore">${state.quizScore} <small>/ ${QUIZ.length}</small></div>
+          <div class="qrmeta">${pass ? '边界清楚了。<br>以后在「服务与灵感」里，按这三条来。' : '还差一题。再看一遍解释，重答一次就好。'}</div>
+          ${pass ? '<div class="qbadge">已通过 · 社区守则 03</div>' : ''}
+          <div style="margin-top:24px">
+            ${pass ? `<button class="btn btn-primary" data-go="mutual">去服务与灵感</button>` : `<button class="btn btn-primary" data-act="quizRestart">再答一次</button>`}
+            <button class="btn btn-ghost" style="margin-top:10px" data-sheet="rules">只看三条条款</button>
+          </div>
+        </div>`;
+      return;
+    }
+    const answered = state.quizSel !== null;
+    body.innerHTML = head + `
+      <div class="q">
+        <h3>${q.q}</h3>
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (answered){
+            if (i === q.a) cls = 'right';
+            if (i === state.quizSel && i !== q.a) cls = 'wrong';
+          }
+          const mark = answered ? (i === q.a ? '对' : (i === state.quizSel ? '不是这个' : '')) : '';
+          return `<button class="qopt ${cls}" data-act="quizSel" data-i="${i}"><b>${'ABC'[i]}</b><span>${o}</span><span class="mark">${mark}</span></button>`;
+        }).join('')}
+        ${answered ? `<div class="qwhy"><b>为什么</b> · ${q.why}</div>
+          <button class="btn btn-primary" style="margin-top:16px" data-act="quizNext">${state.quizI === QUIZ.length - 1 ? '看结果' : '下一题'}</button>` : ''}
+      </div>`;
+  }
+
+  /* ---------------- me ---------------- */
+  function renderMe(){
+    const p = state.profile;
+    $('#memberBadge').textContent = '内测版 · 功能预览 · 仅本机';
+    const av = $('#meAvatar');
+    const curAva = avatarDef(p);
+    if (av){
+      av.innerHTML = curAva.icon;
+      av.style.background = curAva.bg;
+      av.style.color = curAva.fg;
+    }
+    const nm = $('#meName'); if (nm) nm.textContent = p.name;
+    const meta = $('#meMeta');
+    if (meta) meta.textContent = `${p.age} · ${p.city} · 衣橱 ${ITEMS.length} 件 · 加入 12 天`;
+    const savedN = $('#savedCount');
+    if (savedN) savedN.textContent = String(Object.values(state.bookmarked).filter(Boolean).length);
+    const notifyN = $('#notifyCount');
+    if (notifyN) notifyN.textContent = String(state.notifications.length);
+    const atlasN = $('#atlasMeCount');
+    if (atlasN) atlasN.textContent = String(21 + state.userLooks.length);
+    const rs = $('#rulesState');
+    if (rs) rs.innerHTML = state.quizPass ? '已通过 · 守则 03 <i class="chev"></i>' : '3 题 · 约 1 分钟 <i class="chev"></i>';
+    const ms = $('#mentorState');
+    if (ms) ms.innerHTML = state.mentorApplied ? '审核中 <i class="chev"></i>' : '审核制 <i class="chev"></i>';
+  }
+
+  /* ---------------- community detail / saved / notify ---------------- */
+  function renderPost(id){
+    const f = FEED.find(x => x.id === Number(id));
+    if (!f){ $('#postBody').innerHTML = '<p class="sub">这套已经收回或删除了。</p>'; return; }
+    state.currentPost = f.id;
+    const pieces = feedPieces(f);
+    const likes = f.save + (state.liked[f.id] ? 1 : 0);
+    const copies = f.copy + (state.copied[f.id] ? 1 : 0);
+    const p = state.profile;
+    const meta = `${f.city}${f.showH === false ? '' : ' · ' + f.h}`;
+    const notes = state.notifications.filter(n => n.post === f.id);
+    const mine = !!f.mine;
+    const grid = pieces.map(pid => find(pid)).filter(Boolean).map(tile).join('');
+    const interactions = notes.length ? notes.map(n => `
+      <div class="notifyrow" style="cursor:default">
+        <span class="ava">${n.letter}</span>
+        <div class="notifytxt"><b>${n.who}</b> ${n.type === 'like' ? '喜欢了你这一套' : '抄了你这套的思路'}</div>
+        <span class="notifytime">${n.t}</span>
+      </div>`).join('') : '<p class="shsub">刚发出去，还没有人互动。别急。</p>';
+    $('#postBody').innerHTML = `
+      <div class="postauthor">
+        ${avaFor(f.who, f.letter, mine)}
+        <div><div class="postwho">${f.who}${mine ? '<span class="minebadge">我发布的</span>' : ''}</div><div class="postmeta">${meta}</div></div>
+        <span class="posttime">${f.t}</span>
+      </div>
+      <div class="postgrid">${grid}</div>
+      <p class="postcap">${f.why}</p>
+      <p class="postnote">${pieces.length} 件都来自${mine ? '你' : '她'}的衣橱。没有推荐新衣服，也不带购买链接。</p>
+      <div class="poststats">
+        <div><b>${likes}</b><span>${mine ? '被喜欢' : '喜欢'}</span></div>
+        <div><b>${copies}</b><span>${mine ? '被抄' : '被抄'}</span></div>
+        <div><b>${pieces.length}</b><span>件单品</span></div>
+      </div>
+      <div class="postacts">
+        <button class="${state.liked[f.id] ? 'on' : ''}" data-act="likePost" data-id="${f.id}">${state.liked[f.id] ? '已喜欢' : '喜欢'} ${likes}</button>
+        <button class="${state.bookmarked[f.id] ? 'on' : ''}" data-act="bookmarkPost" data-id="${f.id}">${state.bookmarked[f.id] ? '已收藏' : '收藏'}</button>
+        <button class="${state.copied[f.id] ? 'on' : ''}" data-act="copyPost" data-id="${f.id}">${state.copied[f.id] ? '已抄' : '抄这套'} ${copies}</button>
+        <button data-act="openComments" data-id="${f.id}">评论 ${(state.comments[f.id] || []).length}</button>
+      </div>
+      ${(state.comments[f.id] || []).length ? `<div class="postcmtpreview"><div class="label">评论</div>${(state.comments[f.id] || []).slice(-2).map(c => `<div class="pcrow"><b>${c.who}</b><span>${c.text}</span></div>`).join('')}<button class="minilink" style="margin-top:8px" data-act="openComments" data-id="${f.id}">看全部 / 写评论 ›</button></div>` : `<button class="minilink" style="margin-top:14px" data-act="openComments" data-id="${f.id}">还没有评论 · 写第一句 ›</button>`}
+      ${mine ? `<div class="interact"><div class="label">谁喜欢了 / 谁抄了</div>${interactions}</div>` : `
+        <div class="datacard" style="margin-top:24px"><div class="dt">为什么你能看到这套</div><div class="dd">她主动发布到广场，并放开了这套的 ${pieces.length} 件单品。你只能抄思路，不能看到她的整个衣橱。</div></div>`}
+      <div style="height:20px"></div>`;
+  }
+
+  function refreshFeedViews(){
+    renderMutual();
+    if (state.route === 'post') renderPost(state.currentPost);
+    if (state.route === 'saved') renderSaved();
+    if (state.route === 'notify') renderNotify();
+    renderMe();
+  }
+
+  function renderSaved(){
+    const list = FEED.filter(f => state.bookmarked[f.id]);
+    const p = state.profile;
+    $('#savedBody').innerHTML = `
+      <div class="poststats" style="margin-top:18px"><div><b>${list.length}</b><span>套收藏</span></div><div><b>${list.reduce((n,x) => n + (x.pieces ? x.pieces.length : 4), 0)}</b><span>件被盘活</span></div></div>
+      ${list.length ? `<div class="savedlist">${list.map(f => {
+        const first = f.pieces ? find(f.pieces[0]) : null;
+        const thumb = first ? bg(first) : `background-image:var(--i${f.look})`;
+        return `<button class="savedcard" data-go="post" data-id="${f.id}">
+          <div class="savedthumb" style="${thumb}"></div>
+          <div class="savedinfo">
+            <div class="savedname">${f.who} · ${f.city}</div>
+            <div class="savedwhy">${f.why}</div>
+            <div class="savedmeta">${feedPieces(f).length} 件 · 喜欢 ${f.save} · 抄 ${f.copy}</div>
+          </div>
+          <i class="chev"></i>
+        </button>`;
+      }).join('')}</div>` : `<div class="datacard" style="margin-top:20px"><div class="dt">还空着</div><div class="dd">在广场看到想留着的搭配，点「收藏」。它就会出现在这里，不会混进你的衣橱。</div></div>`}
+      <button class="btn btn-ghost" style="margin-top:18px" data-go="mutual">去广场看看</button>
+      <p class="sub" style="margin-top:16px;color:var(--ink3);font-size:10.5px">收藏只保存思路和单品编号。作者删除后，这里也会同步消失。</p>`;
+  }
+
+  function renderNotify(){
+    const minePosts = FEED.filter(f => f.mine);
+    const likes = minePosts.reduce((n,f) => n + f.save + (state.liked[f.id] ? 1 : 0), 0);
+    const copies = minePosts.reduce((n,f) => n + f.copy + (state.copied[f.id] ? 1 : 0), 0);
+    const items = state.notifications.slice();
+    $('#notifyBody').innerHTML = `
+      <div class="poststats" style="margin-top:18px">
+        <div><b>${likes}</b><span>累计被喜欢</span></div>
+        <div><b>${copies}</b><span>累计被抄</span></div>
+        <div><b>${minePosts.length}</b><span>套已发布</span></div>
+      </div>
+      <div class="label">最近互动</div>
+      ${items.length ? items.map(n => {
+        const f = FEED.find(x => x.id === n.post) || FEED[0];
+        return `<button class="notifyrow" data-go="post" data-id="${n.post}">
+          <span class="ava">${n.letter}</span>
+          <div class="notifytxt"><b>${n.who}</b> ${n.type === 'like' ? '喜欢了你发布的这套' : '抄了你这套的思路'}<br><span style="color:var(--ink3);font-size:10.5px">${f.why}</span></div>
+          <span class="notifytime">${n.t}</span>
+        </button>`;
+      }).join('') : '<div class="datacard"><div class="dt">还没有互动</div><div class="dd">发布一套到广场，有人喜欢或抄了，就会出现在这里。</div></div>'}
+      <button class="btn btn-ghost" style="margin-top:18px" data-go="mutual">去广场发布一套</button>
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:10.5px">只展示最近 20 条互动。不展示浏览记录，也不做榜单。</p>`;
+  }
+
+  function renderAvatar(){
+    const p = state.profile;
+    const cur = avatarDef(p);
+    const now = new Date();
+    const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+    const nextLabel = `${next.getFullYear()}.${String(next.getMonth()+1).padStart(2,'0')}.01`;
+    const locked = p.avatarMonth === monthKey;
+    $('#avatarBody').innerHTML = `
+      <div class="profilehero" style="margin-top:16px">
+        <div class="avatarLg" style="background:${cur.bg};color:${cur.fg}">${cur.icon}</div>
+        <div style="flex:1">
+          <div class="label" style="margin:0">当前头像</div>
+          <div style="font-family:var(--serif);font-size:18px;margin-top:6px">${cur.n}</div>
+          <div class="avatarrule ${locked ? 'locked' : ''}" style="margin:6px 0 0">${locked ? `本月已换过 · ${nextLabel} 才能再换` : '每月只能换 1 次 · 本月还可换 1 次'}</div>
+        </div>
+      </div>
+      <div class="label">选一个</div>
+      <div class="avatarpick">${AVATARS.map(a => `<button class="apick ${a.id === p.avatar ? 'on' : ''} ${locked ? 'locked' : ''}" data-act="pickAva" data-a="${a.id}"><span class="apic" style="background:${a.bg};color:${a.fg}">${a.icon}</span><b>${a.n}</b></button>`).join('')}</div>
+      <div class="avatarroad">
+        <div><b>12.15 · 冬夜主题</b><span>每月 1 套，会员提前 3 天。系统头像会持续更新。</span></div>
+        <em>即将上新</em>
+      </div>
+      <div class="label">规则</div>
+      <p class="sub" style="margin-top:0;line-height:1.9">头像每月只能换 1 次，资料可以随时改。头像是手绘小物，不需要上传真人照片，也不会出现在广场以外的页面。</p>
+      <p class="vprivacy">未来会按季节、联名和会员主题更新。新主题会陆续加进头像馆。</p>`;
+  }
+
+  function renderProfile(){
+    const p = state.profile;
+    const cur = avatarDef(p);
+    const now = new Date();
+    const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+    const nextLabel = `${next.getFullYear()}.${String(next.getMonth()+1).padStart(2,'0')}.01`;
+    const locked = p.avatarMonth === monthKey;
+    $('#profileBody').innerHTML = `
+      <div class="profilehero">
+        <div class="avatarLg" style="background:${cur.bg};color:${cur.fg}">${cur.icon}</div>
+        <div style="flex:1">
+          <div class="label" style="margin:0">当前头像</div>
+          <div style="font-family:var(--serif);font-size:17px;margin-top:6px">${cur.n}</div>
+          <p class="shsub" style="margin:6px 0 0">都是手绘小物，不露脸，也不用上传自己的照片。</p>
+        </div>
+        <button class="minilink" style="margin-left:auto" data-go="avatar">头像馆</button>
+      </div>
+      <div class="rows" style="margin-top:0">
+        <button class="row" data-go="avatar"><span class="rl">头像</span><span class="rr">${locked ? `本月已换 · ${nextLabel} 再换` : '本月还可换 1 次'} <i class="chev"></i></span></button>
+      </div>
+      <div class="profileform">
+        <div class="formfield"><label>昵称</label><input id="pfName" value="${p.name}" maxlength="12"></div>
+        <div class="twofield">
+          <div class="formfield"><label>年龄</label><input id="pfAge" value="${p.age}" inputmode="numeric"></div>
+          <div class="formfield"><label>城市</label><input id="pfCity" value="${p.city}"></div>
+        </div>
+        <div class="twofield">
+          <div class="formfield"><label>身高</label><input id="pfHeight" value="${p.height}" placeholder="163cm"></div>
+          <div class="formfield"><label>体重</label><input id="pfWeight" value="${p.weight}" placeholder="52kg"></div>
+        </div>
+        <div class="formfield"><label>风格关键词</label><input id="pfTags" value="${p.tags}" placeholder="通勤、松弛"></div>
+        <div class="row" style="margin-top:6px">
+          <span class="rl">在广场显示身高</span>
+          <button class="toggle ${p.showHeight ? 'on' : ''}" data-act="showHeight"><i></i></button>
+        </div>
+        <button class="btn btn-primary" style="margin-top:20px" data-act="saveProfile">保存资料</button>
+        <p class="vprivacy">体重只用于给你推荐版型，不会出现在广场，也不会给任何人看。身高可以在上面关掉。</p>
+      </div>`;
+  }
+
+  /* ---------------- publish ---------------- */
+  function pubOptions(){
+    const opts = [{name:'今天这套', meta:'今天 · ' + LOOKS[state.look].temp, pieces:LOOKS[state.look].pieces.slice()}];
+    if (state.board.pieces.length >= 3 && state.board.pieces.join() !== LOOKS[state.look].pieces.join()){
+      opts.unshift({name:'刚搭的这套', meta:'搭配卡片 · NO.' + state.board.no, pieces:state.board.pieces.slice()});
+    }
+    state.userLooks.forEach((l, i) => opts.push({name:'我搭的第 ' + (i + 1) + ' 套', meta:l.date + ' · 自己搭', pieces:l.pieces.slice()}));
+    return opts;
+  }
+
+  function sheetPublish(){
+    const opts = pubOptions();
+    if (state.pubChoice >= opts.length) state.pubChoice = 0;
+    openSheet(`
+      <h2>分享一套搭配</h2>
+      <p class="shsub">从今天这套、刚搭的这套，或你存过的搭配里选。只用你衣橱里已有的，不出现购买链接。</p>
+      <div class="pubchoices">
+        ${opts.map((o, i) => `<button class="pubchoice ${state.pubChoice === i ? 'on' : ''}" data-act="pickPublish" data-i="${i}">
+          <div class="pubthumb">${o.pieces.slice(0,4).map(id => `<div style="${bg(find(id))}"></div>`).join('')}</div>
+          <div class="pubname">${o.name}</div>
+        </button>`).join('')}
+      </div>
+      <div class="label" style="margin-top:20px">说一句</div>
+      <textarea class="pubcap" id="pubCap" maxlength="140" placeholder="为什么这样搭？比如：开会不想太正式，鞋换成平底。">${state.lastPubCap || ''}</textarea>
+      <p class="shsub" style="margin-top:10px">会显示昵称、城市${state.profile.showHeight ? '、身高' : ''}；不显示体重、价格和真实姓名。</p>
+      <button class="btn btn-primary" style="margin-top:16px" data-act="publishPost">发布到广场</button>
+      <p class="vprivacy">发布后，其他成员可以收藏、评论或参考这套思路。你可以在「互动消息」里看到互动。</p>
+    `);
+  }
+
+  /* ---------------- atlas ---------------- */
+  function renderAtlas(){
+    const total = $('#atlasTotal'); if (total) total.textContent = String(21 + state.userLooks.length);
+    const mine = state.userLooks.map((l, i) => {
+      const p = find(l.pieces[0]);
+      return `<button class="acard" data-act="openUserLook" data-i="${i}">
+        <div class="ph" style="background-image:var(--t-${p ? (p.imgId || p.id) : ''})"></div>
+        <div class="ad"><span>${l.date} · 我搭的</span><span>${l.pieces.length} 件</span></div>
+        <div class="st">${l.pieces.slice(0,3).map(id => (find(id)||{}).short).join('，')}。</div>
+      </button>`;
+    }).join('');
+    const cards = [
+      {img:'A', d:'11.30', s:'灰针织，黑西裤。', st:4},
+      {img:'B', d:'11.24', s:'白衬衫，黑西裤。', st:4},
+      {img:'C', d:'11.18', s:'黑针织裙，驼色大衣。', st:5}
+    ];
+    $('#atlasGrid').innerHTML = mine + cards.map((c,i) => `
+      <button class="acard" data-sheet="card" data-i="${i}">
+        <div class="ph" style="background-image:var(--i${c.img})"></div>
+        <div class="ad"><span>${c.d}</span><span>${'★'.repeat(c.st)}${'☆'.repeat(5-c.st)}</span></div>
+        <div class="st">${c.s}</div>
+      </button>`).join('') + `
+      <div class="acard" style="border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;aspect-ratio:4/5">
+        <div style="font-family:var(--serif);font-size:18px">还有 18 套</div>
+        <div style="font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.7">每个月底，镜叙会把它们排成一页。</div>
+      </div>`;
+  }
+
+  function animateBars(){
+    setTimeout(() => {
+      $$('#v-weekly .bfill').forEach(b => { b.style.width = b.dataset.w; });
+    }, 260);
+  }
+
+  /* ---------------- sheets ---------------- */
+  const sheet = $('#sheet'), scrim = $('#scrim'), sheetBody = $('#sheetBody');
+
+  function sheetEditArchive(){
+    const a = state.archive;
+    const chip = (k, v) => `<button class="chip ${a[k] === v ? 'on' : ''}" data-act="pickArch" data-k="${k}" data-v="${v}">${v}</button>`;
+    openSheet(`
+      <h2>编辑个人档案</h2>
+      <p class="shsub">只填影响推荐的那几项。以后可以随时改，不需要一次填完。</p>
+      <div class="label">肤色倾向</div>
+      <div class="chips">${['偏暖','偏冷','中性'].map(v => chip('season', v)).join('')}</div>
+      <div class="label">常穿颜色</div>
+      <div class="chips">${ARCHIVE_COLORS.map(c => `<button class="chip ${a.colors.includes(c.n) ? 'on' : ''}" data-act="archColor" data-v="${c.n}">${c.n}</button>`).join('')}</div>
+      <p class="shsub" style="margin-top:8px">至少留两个。选太多，推荐会没有重点。</p>
+      <div class="label">肩线</div>
+      <div class="chips">${['自然肩','落肩','垫肩'].map(v => chip('shoulder', v)).join('')}</div>
+      <div class="label">腰线</div>
+      <div class="chips">${['高腰','中腰','低腰'].map(v => chip('waist', v)).join('')}</div>
+      <div class="label">裤长 / 裙长</div>
+      <div class="chips">${['及踝','九分','拖地'].map(v => chip('length', v)).join('')}</div>
+      <button class="btn btn-primary" style="margin-top:22px" data-act="saveArchive">保存档案</button>
+      <p class="vprivacy">这些信息只用于推荐和版型判断，不会出现在广场，也不会给其他用户看。</p>
+    `);
+  }
+
+  function sheetHair(i){
+    const h = HAIR[i]; if (!h) return;
+    openSheet(`
+      <div class="eyebrow">发型 · ${String(i+1).padStart(2,'0')}</div>
+      <h2>${h.n}</h2>
+      <div class="hairshot" style="background-image:var(--${hairImg(i)})"></div>
+      <p class="shsub">${h.fit} · 打理 ${h.t}</p>
+      <p class="sub" style="margin-top:16px;line-height:1.9">${h.why}</p>
+      <div class="label">${h.cat === 'ancient' ? '和妆造怎么说' : '和理发师怎么说'}</div>
+      <p class="sub" style="margin-top:0;line-height:1.9">${h.how}</p>
+      <button class="btn btn-primary" style="margin-top:20px" data-act="hairRemind">${h.cat === 'ancient' ? '设一个妆造提醒' : '设一个修剪提醒'}</button>
+      <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>先不设</button>
+    `);
+  }
+
+  function sheetMakeup(i){
+    const m = MAKEUP[i]; if (!m) return;
+    openSheet(`
+      <div class="eyebrow">妆容 · ${m.t}</div>
+      <h2>${m.n}</h2>
+      <p class="shsub">${m.note}</p>
+      <div class="makeupshot" style="background-image:var(--${makeupImg(i)})"></div>
+      <div class="label">步骤</div>
+      ${m.steps.map((x, idx) => `<div class="stepcard"><b>0${idx+1}</b><p>${x}</p></div>`).join('')}
+      <button class="btn btn-primary" style="margin-top:22px" data-act="bindMakeup">存为今天的妆</button>
+      <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>只看步骤</button>
+    `);
+  }
+
+  function sheetSkinScan(){
+    openSheet(`
+      <div class="eyebrow">皮肤扫描 · 1 / 2</div>
+      <h2>拍一张，做一次扫描</h2>
+      <p class="shsub">自然光、无滤镜、不逆光。把脸放在画面中间；照片只在本机预览。</p>
+      <label class="uploadbox" for="skinPhoto">
+        <input id="skinPhoto" type="file" accept="image/*" capture="environment">
+        <b>拍照 / 从相册选</b>
+        <span>我们不会上传原图，也不会把你的照片放进广场。</span>
+      </label>
+      <button class="btn btn-ghost" style="margin-top:14px" data-act="skinDemo">用示例照片先看一遍</button>
+      <p class="vprivacy">示例报告用于演示流程，不代表真实诊断。真实产品需要皮肤科医生或合规算法复核。</p>
+    `);
+  }
+
+  function sheetSkinScanning(){
+    const run = (state.skinRun || 0) + 1;
+    state.skinRun = run;
+    openSheet(`
+      <div class="eyebrow">皮肤扫描 · 2 / 2</div>
+      <h2>正在读取皮肤状态</h2>
+      <p class="shsub">分区看毛孔、油脂、含水量和泛红。不是给长相打分。</p>
+      <div class="cutscanning">
+        <div class="cspin"></div>
+        <b>分区扫描中</b>
+        <span>额头 · 鼻翼 · 两颊 · 下颌</span>
+      </div>
+      <div class="cutbar"><i id="skinBar"></i></div>
+      <p class="vprivacy">这张照片只在你的设备上处理。完成后你可以选择保存或丢弃。</p>
+    `);
+    setTimeout(() => { const b = $('#skinBar'); if (b) b.style.width = '100%'; }, 120);
+    setTimeout(() => {
+      if (state.skinRun !== run) return;
+      const sh = $('#sheet');
+      if (!sh || !sh.classList.contains('on')) return;
+      state.skinChecked = true; sheetSkinResult();
+    }, 1800);
+  }
+
+  function sheetSkinResult(){
+    const photo = state.skinPhoto ? `url(${state.skinPhoto})` : 'var(--skin1)';
+    const r = SKIN_REPORT;
+    openSheet(`
+      <div class="eyebrow">皮肤报告 · 仅自己可见</div>
+      <div class="skinphoto" style="background-image:${photo}">
+        <span class="zl zl1">T 区 · 毛孔</span>
+        <span class="zl zl2">左颊 · 干</span>
+        <span class="zl zl3">右颊 · 泛红</span>
+        <span class="zl zl4">鼻翼 · 黑头</span>
+      </div>
+      <div class="scanresult">
+        <div class="sr">STATE OF SKIN · ${state.skinChecked ? '今天的扫描' : '上次记录'}</div>
+        <h3>先处理黑头，<br>再把两颊的水补回来。</h3>
+        <p class="scansum">T 区油脂偏旺，鼻翼有氧化脂质；两颊洗完脸会紧。泛红是轻度的，先不做酸类叠加。</p>
+        <div class="scanline"><span>照片不代表诊断</span><b>仅用于护理方向</b></div>
+      </div>
+      <div class="analysis">
+        ${r.zones.map(z => `<div class="azone"><span>${z.n}</span><b>${z.v}</b><em>${z.d}</em><div class="bar"><i style="width:${z.p}%"></i></div></div>`).join('')}
+      </div>
+      <div class="label">护理方案 · 成分与用法</div>
+      ${r.plan.map(p => `<div class="ingredientb"><b>${p.t} · ${p.ing}</b><p>${p.how}</p></div>`).join('')}
+      <p class="vprivacy">不推荐具体产品，也不保证效果。成分方向需要按耐受调整；持续刺痛、爆痘或色块变化，去看皮肤科。</p>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="saveSkin">保存这次报告</button>
+      <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>不保存，丢掉照片</button>
+    `);
+  }
+
+  function sheetMeasure(){
+    const m = state.measures;
+    openSheet(`
+      <h2>更新围度</h2>
+      <p class="shsub">一个月量一次就够。数据只用于版型判断，不公开。</p>
+      <div class="twofield" style="margin-top:16px">
+        <div class="formfield"><label>肩宽 cm</label><input id="msShoulder" inputmode="decimal" value="${m.shoulder}"></div>
+        <div class="formfield"><label>腰围 cm</label><input id="msWaist" inputmode="decimal" value="${m.waist}"></div>
+        <div class="formfield"><label>臀围 cm</label><input id="msHip" inputmode="decimal" value="${m.hip}"></div>
+        <div class="formfield"><label>大腿围 cm</label><input id="msThigh" inputmode="decimal" value="${m.thigh}"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:20px" data-act="saveMeasure">保存</button>
+    `);
+  }
+
+  function sheetMove(){
+    openSheet(`
+      <h2>记录一次</h2>
+      <p class="shsub">只记类型和时长。不折算卡路里，也不和任何人比。</p>
+      <div class="label">今天做了什么</div>
+      <div class="chips" id="moveTypes">${['跳舞','走路','拉伸','力量'].map(v => `<button class="chip ${state.moveType===v?'on':''}" data-act="pickMove" data-v="${v}">${v}</button>`).join('')}</div>
+      <div class="label">时长</div>
+      <div class="chips">${['20 分钟','40 分钟','1 小时'].map((v,i) => `<button class="chip ${i===1?'on':''}" data-act="pickMoveTime">${v}</button>`).join('')}</div>
+      <button class="btn btn-primary" style="margin-top:20px" data-act="saveMove">记下来</button>
+    `);
+  }
+
+  function sheetVideo(i){
+    const v = ACADEMY_VIDEOS[i]; if (!v) return;
+    openSheet(`
+      <div class="eyebrow">官方视频课 · 内测内容位</div>
+      <div class="makeupshot" style="background-image:var(--${v.cover});margin-top:12px"></div>
+      <h2 style="margin-top:16px">${v.n}</h2>
+      <p class="shsub">${v.d} · ${v.t}</p>
+      <div class="guarantee" style="margin-top:14px"><b>${v.status}</b><span>真实视频、字幕与播放进度会在正式版接入。现在先看课程大纲。</span></div>
+      <div class="label">这一节会讲</div>
+      ${v.outline.map((x,idx) => `<div class="stepcard"><b>0${idx+1}</b><p>${x}</p></div>`).join('')}
+      <button class="btn btn-ghost" style="margin-top:18px" data-sheet="lesson" data-i="${i}">先看图文版 ›</button>
+      <p class="vprivacy">不伪造播放量，也不做“已看 10 万人”的假数据。</p>
+    `);
+  }
+
+  function sheetLesson(i){
+    const c = COURSES[i]; if (!c) return;
+    openSheet(`
+      <div class="eyebrow">短课 · ${c.t}</div>
+      <h2>${c.n}</h2>
+      <p class="sub" style="margin-top:12px;line-height:1.9">${c.d}</p>
+      <div class="guarantee" style="margin-top:14px"><b>图文版</b><span>视频版在内测排期中。先看文字，正式版会补上演示画面和字幕。</span></div>
+      <div class="fitcard" style="margin-top:16px">
+        <b>今天先记一句</b>
+        <p>衣服的领口、肩线和长度，改的是视线顺序。先改一处，再看整体。</p>
+      </div>
+      <div class="label">练习</div>
+      <p class="sub" style="margin-top:0;line-height:1.9">从衣橱里选一件你最常穿的，拍一张正面。明天换一个领口，再拍一张。只比较领口，不比较脸。</p>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="courseDone" data-i="${i}">${state.courseDone[i] ? '已学完 · 再看一次' : '标记学完'}</button>
+    `);
+  }
+
+  function sheetAddPlan(){
+    openSheet(`
+      <h2>加一个场合</h2>
+      <p class="shsub">先写场合，镜叙只会用你衣橱里已有的单品来排。</p>
+      <div class="formfield" style="margin-top:16px"><label>场合</label><input id="planScene" placeholder="比如：周五见朋友"></div>
+      <div class="chips" style="margin-top:12px">${['见朋友','面试','汇报','旅行','拍照'].map(v => `<button class="chip" data-act="pickPlanScene">${v}</button>`).join('')}</div>
+      <button class="btn btn-primary" style="margin-top:20px" data-act="savePlan">排进这一天</button>
+    `);
+  }
+
+  function sheetPacking(){
+    openSheet(`
+      <h2>旅行打包 · 深圳 3 天</h2>
+      <p class="shsub">按 12.12 的天气和两个场合排。只列衣橱里有的，缺的会单独标出来。</p>
+      <div class="packlist">
+        ${['灰针织 ×1 · 通勤','黑西裤 ×1 · 通勤','白衬衫 ×1 · 见朋友','驼色大衣 ×1 · 晚上','白帆布 ×1 · 走路','丝巾 ×1 · 备用'].map(x => `<label><input type="checkbox" checked>${x}</label>`).join('')}
+        <label style="color:var(--accent)"><input type="checkbox">缺一件薄打底 · 先不买</label>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-close>收好这份清单</button>
+    `);
+  }
+
+  function sheetService(){
+    openSheet(`
+      <h2>衣橱服务</h2>
+      <p class="shsub">改衣、洗护、修补。先做预约，不卖新衣服。</p>
+      <div class="rows" style="margin-top:14px">
+        <div class="row"><span class="rl">改裤长</span><span class="rr">¥30 起 · 3 天</span></div>
+        <div class="row"><span class="rl">换拉链 / 补扣</span><span class="rr">¥40 起 · 5 天</span></div>
+        <div class="row"><span class="rl">羊毛洗护</span><span class="rr">¥25 起 · 2 天</span></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="serviceWait">开放时通知我</button>
+      <p class="vprivacy">服务由本地合作店承接，镜叙只负责预约和评价。价格会写在订单里，不加暗项。</p>
+    `);
+  }
+
+  function sheetEmpty(){
+    openSheet(`
+      <h2>空瓶记录</h2>
+      <p class="shsub">只记用完的，不记“该买什么”。</p>
+      <div class="rows" style="margin-top:14px">
+        <div class="row"><span class="rl">保湿霜</span><span class="rr">11.02 空瓶</span></div>
+        <div class="row"><span class="rl">防晒</span><span class="rr">10.18 空瓶</span></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:18px" data-act="emptyAdd">记一个空瓶</button>
+    `);
+  }
+
+  function openSheet(html){
+    sheetBody.innerHTML = html;
+    sheet.classList.add('on');
+    scrim.classList.add('on');
+    const t = $('#toast'); if (t) t.classList.remove('on');
+  }
+  function closeSheet(){
+    sheet.classList.remove('on');
+    scrim.classList.remove('on');
+  }
+
+  function sheetLook(){
+    openSheet(`
+      <h2>换一套</h2>
+      <p class="shsub">都是从你现有的 ${ITEMS.length} 件里拼的。没有一件需要新买。</p>
+      ${LOOKS.map((l,i) => `
+        <div class="opt" style="align-items:flex-start;flex-direction:column;gap:0">
+          <div style="display:flex;justify-content:space-between;width:100%;align-items:baseline">
+            <span style="font-size:10.5px;letter-spacing:.06em;color:var(--ink3);white-space:nowrap">NO. ${l.no} · ${l.temp}</span>
+            <button class="btn btn-text" data-act="pickLook" data-i="${i}" style="font-size:12px">选这套</button>
+          </div>
+          <div class="minilook">${l.pieces.map(id => tile(find(id))).join('')}</div>
+          <div class="mini-title">${statement(l)}</div>
+          <div class="od" style="margin-top:8px">${l.whys.join(' · ')}</div>
+        </div>`).join('')}
+    `);
+  }
+
+  function sheetSwap(){
+    const look = LOOKS[state.look];
+    const rest = ITEMS.filter(it => !look.pieces.includes(it.id));
+    openSheet(`
+      <h2>换一件</h2>
+      <p class="shsub">点一件，换进今天这套。仍是四件，不新增。</p>
+      ${rest.map(it => `
+        <button class="opt" data-act="swapTo" data-id="${it.id}">
+          ${tile(it)}
+          <div class="oi"><div class="on2">${it.n}</div><div class="od">${it.cat} · 穿过 ${it.worn} 次 · 单次 ¥${Math.round(it.price/Math.max(it.worn,1))}</div></div>
+          <div class="oa">替换 ›</div>
+        </button>`).join('')}
+    `);
+  }
+
+  function sheetFilter(){
+    const tags = [['all','全部'],['常穿','常穿'],['闲置','闲置']];
+    const colors = [['all','全部'],['黑','黑'],['白','白'],['米','米'],['灰','灰'],['蓝','蓝'],['棕','棕'],['驼','驼'],['灰绿','灰绿']];
+    openSheet(`
+      <h2>筛选</h2>
+      <p class="shsub">分类在上面的横排里，这里只按穿用频率和颜色缩小范围。</p>
+      <div class="label" style="margin-top:18px">穿用频率</div>
+      <div class="chips wrap" style="padding-top:10px">
+        ${tags.map(t => `<button class="chip ${state.filter === t[0] ? 'on' : ''}" data-ftag="${t[0]}">${t[1]}</button>`).join('')}
+      </div>
+      <div class="label" style="margin-top:16px">颜色</div>
+      <div class="chips wrap" style="padding-top:10px">
+        ${colors.map(c => `<button class="chip ${state.color === c[0] ? 'on' : ''}" data-fcolor="${c[0]}">${c[1]}</button>`).join('')}
+      </div>
+      <button class="btn btn-primary" style="margin-top:22px" data-act="closeFilter">看这 <span id="filterN">${visibleItems().length}</span> 件</button>
+      <button class="btn btn-ghost" style="margin-top:8px" data-act="clearFilter">清空筛选</button>
+    `);
+  }
+
+  function sheetTaxonomy(){
+    const rows = CATS.map(c => {
+      const its = ITEMS.filter(i => i.cat === c);
+      const subs = [...new Set(its.map(i => i.sub))];
+      return `<div class="taxrow">
+        <div class="tl3">${c}<b>${its.length}</b></div>
+        <div class="taxsub">${subs.map(su => `<span>${su} ${its.filter(i => i.sub === su).length}</span>`).join('')}</div>
+      </div>`;
+    }).join('');
+    openSheet(`
+      <h2>自动分类</h2>
+      <p class="shsub">按品类、版型、颜色归位。你只需要确认，不用自己建文件夹。</p>
+      <div style="margin-top:8px">${rows}</div>
+      <div class="taxrow" style="border:0;padding-bottom:0">
+        <div class="tl3" style="color:var(--ink3);width:auto;font-size:11.5px">${CATS.length} 大类 · ${new Set(ITEMS.map(i => i.sub)).size} 细类 · ${ITEMS.length} 件已归档</div>
+        <div style="font-size:11.5px;color:var(--accent)">置信 96%</div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="reclass">重新识别这 ${ITEMS.length} 件</button>
+      <p class="shsub" style="margin-top:12px;margin-bottom:0">识别不准的，点进单品详情可以手动改类。改过的那件会记住你的习惯。</p>
+    `);
+  }
+
+  function sheetRules(){
+    openSheet(`<h2>社区公约</h2><p class="shsub">三条，够了。</p>
+      <div class="tips" style="margin-top:8px">
+        <div class="tip"><i>01</i><span>不评价身体，只讨论搭配。不出现"显胖""腿粗"这类词。</span></div>
+        <div class="tip"><i>02</i><span>不推荐新衣服。求助里只能用楼主给的单品。</span></div>
+        <div class="tip"><i>03</i><span>不截图外传。求助 24 小时收回，方案图带水印。</span></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:16px" data-act="rulesQuiz">去做那三题 ›</button>
+    `);
+  }
+
+  function sheetRecat(id){
+    const it = find(id); if (!it) return;
+    state.editId = id;
+    if (!state.editCat) { state.editCat = it.cat; state.editSub = it.sub; }
+    const subs = SUBS[state.editCat] || [];
+    openSheet(`
+      <h2>改类别</h2>
+      <p class="shsub">自动识别会记错版型。你改一次，这件以后就按你的叫法归位。</p>
+      <div class="label" style="margin-top:16px">大类</div>
+      <div class="chips wrap" style="padding-top:10px">
+        ${CATS.map(c => `<button class="chip ${state.editCat === c ? 'on' : ''}" data-ecat="${c}">${c}</button>`).join('')}
+      </div>
+      <div class="label" style="margin-top:14px">细分</div>
+      <div class="chips wrap" style="padding-top:10px">
+        ${subs.map(v => `<button class="chip ${state.editSub === v ? 'on' : ''}" data-esub="${v}">${v}</button>`).join('')}
+      </div>
+      <button class="btn btn-primary" style="margin-top:20px" data-act="applyRecat" data-id="${id}">就按这个归类</button>
+    `);
+  }
+
+  function sheetAdd(){
+    openSheet(`
+      <h2>添加衣物</h2>
+      <p class="shsub">拍一张，系统自动去背景、拉平褶皱、补光。确认后再入库，不满意可以重拍。</p>
+      <label class="uploadbox" for="addPhoto">
+        <input id="addPhoto" type="file" accept="image/*" capture="environment" multiple>
+        <b>拍照 / 从相册导入</b>
+        <span>一件一件拍，自动抠图后归到上装、下装、鞋履等类别。</span>
+      </label>
+      <button class="btn btn-ghost" style="margin-top:12px" data-act="demoCutout">用示例照片看一遍</button>
+      <div class="label">也可以从这些地方进来</div>
+      <button class="opt" data-act="addMethod" data-m="camera">
+        ${tile(find('shirt'),'shot')}
+        <div class="oi"><div class="on2">连着拍</div><div class="od">一件一件拍，边拍边自动分类</div></div><div class="oa">›</div>
+      </button>
+      <button class="opt" data-act="addMethod" data-m="album">
+        ${tile(find('sneakers'),'shot')}
+        <div class="oi"><div class="on2">从相册批量导入</div><div class="od">一次最多 30 张，识别后统一确认</div></div><div class="oa">›</div>
+      </button>
+      <button class="opt" data-act="addMethod" data-m="order">
+        ${tile(find('bag'),'shot')}
+        <div class="oi"><div class="on2">从订单截图导入</div><div class="od">淘宝、抖音的订单截图都认</div></div><div class="oa">›</div>
+      </button>
+      <p class="sub" style="margin-top:16px;color:var(--ink3);font-size:11px">原图只留在你的设备上；入库的是处理后的展示图。</p>
+    `);
+  }
+
+  function beginCutout(){
+    openSheet(`
+      <div class="eyebrow">自动抠图 · 正在处理</div>
+      <h2>把衣服从背景里<br>拿出来。</h2>
+      <p class="shsub">去背景、拉平褶皱、补光、柔化边缘。大约 1 秒。</p>
+      <div class="cutscanning">
+        <div class="cspin"></div>
+        <b>识别衣服边缘</b>
+        <span>肩线 · 袖口 · 下摆 · 鞋底</span>
+      </div>
+      <div class="cutbar"><i id="cutBar"></i></div>
+      <p class="vprivacy">原图不离开这台设备；入库的是处理后的展示图。</p>
+    `);
+    setTimeout(() => { const b = $('#cutBar'); if (b) b.style.width = '100%'; }, 150);
+    setTimeout(() => { if ($('#sheet') && $('#sheet').classList.contains('on')) cutoutPreview(); }, 1500);
+  }
+
+  function cutoutPreview(){
+    const picks = [
+      {it:find('shirt'), n:'新拍白衬衫', label:'白衬衫'},
+      {it:find('sneakers'), n:'新拍白帆布', label:'白帆布'},
+      {it:find('knit'), n:'新拍灰针织', label:'灰针织'}
+    ];
+    const photo = state.addPhoto ? `background-image:url(${state.addPhoto})` : null;
+    openSheet(`
+      <div class="eyebrow">自动抠图 · 3 件</div>
+      <h2>边缘处理好了。</h2>
+      <p class="shsub">背景已去掉，褶皱拉平，亮度补了一点。确认后才会进衣橱。</p>
+      <div class="cutgrid">
+        ${picks.map((p,i) => `<div class="cutcard"><div class="cutimg">${i===0 && photo ? `<div class="cutphoto" style="${photo}"></div>` : tile(p.it,'',true)}</div><span>${p.label}</span></div>`).join('')}
+      </div>
+      <div class="label">入库前检查</div>
+      <div class="cutopts">
+        <button class="cutopt" data-act="toggleCut" data-k="bg"><span>去背景 · 保留衣服原色</span><b>${state.cutOpts.bg?'已开启':'关闭'}</b></button>
+        <button class="cutopt" data-act="toggleCut" data-k="flat"><span>拉平褶皱 · 不改变版型</span><b>${state.cutOpts.flat?'已开启':'关闭'}</b></button>
+        <button class="cutopt" data-act="toggleCut" data-k="edge"><span>边缘柔化 · 不裁掉袖口</span><b>${state.cutOpts.edge?'已开启':'关闭'}</b></button>
+        <button class="cutopt" data-act="toggleCut" data-k="light"><span>补光 · 保留面料纹理</span><b>${state.cutOpts.light?'已开启':'关闭'}</b></button>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="confirmCut">确认入库 · 3 件</button>
+      <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>重拍</button>
+    `);
+  }
+
+  function sheetRecord(itemId){
+    const look = LOOKS[state.look];
+    const pieces = itemId ? [find(itemId)] : look.pieces.map(find);
+    state.tempRating = state.rating || 0;
+    state.tempFeel = state.feel || '刚刚好';
+    openSheet(`
+      <h2>${itemId ? '今天穿它' : '今天穿这套'}</h2>
+      <p class="shsub">穿完回来，记一笔。30 秒，给下次推荐一点依据。</p>
+      <div class="minilook" style="grid-template-columns:repeat(${Math.min(pieces.length,4)},1fr)">
+        ${pieces.map(p => tile(p)).join('')}
+      </div>
+      <div class="mini-title">${itemId ? find(itemId).n : statement(look)}</div>
+      <div class="label" style="margin-top:18px">今天感觉</div>
+      <div class="stars" id="stars">
+        ${[1,2,3,4,5].map(i => `<button class="star" data-act="star" data-i="${i}">★</button>`).join('')}
+      </div>
+      <div class="chips" style="padding-top:12px" id="feelChips">
+        ${['刚刚好','有点冷','想再换','被夸了'].map(f => `<button class="chip ${state.tempFeel===f?'on':''}" data-act="pickFeel" data-f="${f}">${f}</button>`).join('')}
+      </div>
+      <div class="bottomdock" style="margin-top:20px">
+        <button class="btn btn-primary" data-act="saveRecord">记下今天这套</button>
+      </div>
+      <p class="vprivacy">只用来调整推荐和统计“穿回本”，不排名、不公开、不提醒你买新衣服。</p>
+    `);
+    paintStars();
+  }
+
+  function paintStars(){
+    $$('#stars .star').forEach(s => s.classList.toggle('on', Number(s.dataset.i) <= state.tempRating));
+  }
+
+  function sheetRequest(){
+    state.reqItems = [];
+    openSheet(`
+      <h2>发起求助</h2>
+      <p class="shsub">只开放你勾选的单品。到时间自动收回，不用手动删。</p>
+      <div class="label">一句话说清楚</div>
+      <textarea id="reqNote" maxlength="60" placeholder="比如：想看起来温柔一点，但别太用力。" style="width:100%;min-height:74px;border:1px solid var(--line);border-radius:10px;background:#FBF8F0;padding:11px 12px;font:inherit;font-size:12px;line-height:1.7;resize:none;color:var(--ink)"></textarea>
+      <div class="label">去哪儿</div>
+      <div class="chips" id="reqScene" style="padding-top:4px">
+        ${['约会','通勤','见家长','旅行','拍照'].map((s,i) => `<button class="chip ${i===0?'on':''}" data-act="pickScene">${s}</button>`).join('')}
+      </div>
+      <div class="label">开放哪几件 · 最多 6 件</div>
+      <div class="wgrid" style="grid-template-columns:repeat(3,1fr);gap:10px" id="reqPick">
+        ${ITEMS.slice(0,9).map(it => `
+          <button class="wcard" data-act="toggleReq" data-id="${it.id}">
+            ${tile(it)}
+            <div class="mt" style="margin-top:6px">${it.short}</div>
+          </button>`).join('')}
+      </div>
+      <div class="label">保留多久</div>
+      <div class="chips" id="reqDuration" style="padding-top:4px">
+        ${[[6,'6 小时'],[24,'24 小时'],[48,'48 小时']].map(([v,n]) => `<button class="chip ${v===24?'on':''}" data-act="pickDate" data-v="${v}">${n}</button>`).join('')}
+      </div>
+      <div class="bottomdock" style="margin-top:22px">
+        <button class="btn btn-primary" data-act="publish">发布 · <span id="reqDurLabel">24 小时</span></button>
+      </div>
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11px">发布后，你的名字只显示为“匿名成员”。到时间自动收回，方案只读。</p>
+    `);
+  }
+
+  function sheetSolve(id){
+    state.reqItems = [];
+    const r = REQUESTS.find(x => x.id === id);
+    openSheet(`
+      <h2>出一套</h2>
+      <p class="shsub">从她开放的 6 件里选 3 件。不能加别的衣服。</p>
+      <div class="wgrid" style="grid-template-columns:repeat(3,1fr);gap:10px" id="solvePick">
+        ${r.items.map(id => `
+          <button class="wcard" data-act="toggleReq" data-id="${id}">
+            ${tile(find(id))}
+            <div class="mt" style="margin-top:6px">${find(id).short}</div>
+          </button>`).join('')}
+      </div>
+      <div class="bottomdock" style="margin-top:22px">
+        <button class="btn btn-primary" data-act="submitSolve">提交方案</button>
+      </div>
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11px">她只会看到方案，看不到你的衣橱。</p>
+    `);
+  }
+
+  function sheetCompose(){
+    openSheet(`
+      <h2>发布到广场</h2>
+      <p class="shsub">一个入口，两种发布。求助会让内测成员匿名出方案；搭配会进入作品流。</p>
+      <button class="composeopt" data-sheet="request">
+        <span class="co-no">01</span>
+        <div><b>发起求助</b><span>说清楚场合，让姐妹从你公开的单品里出方案。6 / 24 / 48 小时后自动收回。</span></div>
+        <em>›</em>
+      </button>
+      <button class="composeopt" data-sheet="publish">
+        <span class="co-no">02</span>
+        <div><b>分享一套搭配</b><span>从今天这套或你存过的搭配里选，写一句思路，发到广场。</span></div>
+        <em>›</em>
+      </button>
+      <p class="vprivacy">只出现你愿意公开的单品，不露整个衣橱。内测空间默认匿名，不做打分和排行榜。</p>
+    `);
+  }
+
+  function sheetMentor(){
+    openSheet(`
+      <h2>申请成为服务者</h2>
+      <p class="shsub">把你的专业，变成可预约的服务。搭配、收纳、妆发、改衣、洗护都可以。不是带货，也不是陪购。</p>
+      <div class="mentorhero">
+        <div class="mh-eyebrow">MIRROR MENTOR</div>
+        <h3>帮别人，把已有的衣服穿好。</h3>
+        <p>审核制。通过后出现在「找服务」，自己定时间、定价格。</p>
+      </div>
+      <div class="label">成为达人后</div>
+      <div class="mentorrow"><span class="mn">01</span><div class="mb"><b>接单收入</b><span>自己定价，按次或按小时。平台不收押金，服务完成后结算。</span></div></div>
+      <div class="mentorrow"><span class="mn">02</span><div class="mb"><b>主页与标识</b><span>作品进入图鉴，头像旁显示「已审核服务者」标识，可以被同城用户找到。</span></div></div>
+      <div class="mentorrow"><span class="mn">03</span><div class="mb"><b>工具</b><span>客户需求单、衣橱诊断模板、三套方案的固定格式，不用从零写。</span></div></div>
+      <div class="mentorrow"><span class="mn">04</span><div class="mb"><b>优先参与</b><span>主题搭配、线下衣橱开放日和品牌合作，先向达人开放。</span></div></div>
+      <div class="label">申请条件</div>
+      <div class="mentorrow"><span class="mn">01</span><div class="mb"><b>完成实名认证</b><span>年龄 18 岁以上，所在城市可服务。</span></div></div>
+      <div class="mentorrow"><span class="mn">02</span><div class="mb"><b>至少 20 套公开搭配</b><span>自己搭的，不是搬运。能看出你的思路，不要求精修图。</span></div></div>
+      <div class="mentorrow"><span class="mn">03</span><div class="mb"><b>通过审美与沟通测试</b><span>20 分钟线上题，考的是版型、颜色和不评价身材的沟通方式。</span></div></div>
+      <div class="mentorrow"><span class="mn">04</span><div class="mb"><b>没有带货和骚扰记录</b><span>不推销、不导流、不私下收款；每月至少接 2 单，连续 3 个月可暂停。</span></div></div>
+      <div class="bottomdock" style="margin-top:20px">
+        ${state.mentorApplied
+          ? `<div class="datacard" style="margin:0"><div class="dt">审核中</div><div class="dd">已提交。3 个工作日内会通过站内消息告诉你结果；没通过可以补充作品后再申请。</div></div>`
+          : `<button class="btn btn-primary" data-act="applyMentor">提交申请</button>`}
+      </div>
+      <p class="vprivacy">不要求露脸，不要求身材数据。只用你的搭配作品和沟通方式来判断。</p>
+    `);
+  }
+
+  function sheetComments(id){
+    const f = FEED.find(x => x.id === Number(id)) || FEED[0];
+    const list = state.comments[f.id] || [];
+    openSheet(`
+      <h2>评论 · ${f.who} 的这套</h2>
+      <p class="shsub">${list.length ? list.length + ' 条 · ' : ''}只聊搭配，不评价身材。</p>
+      <div class="cmtlist">
+        ${list.length ? list.map(c => `<div class="cmtrow"><span class="ava">${c.letter || c.who.slice(0,1)}</span><div class="cmtbody"><b>${c.who}</b><p>${c.text}</p></div><span class="cmttime">${c.t || '刚刚'}</span></div>`).join('') : `<div class="cmtrow"><div class="cmtbody"><p>还没有评论，说第一句。</p></div></div>`}
+      </div>
+      <textarea class="cmtinput" id="cmtText" maxlength="120" placeholder="比如：鞋换成乐福，开会也能穿。"></textarea>
+      <button class="btn btn-primary" style="margin-top:12px" data-act="sendComment" data-id="${f.id}">发送评论</button>
+      <p class="vprivacy">评论会公开显示昵称和头像。作者删除这套后，评论一起消失。</p>
+    `);
+  }
+
+  function sheetBuddy(i){
+    const b = BUDDIES[i];
+    openSheet(`
+      <h2>${b.name}</h2>
+      <p class="shsub">${b.role || b.cat} · 审核通过 · ${b.mode || '先站内联系'}</p>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:16px">
+        <div class="avatar" style="width:56px;height:56px;font-size:19px">${b.letter}</div>
+        <div><div style="font-size:12.5px">${b.meta}</div><div style="font-family:var(--serif);font-size:16px;margin-top:6px">${b.price}</div></div>
+      </div>
+      <div class="label">这几天可以</div>
+      <div class="chips" style="padding-top:4px" id="buddyTime">
+        ${['周三 19:00','周六 14:00','周日 10:00'].map((s,i) => `<button class="chip ${i===0?'on':''}" data-act="pickBuddyTime">${s}</button>`).join('')}
+      </div>
+      <div class="datacard" style="margin-top:20px">
+        <div class="dt">服务内容</div>
+        <div class="dd">${b.service || '先看你的衣橱，再按“今天想看起来怎样”出三套。线上或线下都可以，不推销、不带货、不拍照。'}</div>
+      </div>
+      <div class="datacard" style="margin-top:10px">
+        <div class="dt">预约后怎么联系</div>
+        <div class="dd">先在这里发站内消息，确认服务方式、时长和费用。线上先看衣橱，线下再约地点。双方确认后，再由她发联系方式；平台保留聊天记录，爽约可投诉。</div>
+      </div>
+      <div class="guarantee" style="margin-top:10px"><b>平台担保</b><span>价格透明 · 服务完成后结算 · 改期提前 12 小时 · 不满意可申诉</span></div>
+      <div class="bottomdock" style="margin-top:20px">
+        <button class="btn btn-primary" data-act="book" data-i="${b.i}">提交预约意向（内测演示）</button>
+      </div>
+      <p class="vprivacy">内测阶段只保存预约意向，不会真的通知服务者，也不会收款。正式版接入担保交易和档期。</p>
+    `);
+  }
+
+  function sheetCard(i){
+    const cards = [
+      {img:'A',d:'11.30',s:'灰针织，黑西裤。',note:'那天风大，加了丝巾。',st:4},
+      {img:'B',d:'11.24',s:'白衬衫，黑西裤。',note:'开会，鞋换成了平底。',st:4},
+      {img:'C',d:'11.18',s:'黑针织裙，驼色大衣。',note:'晚上和朋友吃饭，被夸了。',st:5}
+    ];
+    const c = cards[i] || cards[0];
+    openSheet(`
+      <h2 style="margin-top:8px">${c.d}</h2>
+      <div style="margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line)">
+        <div style="aspect-ratio:4/5;background-image:var(--i${c.img});background-size:cover;background-position:center"></div>
+      </div>
+      <div class="mini-title">${c.s}</div>
+      <div class="od" style="margin-top:6px">${c.note}</div>
+      <div class="stars" style="margin-top:14px">${'★'.repeat(c.st)}${'☆'.repeat(5-c.st)}</div>
+      <div class="bottomdock" style="margin-top:18px">
+        <button class="btn btn-ghost" data-act="copyLook">抄这套的思路</button>
+      </div>
+    `);
+  }
+
+  function sheetPage(){
+    openSheet(`
+      <h2>今日记录 · 036</h2>
+      <p class="quote" style="font-family:var(--serif);font-size:18px;line-height:1.95;margin-top:16px">衣橱里 13 件。<br>今天用了 4 件。<br>还有 3 件，一个月没出门。</p>
+      <div class="from" style="font-size:11.5px;color:var(--ink3);margin-top:14px">— 你的衣橱记录</div>
+      <p class="sub" style="margin-top:18px">每天一页，不推送，不弹窗。想起来了再翻。</p>
+    `);
+  }
+
+  /* ---------------- toast ---------------- */
+  let toastTimer = null;
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+
+  /* ---------------- events ---------------- */
+  /* ---------------- new sheets & flows ---------------- */
+  function sheetEdit(id){
+    const it = find(id); if (!it) return;
+    openSheet(`
+      <h2>编辑详情</h2>
+      <p class="shsub">名字、价格、颜色随时能改。改完衣橱里立刻同步。</p>
+      <div class="formfield"><label>名称</label><input id="editName" value="${it.n}"></div>
+      <div class="formfield"><label>颜色</label><input id="editColor" value="${it.color}"></div>
+      <div class="formfield"><label>购入价（元）</label><input id="editPrice" inputmode="numeric" value="${it.price}"></div>
+      <div class="formfield"><label>备注</label><input id="editNote" value="${it.note || ''}" placeholder="面料、尺码，或为什么买它"></div>
+      <button class="btn btn-primary" style="margin-top:22px" data-act="saveEdit" data-id="${it.id}">保存</button>
+      <p class="shsub" style="margin-top:12px;margin-bottom:0">类别和公开范围在详情页单独改，不和这里混在一起。</p>
+    `);
+  }
+
+  function sheetSets(id){
+    const it = find(id); if (!it) return;
+    openSheet(`
+      <h2>放进我的分类</h2>
+      <p class="shsub">一件可以进多个分类。系统分类照旧保留，这里只是你自己的叫法。</p>
+      <div class="linked" style="margin-top:14px">
+        ${state.customs.map(c => `<button class="chip ${(it.sets||[]).includes(c.id) ? 'on' : ''}" data-act="togSet" data-id="${it.id}" data-set="${c.id}">${c.n}</button>`).join('') || '<span class="shsub">还没有自定义分类</span>'}
+      </div>
+      <div class="newcat"><input id="setNewName" placeholder="新建一个，比如「出差」「约会」"><button data-act="addSet" data-id="${it.id}">新建并加入</button></div>
+      <button class="btn btn-ghost" style="margin-top:20px" data-act="closeX">完成</button>
+    `);
+  }
+
+  function sheetCats(){
+    const auto = CATS.map(c => {
+      const n = ITEMS.filter(i => i.cat === c).length;
+      return `<div class="catmanage"><span class="cn">${c}</span><span class="cc">${n} 件 · 自动</span></div>`;
+    }).join('');
+    const mine = state.customs.map(c => {
+      const n = ITEMS.filter(i => (i.sets||[]).includes(c.id)).length;
+      return `<div class="catmanage"><span class="cn">${c.n}</span><span class="cc">${n} 件</span><button class="cd" data-act="delCat" data-set="${c.id}">删除</button></div>`;
+    }).join('') || '<p class="shsub" style="margin-top:10px">还没有。建一个，把衣服放进去。</p>';
+    openSheet(`
+      <h2>分类管理</h2>
+      <p class="shsub">系统自动分好 7 大类，你也可以按自己的用法再分一层。两边不冲突。</p>
+      <div class="label" style="margin-top:16px">自动分类 · 系统维护</div>
+      <div class="catlist">${auto}</div>
+      <div class="label" style="margin-top:22px">我的分类 · 你自己定</div>
+      <div class="catlist">${mine}</div>
+      <div class="newcat"><input id="catNewName" placeholder="比如「上班」「旅行」「待改」"><button data-act="addCat">新建</button></div>
+      <p class="shsub" style="margin-top:12px">在单件详情里点「我的分类」，就能把衣服放进来。</p>
+      <button class="btn btn-ghost" style="margin-top:16px" data-act="closeX">完成</button>
+    `);
+  }
+
+  function sheetSort(){
+    openSheet(`
+      <h2>排序</h2>
+      <p class="shsub">默认按品类分层。换一种，衣橱就摊平按这个顺序排。</p>
+      <div style="margin-top:10px">
+        ${SORTS.map(o => `<button class="row" style="width:100%" data-act="setSort" data-v="${o.v}"><span class="rl">${o.n}</span><span class="rr">${state.sort === o.v ? '●' : ''}</span></button>`).join('')}
+      </div>
+    `);
+  }
+
+  function sheetRename(){
+    openSheet(`
+      <h2>给衣橱改个名字</h2>
+      <p class="shsub">只有你自己看得到。可以按季节、用途，或者只是一句你喜欢的。</p>
+      <div class="formfield" style="margin-top:16px">
+        <label>衣橱名字</label>
+        <input id="wNameInput" maxlength="12" placeholder="比如：日常衣橱" autocomplete="off">
+      </div>
+      <p class="shsub" style="margin-top:8px">最多 12 个字。以后衣服多了，也不用改标题数字。</p>
+      <button class="btn btn-primary" style="margin-top:16px" data-act="saveWardrobeName">保存名字</button>
+    `);
+    const inp = $('#wNameInput');
+    if (inp){
+      inp.value = state.wardrobeName;
+      setTimeout(() => { inp.focus(); inp.select(); }, 220);
+    }
+  }
+
+  function sheetLink(id){
+    const it = find(id); if (!it) return;
+    openSheet(`
+      <h2>手动关联</h2>
+      <p class="shsub">挑几件你觉得和它配的。系统推荐不会因此消失，两套都在。</p>
+      <div class="rows" style="margin-top:12px">
+        ${ITEMS.filter(x => x.id !== it.id).map(x => `
+          <button class="row" data-act="togLink" data-id="${it.id}" data-target="${x.id}">
+            <span class="rl" style="display:flex;align-items:center;gap:9px"><span style="width:26px;height:26px;border-radius:50%;background-image:var(--t-${x.imgId||x.id});background-size:cover;background-position:center;border:1px solid var(--line)"></span>${x.short}</span>
+            <span class="rr">${(it.links||[]).includes(x.id) ? '已关联' : '＋'}</span>
+          </button>`).join('')}
+      </div>
+      <button class="btn btn-ghost" style="margin-top:18px" data-act="closeX">完成</button>
+    `);
+  }
+
+  function sheetWeather(){
+    openSheet(`
+      <h2>今天 22°</h2>
+      <p class="shsub">深圳 · 12 月 1 日 · 多云，湿度 61%。</p>
+      <div class="rows" style="margin-top:12px">
+        <div class="row"><span class="rl">早上出门</span><span class="rr">19° · 一件薄外套</span></div>
+        <div class="row"><span class="rl">中午</span><span class="rr">22° · 单穿刚好</span></div>
+        <div class="row"><span class="rl">晚上回家</span><span class="rr">18° · 风大，加围巾</span></div>
+      </div>
+      <p class="shsub" style="margin-top:14px;margin-bottom:0">今天这套是按「通勤 + 早晚温差」配的，不是按最高温。</p>
+    `);
+  }
+
+  function sheetLuck(){
+    openSheet(`
+      <h2>今日幸运色 · 雾灰</h2>
+      <p class="shsub">不是玄学，是给今天一个颜色上的小由头。</p>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:16px">
+        <div style="width:64px;height:64px;border-radius:50%;background:#A9A79E;border:1px solid rgba(27,26,23,.12)"></div>
+        <p style="font-size:12.5px;line-height:1.8;color:var(--ink2)">雾灰放在靠近脸的位置最稳。你衣橱里那件灰针织刚好，今天穿它，脸色会更稳。</p>
+      </div>
+      <div class="rows" style="margin-top:14px">
+        <div class="row"><span class="rl">怎么用</span><span class="rr">上装 / 围巾 / 包</span></div>
+        <div class="row"><span class="rl">避开</span><span class="rr">大面积高饱和</span></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="findLucky">从衣橱里找雾灰</button>
+      <button class="btn btn-ghost" style="margin-top:8px" data-act="luckNext">今天不想按它来</button>
+    `);
+  }
+
+  function toggleBuild(id){
+    const it = find(id); if (!it) return;
+    const gi = state.build.indexOf(id);
+    if (gi >= 0){ state.build.splice(gi,1); renderBuilder(); return; }
+    const group = it.cat === '包袋' || it.cat === '配饰' ? 'acc' : it.cat;
+    state.build = state.build.filter(x => {
+      const p = find(x); if (!p) return false;
+      return (p.cat === '包袋' || p.cat === '配饰' ? 'acc' : p.cat) !== group;
+    });
+    if (it.cat === '连衣裙') state.build = state.build.filter(x => !['上装','下装'].includes(find(x).cat));
+    if (it.cat === '上装' || it.cat === '下装') state.build = state.build.filter(x => find(x).cat !== '连衣裙');
+    state.build.push(id);
+    renderBuilder();
+  }
+
+  function renderBuilder(){
+    const rows = BUILD_ROWS.map(r => {
+      const list = ITEMS.filter(i => (r.k === 'acc' ? (i.cat === '包袋' || i.cat === '配饰') : r.k === 'dress' ? i.cat === '连衣裙' : i.cat === r.n));
+      return `<div class="brow"><div class="bl"><span>${r.n}</span><span>${list.length} 件</span></div>
+        <div class="bscroll">${list.map(i => `<button class="bitem ${state.build.includes(i.id) ? 'on' : ''}" data-act="buildPick" data-id="${i.id}"><div class="btile" style="${bg(i)}"></div><div class="bn">${i.short}</div></button>`).join('')}</div>
+      </div>`;
+    }).join('');
+    $('#buildBody').innerHTML = `<div class="buildhead"><b>已选 ${state.build.length} 件</b><span>${state.build.length ? state.build.map(id => find(id).short).join(' · ') : '还没选'}</span></div>${rows}<div style="height:78px"></div>`;
+    const go = $('#buildGo');
+    if (go) go.textContent = `生成 Look 卡 · ${state.build.length} 件`;
+  }
+
+  function renderLookCard(){
+    const l = state.cardLook;
+    if (!l || !l.pieces || !l.pieces.length){ $('#lookCardBody').innerHTML = '<p class="sub">还没有选衣服。</p>'; return; }
+    const ps = l.pieces.map(find).filter(Boolean);
+    const title = ps.slice(0,4).map(p => p.short).join('，') + '。';
+    $('#lookCardBody').innerHTML = `
+      <div class="lookpaper">
+        <div class="lp-top"><span class="lp-no">NO. ${l.no}</span><span>JINGXU · LOOK CARD</span></div>
+        <h2>${title}</h2>
+        <div class="lp-meta">${l.date} · ${l.temp} · 自己搭</div>
+        <div class="lp-grid">${ps.slice(0,6).map(p => tile(p)).join('')}${ps.length % 2 ? `<div class="lp-empty"><b>${ps.length}</b><span>件 · 都在你的衣橱里</span></div>` : ''}</div>
+        <div class="lp-note">${ps.length} 件都来自你的衣橱。温度适配是系统算的，好不好看你自己定。</div>
+        <div class="lp-foot"><span>镜叙 / 私人衣橱</span><span>${l.date}</span></div>
+        
+      </div>`;
+    const save = $('#saveLookBtn');
+    if (save){ save.textContent = l.saved ? '已存进图鉴 ✓' : '存进图鉴'; save.style.opacity = l.saved ? .55 : 1; }
+  }
+
+  document.addEventListener('click', e => {
+    const bk = e.target.closest('[data-back]');
+    if (bk){
+      let prev = state.nav.pop();
+      if (!prev || prev === state.route) prev = 'me';
+      show(prev, {back:true});
+      return;
+    }
+
+    const go = e.target.closest('[data-go]');
+    if (go){
+      const id = go.dataset.id;
+      if (go.dataset.go === 'auth') state.authFrom = state.route === 'auth' ? 'welcome' : state.route;
+      if (go.dataset.go === 'item' && id) renderItem(id);
+      if (go.dataset.go === 'request') renderRequest(id ? Number(id) : 1);
+      if (go.dataset.go === 'post' && id) state.currentPost = Number(id);
+      show(go.dataset.go);
+      return;
+    }
+
+    const sheetEl = e.target.closest('[data-sheet]');
+    if (sheetEl){
+      const s = sheetEl.dataset.sheet;
+      if (s === 'look') sheetLook();
+      if (s === 'swap') sheetSwap();
+      if (s === 'add') sheetAdd();
+      if (s === 'filter') sheetFilter();
+      if (s === 'taxonomy' || s === 'cats') sheetCats();
+      if (s === 'rules') sheetRules();
+      if (s === 'recat') { state.editCat = null; state.editSub = null; sheetRecat(sheetEl.dataset.id); }
+      if (s === 'record') sheetRecord();
+      if (s === 'compose') sheetCompose();
+      if (s === 'mentor') sheetMentor();
+      if (s === 'request') { if (sheetEl.dataset.id) sheetSolve(Number(sheetEl.dataset.id)); else sheetRequest(); }
+      if (s === 'solve') sheetSolve(Number(sheetEl.dataset.id));
+      if (s === 'buddy') sheetBuddy(Number(sheetEl.dataset.i));
+      if (s === 'card') sheetCard(Number(sheetEl.dataset.i));
+      if (s === 'editItem') sheetEdit(sheetEl.dataset.id);
+      if (s === 'sets') sheetSets(sheetEl.dataset.id);
+      if (s === 'sort') sheetSort();
+      if (s === 'rename') sheetRename();
+      if (s === 'link') sheetLink(sheetEl.dataset.id);
+      if (s === 'weather') sheetWeather();
+      if (s === 'luck') sheetLuck();
+      if (s === 'publish') sheetPublish();
+      if (s === 'editArchive') sheetEditArchive();
+      if (s === 'skinScan') sheetSkinScan();
+      if (s === 'hair') sheetHair(Number(sheetEl.dataset.i));
+      if (s === 'makeup') sheetMakeup(Number(sheetEl.dataset.i));
+      if (s === 'measure') sheetMeasure();
+      if (s === 'move') sheetMove();
+      if (s === 'lesson') sheetLesson(Number(sheetEl.dataset.i));
+      if (s === 'video') sheetVideo(Number(sheetEl.dataset.i));
+      if (s === 'addPlan') sheetAddPlan();
+      if (s === 'packing') sheetPacking();
+      if (s === 'service') sheetService();
+      if (s === 'empty') sheetEmpty();
+      return;
+    }
+
+    if (e.target.closest('[data-close]') || e.target.closest('#scrim')){
+      closeSheet();
+      return;
+    }
+
+    const mood = e.target.closest('[data-mood]');
+    if (mood){
+      state.tone = mood.dataset.mood;
+      state.look = TONE2LOOK[state.tone] !== undefined ? TONE2LOOK[state.tone] : state.look;
+      renderHome();
+      return;
+    }
+
+    const chipEl = e.target.closest('.chip');
+    if (chipEl && !chipEl.dataset.mood){
+      const group = chipEl.parentElement;
+      $$('.chip', group).forEach(c => c.classList.toggle('on', c === chipEl));
+    }
+
+    const tone = e.target.closest('[data-tone]');
+    if (tone){
+      state.tone = tone.dataset.tone;
+      $$('#toneGrid .tone').forEach(t => t.classList.toggle('on', t === tone));
+      return;
+    }
+
+    const bty = e.target.closest('[data-bty]');
+    if (bty){
+      state.beautyTab = bty.dataset.bty;
+      renderBeauty();
+      return;
+    }
+
+    const wd = e.target.closest('[data-weekday]');
+    if (wd){
+      state.planDay = Number(wd.dataset.weekday);
+      renderWeekplan();
+      return;
+    }
+
+    const am = e.target.closest('[data-authmode]');
+    if (am){
+      state.authMode = am.dataset.authmode;
+      renderAuth();
+      return;
+    }
+
+    const setEl = e.target.closest('[data-set]');
+    if (setEl && !setEl.dataset.act){
+      const id = setEl.dataset.set;
+      state.setsel = state.setsel === id ? 'all' : id;
+      state.cat = 'all'; state.sub = 'all';
+      renderWardrobe();
+      return;
+    }
+
+    const cat = e.target.closest('[data-cat]');
+    if (cat){
+      state.cat = cat.dataset.cat;
+      state.sub = 'all'; state.setsel = 'all';
+      renderWardrobe();
+      return;
+    }
+
+    const sub = e.target.closest('[data-sub]');
+    if (sub){
+      state.sub = sub.dataset.sub;
+      renderWardrobe();
+      return;
+    }
+
+    const ecat = e.target.closest('[data-ecat]');
+    if (ecat){
+      state.editCat = ecat.dataset.ecat;
+      state.editSub = (SUBS[state.editCat] || [''])[0];
+      sheetRecat(state.editId);
+      return;
+    }
+
+    const esub = e.target.closest('[data-esub]');
+    if (esub){
+      state.editSub = esub.dataset.esub;
+      sheetRecat(state.editId);
+      return;
+    }
+
+    const ftag = e.target.closest('[data-ftag]');
+    if (ftag){
+      state.filter = ftag.dataset.ftag;
+      $$('[data-ftag]').forEach(b => b.classList.toggle('on', b === ftag));
+      renderWardrobe();
+      const n = $('#filterN'); if (n) n.textContent = visibleItems().length;
+      return;
+    }
+
+    const fcolor = e.target.closest('[data-fcolor]');
+    if (fcolor){
+      state.color = fcolor.dataset.fcolor;
+      $$('[data-fcolor]').forEach(b => b.classList.toggle('on', b === fcolor));
+      renderWardrobe();
+      const n = $('#filterN'); if (n) n.textContent = visibleItems().length;
+      return;
+    }
+
+    const actEl = e.target.closest('[data-act]');
+    if (actEl){
+      const a = actEl.dataset.act;
+      if (a === 'closeX'){ closeSheet(); if (state.route === 'item' && state.currentItem) renderItem(state.currentItem); return; }
+      if (a === 'pub'){
+        const it = find(actEl.dataset.id);
+        if (it){ it.pub = !it.pub; renderItem(it.id); renderWardrobe(); toast(it.pub ? '已公开这件 · 广场只露单品，不带价格' : '已收回 · 只有你自己看得到'); }
+        return;
+      }
+      if (a === 'refreshPairs'){ state.pairOffset += 3; renderItem(state.currentItem); toast('换了一批 · 还是从你衣橱里选的'); return; }
+      if (a === 'unlink'){
+        const it = find(actEl.dataset.id);
+        if (it){ it.links = (it.links||[]).filter(x => x !== actEl.dataset.target); renderItem(it.id); toast('已取消关联'); }
+        return;
+      }
+      if (a === 'saveEdit'){
+        const it = find(actEl.dataset.id);
+        if (it){
+          const n = ($('#editName') && $('#editName').value || '').trim();
+          const c = ($('#editColor') && $('#editColor').value || '').trim();
+          const pr = Number(($('#editPrice') && $('#editPrice').value) || 0);
+          if (!n) { toast('名字不能空着'); return; }
+          const note = ($('#editNote') && $('#editNote').value || '').trim();
+          it.n = n; it.color = c || it.color; it.price = Math.max(0, pr || it.price); it.note = note;
+          closeSheet(); renderItem(it.id); renderWardrobe(); toast('已保存 · 衣橱同步了');
+        }
+        return;
+      }
+      if (a === 'togSet'){
+        const it = find(actEl.dataset.id);
+        if (!it) return;
+        const sid = actEl.dataset.set;
+        it.sets = it.sets || [];
+        it.sets = it.sets.includes(sid) ? it.sets.filter(x => x !== sid) : it.sets.concat(sid);
+        sheetSets(it.id); renderItem(it.id); renderWardrobe();
+        return;
+      }
+      if (a === 'addSet'){
+        const it = find(actEl.dataset.id); if (!it) return;
+        const name = ($('#setNewName') && $('#setNewName').value || '').trim();
+        if (!name){ toast('先给它起个名字'); return; }
+        let id = 'c' + (state.customs.length + 1);
+        while (state.customs.some(c => c.id === id)) id += 'x';
+        state.customs.push({id, n:name});
+        it.sets = (it.sets||[]).concat(id);
+        sheetSets(it.id); renderItem(it.id); renderWardrobe(); toast(`已新建「${name}」并放进去了`);
+        return;
+      }
+      if (a === 'addCat'){
+        const name = ($('#catNewName') && $('#catNewName').value || '').trim();
+        if (!name){ toast('先起个名字'); return; }
+        if (state.customs.some(c => c.n === name)){ toast('这个分类已经有了'); return; }
+        let id = 'c' + (state.customs.length + 1);
+        while (state.customs.some(c => c.id === id)) id += 'x';
+        state.customs.push({id, n:name});
+        sheetCats(); renderWardrobe(); toast(`已新建「${name}」`);
+        return;
+      }
+      if (a === 'delCat'){
+        const sid = actEl.dataset.set;
+        const c = state.customs.find(x => x.id === sid);
+        state.customs = state.customs.filter(x => x.id !== sid);
+        ITEMS.forEach(i => { i.sets = (i.sets||[]).filter(x => x !== sid); });
+        if (state.setsel === sid) state.setsel = 'all';
+        sheetCats(); renderWardrobe(); if (state.route === 'item' && state.currentItem) renderItem(state.currentItem); toast(`已删除「${c ? c.n : '分类'}」`);
+        return;
+      }
+      if (a === 'setSort'){
+        state.sort = actEl.dataset.v;
+        closeSheet(); renderWardrobe();
+        toast(`已按「${(SORTS.find(x => x.v === state.sort)||{}).n}」排`);
+        return;
+      }
+      if (a === 'togLink'){
+        const it = find(actEl.dataset.id); const t = actEl.dataset.target;
+        if (!it) return;
+        it.links = it.links || [];
+        it.links = it.links.includes(t) ? it.links.filter(x => x !== t) : it.links.concat(t);
+        sheetLink(it.id); renderItem(it.id);
+        return;
+      }
+      if (a === 'findLucky'){
+        state.cat = 'all'; state.sub = 'all'; state.setsel = 'all'; state.color = '灰'; state.sort = 'cat';
+        closeSheet(); show('wardrobe'); toast('筛出了衣橱里的灰 · 一共 ' + ITEMS.filter(i => i.color === '灰').length + ' 件');
+        return;
+      }
+      if (a === 'luckNext'){ closeSheet(); toast('那今天就按你自己的想法来'); return; }
+      if (a === 'buildPick'){ toggleBuild(actEl.dataset.id); return; }
+      if (a === 'buildClear'){ state.build = []; renderBuilder(); return; }
+      if (a === 'buildMake'){
+        if (state.build.length < 3){ toast('至少选三件 · 现在 ' + state.build.length + ' 件'); return; }
+        state.cardLook = {no:String(274 + state.userLooks.length), date:'12.01', temp:'22° · 多云', pieces:state.build.slice(), saved:false};
+        show('lookcard');
+        return;
+      }
+      if (a === 'saveLook'){
+        const l = state.cardLook;
+        if (!l || !l.pieces.length) return;
+        if (l.saved){ toast('这套已经在图鉴里了'); return; }
+        l.saved = true; l.no = String(274 + state.userLooks.length);
+        state.userLooks.unshift({...l, pieces:l.pieces.slice()});
+        renderLookCard(); renderAtlas(); toast('已存进图鉴 · 这个月又多一套');
+        return;
+      }
+      if (a === 'editLook'){
+        if (state.cardLook) state.build = state.cardLook.pieces.slice();
+        show('builder');
+        return;
+      }
+      if (a === 'openUserLook'){
+        const l = state.userLooks[Number(actEl.dataset.i)];
+        if (l){ state.cardLook = l; show('lookcard'); }
+        return;
+      }
+      if (a === 'pickPublish'){
+        state.lastPubCap = ($('#pubCap') && $('#pubCap').value) || state.lastPubCap || '';
+        state.pubChoice = Number(actEl.dataset.i);
+        sheetPublish();
+        return;
+      }
+      if (a === 'publishPost'){
+        const opts = pubOptions();
+        const o = opts[state.pubChoice] || opts[0];
+        const cap = ($('#pubCap') && $('#pubCap').value || '').trim();
+        if (!o || !o.pieces.length){ toast('这套没有单品，换一套'); return; }
+        state.lastPubCap = cap;
+        const p = state.profile;
+        const f = {
+          id: Math.max(0, ...FEED.map(x => x.id)) + 1,
+          who: p.name, letter: p.avatar || p.name.slice(0,1), city: p.city,
+          h: p.height, showH: p.showHeight, t: '刚刚', pieces: o.pieces.slice(),
+          why: cap || '今天这套，直接从衣橱穿出门。', save: 0, copy: 0, mine: true
+        };
+        FEED.unshift(f);
+        closeSheet();
+        state.seg = 'square'; state.currentPost = f.id;
+        show('post');
+        toast('已发布 · 等第一位姐妹来看');
+        return;
+      }
+      if (a === 'pickAva'){
+        const p = state.profile;
+        const now = new Date();
+        const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+        const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+        const nextLabel = `${next.getFullYear()}.${String(next.getMonth()+1).padStart(2,'0')}.01`;
+        if (p.avatarMonth === monthKey){
+          toast(`本月已经换过 · ${nextLabel} 再来`);
+          return;
+        }
+        p.avatar = actEl.dataset.a;
+        p.avatarMonth = monthKey;
+        try { localStorage.setItem('jx_avatar', JSON.stringify({id:p.avatar, month:p.avatarMonth})); } catch(err){}
+        FEED.filter(f => f.mine).forEach(f => { f.letter = p.name.slice(0,1); });
+        if (state.route === 'avatar') renderAvatar(); else renderProfile();
+        renderMe(); renderMutual();
+        toast(`头像已换 · 下次可换是 ${nextLabel}`);
+        return;
+      }
+      if (a === 'showHeight'){
+        state.profile.showHeight = !state.profile.showHeight;
+        FEED.filter(f => f.mine).forEach(f => { f.showH = state.profile.showHeight; });
+        renderProfile(); renderMe(); renderMutual();
+        toast(state.profile.showHeight ? '广场会显示身高' : '广场不再显示身高');
+        return;
+      }
+      if (a === 'saveWardrobeName'){
+        const inp = $('#wNameInput');
+        const name = ((inp && inp.value) || '').trim().slice(0, 12);
+        if (!name){ toast('衣橱名不能空着'); return; }
+        state.wardrobeName = name;
+        try { localStorage.setItem('jx_wardrobe_name', name); } catch(err){}
+        closeSheet();
+        renderWardrobe();
+        toast('衣橱名字已更新');
+        return;
+      }
+      if (a === 'saveProfile'){
+        const p = state.profile;
+        const name = (($('#pfName') && $('#pfName').value) || '').trim();
+        if (!name){ toast('昵称不能空着'); return; }
+        p.name = name;
+        p.age = (($('#pfAge') && $('#pfAge').value) || '').trim() || p.age;
+        p.city = (($('#pfCity') && $('#pfCity').value) || '').trim() || p.city;
+        p.height = (($('#pfHeight') && $('#pfHeight').value) || '').trim();
+        p.weight = (($('#pfWeight') && $('#pfWeight').value) || '').trim();
+        p.tags = (($('#pfTags') && $('#pfTags').value) || '').trim();
+        FEED.filter(f => f.mine).forEach(f => {
+          f.who = p.name; f.letter = p.name.slice(0,1);
+          f.city = p.city; f.h = p.height || '—'; f.showH = p.showHeight;
+        });
+        renderMe(); renderProfile();
+        toast('资料已保存 · 头像每月只能换 1 次');
+        return;
+      }
+      if (a === 'pickArch'){
+        state.archive[actEl.dataset.k] = actEl.dataset.v;
+        sheetEditArchive(); renderArchive();
+        return;
+      }
+      if (a === 'archColor'){
+        const v = actEl.dataset.v;
+        const cols = state.archive.colors.slice();
+        if (cols.includes(v)) {
+          if (cols.length <= 2){ toast('至少留两个常穿颜色'); return; }
+          state.archive.colors = cols.filter(x => x !== v);
+        } else {
+          if (cols.length >= 5){ toast('最多选五个，推荐才有重点'); return; }
+          state.archive.colors = cols.concat(v);
+        }
+        sheetEditArchive(); renderArchive();
+        return;
+      }
+      if (a === 'extractColors'){
+        const counts = {};
+        ITEMS.forEach(it => { counts[it.color] = (counts[it.color] || 0) + (it.worn || 1); });
+        const alias = {'黑':'墨黑','灰':'雾灰','白':'白','棕':'棕','米':'米','驼':'驼','浅蓝':'浅蓝','灰绿':'灰绿'};
+        const top = Object.keys(counts).sort((x, y) => counts[y] - counts[x]).slice(0, 4).map(n => alias[n] || n);
+        const valid = top.filter(n => ARCHIVE_COLORS.some(c => c.n === n));
+        state.archive.colors = valid.length >= 2 ? valid : ['墨黑','棕','白','雾灰'];
+        renderArchive(); renderImage();
+        toast('已按常穿次数重新提取 · 也可以手动改');
+        return;
+      }
+      if (a === 'saveArchive'){
+        closeSheet(); renderArchive(); renderImage();
+        toast('档案已保存 · 下次推荐会按它来');
+        return;
+      }
+      if (a === 'toggleAI'){
+        state.archive.useAI = !state.archive.useAI;
+        renderArchive();
+        toast(state.archive.useAI ? 'AI 会读取这份档案' : 'AI 不再读取档案');
+        return;
+      }
+      if (a === 'hairMatch'){
+        const base = HAIR_MATCH[state.look] || HAIR_MATCH[0];
+        const cur = state.hairPick === null ? base.i : state.hairPick;
+        const pool = state.hairCat === 'recommend' ? HAIR.slice(0,3) : HAIR.filter(h => h.cat === state.hairCat);
+        const pos = pool.findIndex(h => HAIR.indexOf(h) === cur);
+        const next = pool[(pos + 1 + pool.length) % pool.length] || pool[0] || HAIR[0];
+        state.hairPick = HAIR.indexOf(next);
+        renderBeauty();
+        toast(`换发型 · ${next.n}，还是按今天这套的领口选`);
+        return;
+      }
+      if (a === 'buddyCat'){
+        state.buddyCat = actEl.dataset.bcat;
+        renderMutual();
+        return;
+      }
+      if (a === 'hairCat'){
+        state.hairCat = actEl.dataset.hcat;
+        renderBeauty();
+        return;
+      }
+      if (a === 'makeupCat'){
+        state.makeupCat = actEl.dataset.mcat;
+        renderBeauty();
+        return;
+      }
+      if (a === 'pickHair'){
+        state.hairPick = Number(actEl.dataset.i);
+        renderBeauty();
+        toast(`已切到「${HAIR[state.hairPick].n}」`);
+        return;
+      }
+      if (a === 'makeupMatch'){
+        const base = MAKEUP_MATCH[state.look] || MAKEUP_MATCH[0];
+        const cur = state.makeupPick === null ? base.look : state.makeupPick;
+        state.makeupPick = (cur + 1) % MAKEUP_MATCH.length;
+        renderBeauty();
+        toast(`换妆面 · ${MAKEUP_MATCH[state.makeupPick].title}，色号按今天这套抓的`);
+        return;
+      }
+      if (a === 'pickMakeup'){
+        state.makeupPick = Number(actEl.dataset.i);
+        renderBeauty();
+        toast(`已切到「${MAKEUP_MATCH[state.makeupPick].title}」`);
+        return;
+      }
+      if (a === 'skinReport'){ sheetSkinResult(); return; }
+      if (a === 'skinDemo'){ state.skinPhoto = null; sheetSkinScanning(); return; }
+      if (a === 'saveSkin'){
+        closeSheet(); state.skinChecked = true; renderBeauty();
+        toast('皮肤报告已存 · 31 天后可以回来对比');
+        return;
+      }
+      if (a === 'hairRemind'){
+        closeSheet(); toast('已设提醒 · 12.20 前一周通知你');
+        return;
+      }
+      if (a === 'bindMakeup'){
+        state.bindBeauty = true; closeSheet(); renderBeauty();
+        toast('已存为今天的妆 · 和这套 Look 放在一起');
+        return;
+      }
+      if (a === 'bindBeauty'){
+        state.bindBeauty = !state.bindBeauty;
+        renderBeauty();
+        toast(state.bindBeauty ? '已和今天的 Look 绑定' : '已取消绑定');
+        return;
+      }
+      if (a === 'skinDone'){
+        const k = actEl.dataset.k;
+        state.skinDone[k] = !state.skinDone[k];
+        renderBeauty();
+        return;
+      }
+      if (a === 'skinEmpty'){ sheetEmpty(); return; }
+      if (a === 'emptyAdd'){ closeSheet(); toast('空瓶 +1 · 只记录，不推荐购买'); return; }
+      if (a === 'saveMeasure'){
+        const get = id => Number(($('#'+id) && $('#'+id).value) || 0);
+        const vals = {shoulder:get('msShoulder'), waist:get('msWaist'), hip:get('msHip'), thigh:get('msThigh')};
+        if (Object.values(vals).some(v => !v || v < 30 || v > 200)){ toast('填一个正常的厘米数'); return; }
+        state.measures = vals;
+        closeSheet(); renderBody();
+        toast('围度已更新 · 版型建议同步了');
+        return;
+      }
+      if (a === 'pickMove'){
+        state.moveType = actEl.dataset.v;
+        $$('#moveTypes .chip').forEach(c => c.classList.toggle('on', c.dataset.v === state.moveType));
+        return;
+      }
+      if (a === 'pickMoveTime'){
+        state.moveTime = actEl.textContent.trim();
+        const group = actEl.parentElement;
+        $$('.chip', group).forEach(c => c.classList.toggle('on', c === actEl));
+        return;
+      }
+      if (a === 'saveMove'){
+        state.moves += 1;
+        closeSheet(); renderBody();
+        toast(`已记录 · ${state.moveType} ${state.moveTime}`);
+        return;
+      }
+      if (a === 'challengeNext'){
+        if (state.challengeDay >= 7){ toast('7 天已经走完 · 可以重新开始'); return; }
+        state.challengeDay += 1;
+        renderAcademy();
+        toast(`第 ${state.challengeDay} 天 · 从衣橱里选一件，明天换一种穿法`);
+        return;
+      }
+      if (a === 'courseDone'){
+        state.courseDone[Number(actEl.dataset.i)] = true;
+        closeSheet(); renderAcademy();
+        toast('已学完 · 这门课会留在你的记录里');
+        return;
+      }
+      if (a === 'planWear'){
+        state.look = Number(actEl.dataset.i);
+        state.tone = LOOKS[state.look].tone;
+        state.hairPick = null; state.makeupPick = null;
+        show('home');
+        toast(`今天穿 NO.${LOOKS[state.look].no} · ${statement(LOOKS[state.look])}`);
+        return;
+      }
+      if (a === 'planFill'){
+        const day = WEEKDAYS[state.planDay];
+        day.plan = state.look; day.scene = '今天这套';
+        renderWeekplan();
+        toast('已填上 · 这天先用你今天的搭配');
+        return;
+      }
+      if (a === 'pickPlanScene'){
+        const inp = $('#planScene'); if (inp) inp.value = actEl.textContent.trim();
+        const group = actEl.parentElement;
+        $$('.chip', group).forEach(c => c.classList.toggle('on', c === actEl));
+        return;
+      }
+      if (a === 'savePlan'){
+        const scene = (($('#planScene') && $('#planScene').value) || '').trim();
+        if (!scene){ toast('先写一个场合'); return; }
+        const day = WEEKDAYS[state.planDay];
+        day.scene = scene; day.plan = state.look;
+        closeSheet(); renderWeekplan();
+        toast(`已排进 ${day.date} · 用衣橱里已有的`);
+        return;
+      }
+      if (a === 'serviceWait'){
+        closeSheet(); toast('已记下 · 开放预约时先通知你');
+        return;
+      }
+      if (a === 'bodyPrivacy'){
+        toast('身体数据只在本机 · 不进广场，也不给服务者看');
+        return;
+      }
+      if (a === 'closeFilter'){ closeSheet(); renderWardrobe(); return; }
+      if (a === 'clearFilter'){ state.filter = 'all'; state.color = 'all'; renderWardrobe(); sheetFilter(); return; }
+      if (a === 'reclass'){ closeSheet(); toast(`已重新识别 · ${ITEMS.length} 件归位，0 件待确认`); return; }
+      if (a === 'sendCode'){ sendCode(); return; }
+      if (a === 'agree'){
+        state.agree = !state.agree;
+        const box = $('#agreeBox'); if (box) box.classList.toggle('on', state.agree);
+        return;
+      }
+      if (a === 'authSubmit'){ authSubmit(); return; }
+      if (a === 'authBack'){ show(state.authFrom || 'welcome'); return; }
+      if (a === 'authSkip'){ show('home'); toast('游客模式 · 这次的记录不会保存'); return; }
+      if (a === 'openLogin'){ state.authMode = 'login'; state.authFrom = state.route === 'auth' ? 'welcome' : state.route; show('auth'); renderAuth(); return; }
+      if (a === 'quizSel'){
+        if (state.quizSel !== null) return;
+        const i = Number(actEl.dataset.i);
+        state.quizSel = i;
+        if (i === QUIZ[state.quizI].a) state.quizScore += 1;
+        renderQuiz();
+        return;
+      }
+      if (a === 'quizNext'){
+        if (state.quizI >= QUIZ.length - 1){
+          state.quizDone = true;
+          state.quizPass = state.quizScore === QUIZ.length;
+          renderQuiz(); renderMe();
+        } else {
+          state.quizI += 1;
+          state.quizSel = null;
+          renderQuiz();
+        }
+        return;
+      }
+      if (a === 'quizRestart'){
+        state.quizI = 0; state.quizSel = null; state.quizScore = 0; state.quizDone = false;
+        renderQuiz();
+        return;
+      }
+      if (a === 'applyRecat'){
+        const it = find(state.editId);
+        if (it){ it.cat = state.editCat; it.sub = state.editSub; }
+        closeSheet(); renderItem(state.editId); renderWardrobe();
+        toast('已改类 · 以后按你的叫法归位');
+        return;
+      }
+      if (a === 'openComments'){
+        sheetComments(actEl.dataset.id);
+        return;
+      }
+      if (a === 'sendReqComment'){
+        const id = Number(actEl.dataset.id);
+        const text = ($('#reqCmt') && $('#reqCmt').value || '').trim();
+        if (!text){ toast('先写一句，再发送'); return; }
+        if (!state.reqComments[id]) state.reqComments[id] = [];
+        state.reqComments[id].push({who: state.profile.name, letter: state.profile.name.slice(0,1), text, t: '刚刚'});
+        renderRequest(id);
+        renderMutual();
+        toast('评论已发出 · 只聊衣服');
+        return;
+      }
+      if (a === 'sendComment'){
+        const id = Number(actEl.dataset.id);
+        const text = ($('#cmtText') && $('#cmtText').value || '').trim();
+        if (!text){ toast('先写一句，再发送'); return; }
+        if (!state.comments[id]) state.comments[id] = [];
+        state.comments[id].push({who: state.profile.name, letter: state.profile.name.slice(0,1), text, t: '刚刚'});
+        refreshFeedViews();
+        sheetComments(id);
+        toast('评论已发出 · 只聊搭配');
+        return;
+      }
+      if (a === 'applyMentor'){
+        state.mentorApplied = true;
+        renderMe();
+        sheetMentor();
+        toast('申请已提交 · 3 个工作日内出结果');
+        return;
+      }
+      if (a === 'likeFeed' || a === 'likePost'){
+        const id = Number(actEl.dataset.id);
+        state.liked[id] = !state.liked[id];
+        refreshFeedViews();
+        toast(state.liked[id] ? '已喜欢这套 · 她也收得到' : '已取消喜欢');
+        return;
+      }
+      if (a === 'bookmarkFeed' || a === 'bookmarkPost'){
+        const id = Number(actEl.dataset.id);
+        state.bookmarked[id] = !state.bookmarked[id];
+        refreshFeedViews();
+        toast(state.bookmarked[id] ? '已放进收藏夹 · 在我的收藏里' : '已从收藏夹移除');
+        return;
+      }
+      if (a === 'copyFeed' || a === 'copyPost'){
+        const id = Number(actEl.dataset.id);
+        state.copied[id] = !state.copied[id];
+        refreshFeedViews();
+        toast(state.copied[id] ? '已存进「待穿」· 明早打开今天页就能看到' : '已从「待穿」移除');
+        return;
+      }
+      if (a === 'joinTheme'){
+        state.joined = !state.joined;
+        renderMutual();
+        toast(state.joined ? '已参加本周主题 · 周四晚来看大家的' : '已退出本周主题');
+        return;
+      }
+      if (a === 'moreFeed'){
+        toast('剩下的 96 套明天这个时候再开 · 一天只看 3 套，不让你刷');
+        return;
+      }
+    }
+
+    const sqcat = e.target.closest('[data-sqcat]');
+    if (sqcat){
+      state.sqCat = sqcat.dataset.sqcat;
+      renderMutual();
+      return;
+    }
+
+    const seg = e.target.closest('[data-seg]');
+    if (seg){
+      state.seg = seg.dataset.seg;
+      renderMutual();
+      return;
+    }
+
+    const plan = e.target.closest('[data-plan]');
+    if (plan){
+      state.plan = plan.dataset.plan;
+      $$('#plans .plan').forEach(p => p.classList.toggle('on', p === plan));
+      return;
+    }
+
+    const tog = e.target.closest('[data-tog]');
+    if (tog){ tog.classList.toggle('on'); return; }
+
+    const star = e.target.closest('[data-act="star"]');
+    if (star){ state.tempRating = Number(star.dataset.i); paintStars(); return; }
+
+    const act = e.target.closest('[data-act]');
+    if (!act) return;
+    const a = act.dataset.act;
+
+    if (a === 'fillSlots'){
+      const slots = $('#slots');
+      slots.innerHTML = ITEMS.slice(0,10).map(it => `<div class="slot filled">${tile(it)}</div>`).join('');
+      act.textContent = '已导入 10 件，可以换了';
+      act.style.opacity = .6;
+      toast('十件已入库 · 明早会给你一套');
+      return;
+    }
+
+    if (a === 'wear'){
+      sheetRecord();
+      return;
+    }
+
+    if (a === 'wearThis'){
+      sheetRecord(act.dataset.id);
+      return;
+    }
+
+    if (a === 'saveRecord'){
+      state.worn = true;
+      state.rating = state.tempRating || 4;
+      state.feel = state.tempFeel || '刚刚好';
+      closeSheet();
+      renderHome();
+      toast(`已记下：今天这套 · ${state.feel}`);
+      return;
+    }
+
+    if (a === 'pickFeel'){
+      state.tempFeel = act.dataset.f;
+      $$('#feelChips .chip').forEach(c => c.classList.toggle('on', c.dataset.f === state.tempFeel));
+      return;
+    }
+
+    if (a === 'toggleCloset'){
+      state.closetOpen = !state.closetOpen;
+      renderWardrobe();
+      toast(state.closetOpen ? '衣橱已全部展开' : '已收成两列网格');
+      return;
+    }
+    if (a === 'boardEdit'){
+      state.board.edit = !state.board.edit;
+      renderBoard();
+      toast(state.board.edit ? '编辑状态 · 点右上角 × 可以拿掉' : '完成编辑');
+      return;
+    }
+    if (a === 'boardMode'){
+      if (act.dataset.v === 'diy'){
+        state.board = {pieces:[], seed:null, no:String(274 + state.boardSeq++), mode:'diy'};
+        renderBoard();
+        toast('已进入自己搭 · 一件一件放');
+      } else {
+        boardAuto(state.board.seed || LOOKS[state.look].pieces[0]);
+      }
+      return;
+    }
+    if (a === 'boardShuffle'){
+      const seed = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+      boardAuto(seed.id);
+      return;
+    }
+    if (a === 'boardSave'){
+      if (state.board.pieces.length < 3){ toast('至少 3 件才能存为今天这套'); return; }
+      const pieces = state.board.pieces.slice();
+      const nl = {id:'board' + Date.now(), no:state.board.no, temp:'22° · 自搭', pieces,
+        whys:['从你衣橱里拖出来的','上装下装按颜色补齐','不用买新的'],
+        note:'这套是你在搭配卡片里自己拖出来的，先穿一天看看。', tone:'自定'};
+      LOOKS.push(nl);
+      state.look = LOOKS.length - 1;
+      state.hairPick = null; state.makeupPick = null;
+      state.worn = false; state.rating = 0;
+      show('home');
+      toast(`已存为今天 · NO.${nl.no}，试试看`);
+      return;
+    }
+    if (a === 'boardRemove'){
+      boardRemove(act.dataset.id);
+      return;
+    }
+    if (a === 'boardShare'){
+      if (state.board.pieces.length < 3){ toast('至少 3 件才能生成分享图'); return; }
+      sheetBoardShare();
+      return;
+    }
+    if (a === 'saveBoardShare'){
+      if (!state.boardShareData){ toast('分享卡还在生成'); return; }
+      const dl = document.createElement('a');
+      dl.href = state.boardShareData;
+      dl.download = `镜叙-搭配-${state.board.no}.png`;
+      document.body.appendChild(dl); dl.click(); dl.remove();
+      toast('已保存 · 去小红书发布吧');
+      return;
+    }
+    if (a === 'boardReset'){
+      state.board = {pieces:[], seed:null, no:String(274 + state.boardSeq++), mode:null};
+      renderBoard();
+      return;
+    }
+
+    if (a === 'reroll'){
+      const prev = state.look;
+      if (LOOKS.length > 1){
+        const offset = 1 + Math.floor(Math.random() * (LOOKS.length - 1));
+        state.look = (prev + offset) % LOOKS.length;
+      }
+      state.tone = LOOKS[state.look].tone;
+      state.hairPick = null; state.makeupPick = null;
+      state.worn = false;
+      state.rating = 0;
+      state.feel = '刚刚好';
+      state.tempFeel = null;
+      renderHome();
+      toast(`换了一套 · NO.${LOOKS[state.look].no}，还是你衣橱里的 ${LOOKS[state.look].pieces.length} 件`);
+      return;
+    }
+
+    if (a === 'pickLook'){
+      state.look = Number(act.dataset.i);
+      state.tone = LOOKS[state.look].tone;
+      state.hairPick = null; state.makeupPick = null;
+      closeSheet();
+      renderHome();
+      toast(`换成 NO.${LOOKS[state.look].no} · ${statement(LOOKS[state.look])}`);
+      return;
+    }
+
+    if (a === 'swapTo'){
+      const it = find(act.dataset.id);
+      const look = LOOKS[state.look];
+      const pieces = look.pieces.slice();
+      const idx = pieces.findIndex(id => find(id).slot === it.slot);
+      if (idx >= 0) pieces[idx] = it.id; else pieces[3] = it.id;
+      look.pieces = pieces;
+      look.note = `已换成${it.n}。这套仍然是你的衣服，没有新买。`;
+      closeSheet();
+      renderHome();
+      toast(`换成 ${it.n}`);
+      return;
+    }
+
+    if (a === 'addMethod' || a === 'demoCutout'){
+      closeSheet();
+      setTimeout(() => beginCutout(), 80);
+      return;
+    }
+
+    if (a === 'toggleCut'){
+      const k = act.dataset.k;
+      state.cutOpts[k] = !state.cutOpts[k];
+      cutoutPreview();
+      return;
+    }
+
+    if (a === 'confirmCut'){
+      const picks = [
+        {id:'new1', n:'新拍白衬衫', short:'新白衬衫', cat:'上装', sub:'衬衫', color:'白', slot:'top', worn:0, last:'—', price:380, tag:'新入库', imgId:'shirt'},
+        {id:'new2', n:'新拍白帆布', short:'新白帆布', cat:'鞋履', sub:'帆布鞋', color:'白', slot:'shoes', worn:0, last:'—', price:320, tag:'新入库', imgId:'sneakers'},
+        {id:'new3', n:'新拍灰针织', short:'新灰针织', cat:'上装', sub:'针织衫', color:'灰', slot:'top', worn:0, last:'—', price:520, tag:'新入库', imgId:'knit'}
+      ];
+      picks.forEach(p => { if (!find(p.id)) ITEMS.push(p); });
+      state.added += 3;
+      closeSheet();
+      renderWardrobe();
+      toast('3 件已入库 · 已去背景，自动归到上装 2、鞋履 1');
+      return;
+    }
+
+    if (a === 'toggleReq'){
+      const id = act.dataset.id;
+      if (state.reqItems.includes(id)) state.reqItems = state.reqItems.filter(x => x !== id);
+      else if (state.reqItems.length < 6) state.reqItems.push(id);
+      else { toast('最多 6 件'); return; }
+      act.style.outline = state.reqItems.includes(id) ? '2px solid var(--ink)' : 'none';
+      act.style.outlineOffset = '-2px';
+      return;
+    }
+
+    if (a === 'publish'){
+      if (state.reqItems.length < 3){ toast('至少勾 3 件，别让姐妹猜'); return; }
+      const scene = $('#reqScene .chip.on');
+      const noteEl = $('#reqNote');
+      const note = (noteEl && noteEl.value.trim()) || '刚发布 · 只开放了这几件';
+      const dur = Number(state.reqDuration || 24);
+      const rid = Date.now();
+      REQUESTS.unshift({
+        id: rid, who:'我', sc: (scene ? scene.textContent : '约会'),
+        cd:`还剩 ${dur} 小时`, items: state.reqItems.slice(), count:0, open:true,
+        note, people:['我'], last:'刚刚'
+      });
+      closeSheet();
+      renderMutual();
+      renderRequest(rid);
+      show('request');
+      toast(`已发布 · ${dur} 小时后自动收回`);
+      return;
+    }
+
+    if (a === 'submitSolve'){
+      if (state.reqItems.length < 3){ toast('选 3 件，一套才成立'); return; }
+      closeSheet();
+      toast('方案已提交 · 她看不到你别的衣服');
+      return;
+    }
+
+    if (a === 'likeSolution'){
+      if (act.dataset.liked === '1'){ toast('已经点过赞了'); return; }
+      act.dataset.liked = '1';
+      act.classList.add('on');
+      const n = Number((act.textContent.match(/\d+/) || [0])[0]) + 1;
+      act.textContent = `♥ ${n}`;
+      toast('已点赞 · 发布人会看到哪个方案更有参考价值');
+      return;
+    }
+    if (a === 'copy'){
+      toast('已存进你的参考 · 只抄思路，不加衣服');
+      return;
+    }
+
+    if (a === 'copyLook'){
+      closeSheet();
+      toast('已存为参考 · 明早会优先用这套思路');
+      return;
+    }
+
+    if (a === 'pickBuddyTime'){
+      state.buddyTime = act.textContent.trim();
+      $$('#buddyTime .chip').forEach(c => c.classList.toggle('on', c === act));
+      return;
+    }
+    if (a === 'book'){
+      const b = BUDDIES.find(x => String(x.i) === String(act.dataset.i)) || BUDDIES[0];
+      state.buddyBooking = {name: b.name, type: b.role || b.cat, time: state.buddyTime || '周三 19:00', i: b.i};
+      closeSheet();
+      state.seg = 'buddy';
+      renderMutual();
+      toast('内测预约已记录 · 仅保存在本机，不会真的发出');
+      return;
+    }
+    if (a === 'buddyMessage'){
+      if (!state.buddyBooking){ toast('先选一位服务者'); return; }
+      toast(`内测演示：与 ${state.buddyBooking.name} 的站内私信入口`);
+      return;
+    }
+
+    if (a === 'pickScene' || a === 'pickDate'){
+      const wrap = act.parentElement;
+      $$('.chip', wrap).forEach(c => c.classList.toggle('on', c === act));
+      if (a === 'pickDate'){
+        state.reqDuration = Number(act.dataset.v || 24);
+        const lbl = $('#reqDurLabel'); if (lbl) lbl.textContent = act.textContent.trim();
+      }
+      return;
+    }
+
+    if (a === 'export'){
+      toast('正在打包 36 张原图 + CSV…');
+      setTimeout(() => toast('已导出 · 镜叙衣橱_2026-12-01.zip'), 1400);
+      return;
+    }
+
+    if (a === 'subscribe'){
+      state.member = state.plan;
+      const badge = $('#memberBadge');
+      badge.textContent = state.plan === '买断' ? '买断 · 永久有效' : `${state.plan} · 2027.03 到期`;
+      closeSheet();
+      toast(`已选择 ${state.plan} · 内测演示，不进入支付`);
+      return;
+    }
+
+    if (a === 'nextWeek'){
+      toast('已排好下周 5 套 · 去今天看第一套');
+      show('home');
+      return;
+    }
+
+    if (a === 'prevPage'){ sheetPage(); return; }
+
+    if (a === 'notice'){
+      openSheet(`<h2>通知</h2><p class="shsub">只有一件事会打扰你：早上 7:30 的一套。</p>
+      <p class="sub" style="margin-top:14px">晚上不推送、不提醒打卡、不做"你已 3 天没打开"。</p>`);
+      return;
+    }
+
+    if (a === 'rules'){
+      sheetRules();
+      return;
+    }
+    if (a === 'rulesQuiz'){
+      closeSheet();
+      show('quiz');
+      return;
+    }
+
+    if (a === 'about'){
+      openSheet(`<h2>镜叙 2.0 · 内测版</h2>
+      <p class="shsub">从“好看的展示页”改成“每天能用的衣橱与形象工具”。所有内容都围绕“不买新衣、不评价长相、以女性日常衣橱为主要场景，不做性别排他”。</p>
+      <div class="label">七个模块</div>
+      <div class="rows">
+        <div class="row"><span class="rl">01 我的档案</span><span class="rr">模拟形象 · 私密</span></div>
+        <div class="row"><span class="rl">02 我的衣橱</span><span class="rr">样衣 · 穿回本</span></div>
+        <div class="row"><span class="rl">03 今日搭配</span><span class="rr">推荐 → 穿 → 记</span></div>
+        <div class="row"><span class="rl">04 妆发图鉴</span><span class="rr">44 + 27 款 · 全示例</span></div>
+        <div class="row"><span class="rl">05 审美学院</span><span class="rr">图文 + 视频排期</span></div>
+        <div class="row"><span class="rl">06 形象服务</span><span class="rr">价格 · 档期 · 担保</span></div>
+        <div class="row"><span class="rl">07 灵感社区</span><span class="rr">匿名 · 邀请制</span></div>
+      </div>
+      <div class="label">内测阶段怎么赚钱（都还未收款）</div>
+      <div class="rows">
+        <div class="row"><span class="rl">服务预约佣金</span><span class="rr">正式版 10%–15%</span></div>
+        <div class="row"><span class="rl">学院单课</span><span class="rr">9.9–39 元 / 节</span></div>
+        <div class="row"><span class="rl">轻会员</span><span class="rr">19 元 / 月，后置</span></div>
+        <div class="row"><span class="rl">B2B 工作坊</span><span class="rr">企业 / 社区场</span></div>
+      </div>
+      <p class="vprivacy">内测版没有真实账号、支付、上传和审核。预约、发布、点赞只保存在本机；正式版再接后端与内容审核。不接服饰电商硬广告，也不售卖用户数据。</p>`);
+      return;
+    }
+
+    if (a === 'reset'){
+      try { localStorage.removeItem('jx_avatar'); } catch(err){}
+      location.reload();
+      return;
+    }
+  });
+
+  /* ---------------- board drag & drop ---------------- */
+  let boardTouch = null;
+  let boardGhost = null;
+  let boardJustDragged = false;
+
+  function clearBoardGhost(){
+    if (boardGhost){ boardGhost.remove(); boardGhost = null; }
+    const c = $('#boardCanvas');
+    if (c) c.classList.remove('drop');
+  }
+
+  document.addEventListener('dragstart', e => {
+    const item = e.target.closest('[data-board-item]');
+    if (!item) return;
+    e.dataTransfer.setData('text/plain', item.dataset.boardItem);
+    e.dataTransfer.effectAllowed = 'copy';
+    item.classList.add('dragging');
+  });
+
+  document.addEventListener('dragend', e => {
+    const item = e.target.closest('[data-board-item]');
+    if (item) item.classList.remove('dragging');
+    clearBoardGhost();
+  });
+
+  document.addEventListener('dragover', e => {
+    const c = e.target.closest('#boardCanvas');
+    if (!c) return;
+    e.preventDefault();
+    c.classList.add('drop');
+  });
+
+  document.addEventListener('dragleave', e => {
+    const c = $('#boardCanvas');
+    if (c && !c.contains(e.relatedTarget)) c.classList.remove('drop');
+  });
+
+  document.addEventListener('drop', e => {
+    const c = e.target.closest('#boardCanvas');
+    if (!c) return;
+    e.preventDefault();
+    clearBoardGhost();
+    const id = e.dataTransfer.getData('text/plain');
+    if (id) boardTap(id);
+  });
+
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const item = e.target.closest('[data-board-item]');
+    if (!item) return;
+    boardTouch = {id:item.dataset.boardItem, item, x:e.clientX, y:e.clientY, active:false};
+  });
+
+  document.addEventListener('pointermove', e => {
+    if (!boardTouch) return;
+    const dx = Math.abs(e.clientX - boardTouch.x);
+    const dy = Math.abs(e.clientY - boardTouch.y);
+    if (!boardTouch.active && dx + dy < 10) return;
+    if (!boardTouch.active){
+      boardTouch.active = true;
+      const it = find(boardTouch.id);
+      boardGhost = document.createElement('div');
+      boardGhost.className = 'dragghost';
+      boardGhost.style.backgroundImage = `var(--t-${it.imgId || it.id})`;
+      document.body.appendChild(boardGhost);
+      boardTouch.item.classList.add('dragging');
+    }
+    if (boardGhost){
+      boardGhost.style.left = (e.clientX - 34) + 'px';
+      boardGhost.style.top = (e.clientY - 52) + 'px';
+    }
+    const over = document.elementFromPoint(e.clientX, e.clientY);
+    const c = $('#boardCanvas');
+    if (c) c.classList.toggle('drop', !!over && !!over.closest('#boardCanvas'));
+    e.preventDefault();
+  }, {passive:false});
+
+  function endBoardTouch(e){
+    if (!boardTouch) return;
+    const was = boardTouch.active;
+    const id = boardTouch.id;
+    if (was){
+      const over = document.elementFromPoint(e.clientX, e.clientY);
+      const c = $('#boardCanvas');
+      const hit = !!over && !!over.closest('#boardCanvas');
+      if (boardTouch.item) boardTouch.item.classList.remove('dragging');
+      clearBoardGhost();
+      if (hit){ boardJustDragged = true; setTimeout(()=>{ boardJustDragged = false; }, 260); boardTap(id); }
+    }
+    boardTouch = null;
+  }
+  document.addEventListener('pointerup', endBoardTouch);
+  document.addEventListener('pointercancel', endBoardTouch);
+
+  document.addEventListener('click', e => {
+    const item = e.target.closest('[data-board-item]');
+    if (!item || boardJustDragged) return;
+    boardTap(item.dataset.boardItem);
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target.id !== 'skinPhoto' && e.target.id !== 'addPhoto') return;
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (e.target.id === 'skinPhoto'){ state.skinPhoto = String(reader.result); sheetSkinScanning(); }
+      else { state.addPhoto = String(reader.result); beginCutout(); }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('#wSearch').addEventListener('input', renderWardrobe);
+
+  /* ---------------- boot ---------------- */
+  $('#slots').innerHTML = Array.from({length:10}, () => `<div class="slot">＋</div>`).join('');
+  try {
+    const savedAva = JSON.parse(localStorage.getItem('jx_avatar') || 'null');
+    if (savedAva && savedAva.id){ state.profile.avatar = savedAva.id; state.profile.avatarMonth = savedAva.month || ''; }
+    const savedName = (localStorage.getItem('jx_wardrobe_name') || '').trim();
+    if (savedName) state.wardrobeName = savedName.slice(0, 12);
+  } catch(err){}
+  renderAtlas();
+  renderHome();
+  renderWardrobe();
+  renderMutual();
+  renderMe();
+  show('welcome');
+})();

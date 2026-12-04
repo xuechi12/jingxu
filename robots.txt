@@ -1,0 +1,3 @@
+# 内测期：不收录。正式公开时把下面两行改成 Allow: /
+User-agent: *
+Disallow: /
