@@ -1634,3 +1634,6 @@ html[data-skin="moss"] .rpill{border-radius:2px}
 
 /* 页面要有自己的底，切换时才不会两层叠在一起 */
 .view{background:var(--paper)}
+
+/* 首页身份：不抢，做成一个安静的设置入口 */
+.homehead .rpill.on{background:transparent;border-color:var(--line);color:var(--ink)}
