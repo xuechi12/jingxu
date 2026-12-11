@@ -299,7 +299,7 @@
     authMode:'reg', authFrom:'welcome', agree:false, codeLeft:0,
     quizI:0, quizSel:null, quizScore:0, quizDone:false, quizPass:false,
     sort:'cat', setsel:'all', customs:[{id:'work', n:'上班'}],
-    build:[], cardLook:null, userLooks:[], wears:[], pairOffset:0,
+    build:[], cardLook:null, userLooks:[], wears:[], chat:[], rolePicked:false, pairOffset:0,
     liked:{}, bookmarked:{2:true}, notifications:[
       {type:'like', who:'南风', letter:'南', post:0, t:'2 分钟前'},
       {type:'like', who:'阿栗', letter:'栗', post:0, t:'18 分钟前'},
@@ -840,17 +840,116 @@
         <button class="btn btn-primary" data-act="saveMood">用这个词</button>
       </div>`);
   }
-  function renderHome(){
+  /* ================= 首页 = 跟她说话 + 下面看人 =================
+     一个入口做一件事：
+     上面是「说」——不知道怎么穿、要见谁、穿完了，都在这儿说；
+     下面是「看」——真人的帖子，点进去看全套。
+     她不做魔法：所有推荐都从你衣橱里出，规则写在 recommend() 里。 */
+  function homeSceneLine(){
+    const look = LOOKS[state.look];
+    const temp = (look.temp || '22° ·').split('·')[0].trim();
+    return `${temp} · ${state.scene ? '今天见' + state.scene : '还没说见谁'}`;
+  }
+  function chatPush(who, text, look){
+    state.chat.push({who, text, look: !!look});
+  }
+  function recommend(text){
+    const R = roleOf();
+    const t = String(text || '');
+    let tone = '松弛', scene = '', note = '';
+    if (/(客户|谈事|开会|面谈)/.test(t)){ tone = '利落'; scene = '客户'; note = '见人，收在两色以内。'; }
+    else if (/面试/.test(t)){ tone = '利落'; scene = '老板'; note = '面试不用最正式，但要让人看见肩线。'; }
+    else if (/(老板|领导|汇报)/.test(t)){ tone = '利落'; scene = '老板'; note = '抬头说话，领口要清楚。'; }
+    else if (/(约会|朋友|晚饭|生日|见面)/.test(t)){ tone = '温柔'; scene = '约会'; note = '留一处亮点就够。'; }
+    else if (/(冷|风|雨|降温|凉)/.test(t)){ tone = '温柔'; note = '外面有风，加一件，别硬扛。'; }
+    else if (/(同事|上班|通勤)/.test(t)){ tone = '松弛'; scene = '同事'; note = '日常，不必今天最正式。'; }
+    else if (/(不知道|随便|都行|看你的|你挑|穿什么)/.test(t)){ tone = '松弛'; note = '那就穿最不用想的那套。'; }
+    else if (t) { note = '那就按今天的气色来。'; }
+    const idx = Object.prototype.hasOwnProperty.call(TONE2LOOK, tone) ? TONE2LOOK[tone] : 0;
+    state.look = idx;
+    if (scene) state.scene = scene;
+    const look = LOOKS[idx];
+    const body = `${note ? note + ' ' : ''}${statement(look)}${look.whys[0] ? '——' + look.whys[0] + '。' : ''}`;
+    return body.trim();
+  }
+  function chatSay(text){
+    const raw = String(text || '').trim();
+    if (!raw) return;
+    const R = roleOf();
+    chatPush('me', raw);
+    if (/(穿完|穿了|穿好|记一笔|记下|已穿)/.test(raw)){
+      chatPush('qw', `好。${R.self}记一笔，30 秒——记过的日子，她下回才敢替你挑。`);
+      renderChat();
+      setTimeout(() => sheetRecord(), 420);
+      return;
+    }
+    if (/(换|再来|别的|不要这套)/.test(raw)){
+      state.look = (state.look + 1) % LOOKS.length;
+      chatPush('qw', `行，换一套。${R.addr}再看这件。`, true);
+      renderHome();
+      return;
+    }
+    chatPush('qw', recommend(raw), true);
+    renderHome();
+  }
+  function renderChat(){
+    const box = $('#chat'); if (!box) return;
+    if (!state.chat.length){
+      const R = roleOf();
+      chatPush('qw', `${R.addr}，今日要见谁？要是不想说，就交给${R.self}。`);
+    }
+    box.innerHTML = state.chat.map((m, i) => {
+      if (m.who === 'me') return `<div class="bub me"><p>${m.text}</p></div>`;
+      const last = i === state.chat.length - 1;
+      if (m.look && last) return `<div class="bub qw"><p>${m.text}</p>${chatLookHTML()}</div>`;
+      return `<div class="bub qw"><p>${m.text}</p></div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  function chatLookHTML(){
     const look = LOOKS[state.look];
     const pieces = look.pieces.map(id => tile(find(id)));
+    return `<div class="chatlook">
+      <div class="pieces">${pieces.join('')}</div>
+      <div class="chatlook-meta"><span>${look.pieces.length} 件 · 都在你的衣橱里</span><span>${look.temp}</span></div>
+      <div class="chatacts">
+        <button data-act="reroll">换一套</button>
+        <button data-sheet="swap">换一件</button>
+        <button data-act="wear">记一笔</button>
+        <button data-act="shareCard">存图</button>
+      </div>
+    </div>`;
+  }
+  function renderChatChips(){
+    const box = $('#chatChips'); if (!box) return;
+    const qs = ['今天穿什么', '要见客户', '约了朋友', '有点冷', '穿完了'];
+    box.innerHTML = qs.map(q => `<button data-act="chatPick" data-q="${q}">${q}</button>`).join('');
+  }
+  function renderHomeFeed(){
+    const box = $('#homeFeed'); if (!box) return;
+    const arr = FEED.slice(0, 3);
+    box.innerHTML = arr.map(f => {
+      const li = ['A','B','C'].indexOf(f.look || 'A');
+      const pieces = (f.pieces || LOOKS[li < 0 ? 0 : li].pieces).slice(0, 4);
+      return `<button class="fcard" data-go="post" data-id="${f.id}">
+        <div class="fhead">
+          <span class="fava">${f.letter}</span>
+          <span class="fmeta"><b>${f.who}${f.mine ? ' · 我' : ''}</b><em>${f.city} · ${f.t}</em></span>
+          <span class="fsave">收藏 ${f.save}</span>
+        </div>
+        <div class="fpieces">${pieces.map(id => `<span class="fthumb">${tile(find(id))}</span>`).join('')}</div>
+        <p class="fwhy">${f.why}</p>
+      </button>`;
+    }).join('');
+  }
+  function renderHome(){
     const d = new Date();
     const dateEl = $('#homeDate');
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
-    const hs = $('#homeScene'), ht = $('#homeTone'), hw = $('#homeWeather');
-    if (hs) hs.textContent = state.scene ? '见' + state.scene : '今天见谁？';
-    if (ht) ht.textContent = '想看起来 · ' + state.tone;
-    if (hw) hw.textContent = (((LOOKS[state.look] || {}).temp || '22° ·').split('·')[0].trim()) + ' · 多云';
-    renderPersona();
+    const wx = $('#homeWx'); if (wx) wx.textContent = homeSceneLine();
+    renderChat();
+    renderChatChips();
+    renderHomeFeed();
     /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
     if (!letterTried){
       letterTried = true;
@@ -865,31 +964,8 @@
         }, 1600);
       }
     }
-    $('#lookCard').innerHTML = `
-      <div class="look-top"><span>${look.temp}</span><span>${look.pieces.length} 件 · 都在你的衣橱里</span></div>
-      <div class="pieces">${pieces.join('')}</div>
-      <p class="look-statement">${statement(look)}</p>
-      <div class="whys">${look.whys.join(' · ')}</div>
-      ${state.scene ? `<div class="look-scene">${sceneNote(state.scene)}</div>` : ''}
-      <div class="look-note">${look.note}</div>`;
-    const where = state.scene === '独处' ? '只有自己' : (state.scene ? `今天见${state.scene}` : '通勤');
-    const subEl = $('#homeSub');
-    if (subEl) subEl.textContent = `${state.profile.city} · ${where}`;
-    const hm = HAIR_MATCH[state.look], mk = MAKEUP_MATCH[state.look], hair = HAIR[hm.i], groom = $('#groomLink');
-    if (groom) groom.innerHTML = `<div><b>今日打理 · ${hair.n} + ${mk.title}</b><span>按这套的领口和材质配的。换一套，这里也会跟着换。</span></div><em>›</em>`;
-    const btn = $('#wearBtn');
-    btn.textContent = state.worn ? '今天已定 · 再记一笔' : '今天穿这套 · 记一笔';
-    const s2 = $('#s2'), s3 = $('#s3'), rf = $('#ritualFill');
-    if (s2) s2.classList.toggle('done', state.worn);
-    if (s3) s3.classList.toggle('done', state.rating > 0);
-    if (rf) rf.style.width = state.worn ? '100%' : '33%';
-    const receipt = $('#wearReceipt');
-    if (receipt){
-      receipt.innerHTML = state.worn
-        ? `<span class="rcheck">✓ 今天已记录</span><span>${state.feel} · 已计入衣橱</span><button data-go="atlas">看记录 ›</button>`
-        : `<span>穿完回来记一笔，30 秒。下次推荐会更准。</span><button data-act="wear">先记下这套 ›</button>`;
-    }
   }
+
 
   /* ---------------- image platform ---------------- */
   function renderImage(){
@@ -1915,7 +1991,7 @@
     const reg = state.authMode === 'reg';
     const rf = $('#roleField');
     if (rf) rf.style.display = reg ? 'block' : 'none';
-    const curRole = roleOf().id;
+    const curRole = (reg && !state.rolePicked) ? null : roleOf().id;
     $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === curRole));
     const t = $('#authTitle'), sub = $('#authSub'), btn = $('#authSubmit');
     if (t) t.textContent = reg ? '先认识一下' : '欢迎回来';
@@ -1948,6 +2024,7 @@
     if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
     if (!/^\d{4}$/.test(c)){ toast('验证码是 4 位数字'); return; }
     if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
+    if (state.authMode === 'reg' && !state.rolePicked){ toast('先选一个身份，她会照这个称呼你'); return; }
     /* 记住"这个人已经进来过"：下次打开直接回今天，不再从欢迎页开始 */
     try { localStorage.setItem('jx_in', '1'); } catch(e){}
     if (state.authMode === 'reg'){
@@ -2705,9 +2782,6 @@
           <p class="shsub" style="margin:6px 0 0">点头像可以拍照或选照片，也可以换成插画。</p>
         </div>
         <button class="minilink" style="margin-left:auto" data-go="avatar">更多</button>
-      </div>
-      <div class="rows" style="margin-top:0">
-        <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr">${(SKINS.find(k => k.id === state.skin) || SKINS[0]).n} <i class="chev"></i></span></button>
       </div>
       <div class="profileform">
         <div class="formfield"><label>昵称</label><input id="pfName" value="${p.name}" maxlength="12"></div>
@@ -3965,6 +4039,12 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
+      if (a === 'chatSend'){
+        const inp = $('#chatInput');
+        if (inp){ chatSay(inp.value); inp.value = ''; }
+        return;
+      }
+      if (a === 'chatPick'){ chatSay(actEl.dataset.q); return; }
       if (a === 'roleSheet'){ roleSheet(); return; }
       if (a === 'cwPick'){ cwPick(); return; }
       if (a === 'cwWear'){
@@ -3974,6 +4054,7 @@
         return;
       }
       if (a === 'regRole'){
+        state.rolePicked = true;
         const id = actEl.dataset.role;
         try { localStorage.setItem('jx_role', id); } catch(e){}
         $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === id));
@@ -4472,6 +4553,7 @@
         pieces: (LOOKS[state.look].pieces || []).slice(), feel: state.feel, t: Date.now()});
       try { localStorage.setItem('jx_wears', JSON.stringify(state.wears.slice(-400))); } catch(e){}
       closeSheet();
+      chatPush('qw', `${roleOf().addr}，这身记下了。${state.feel}——她知道了。`);
       renderHome();
       toast(`已记下：今天这套 · ${state.feel}`);
       setTimeout(() => personaNote('worn'), 520);
@@ -4906,6 +4988,14 @@
       const a = ageFrom(t.value);
       if (el) el.textContent = a ? `${a} 岁` : '—';
     }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const t = e.target;
+    if (!t || t.id !== 'chatInput') return;
+    e.preventDefault();
+    chatSay(t.value); t.value = '';
   });
 
   /* ---------------- 头像上传（只在本机裁剪，不上传） ---------------- */

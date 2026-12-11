@@ -1490,3 +1490,76 @@ html[data-skin="moss"] .rolecard,html[data-skin="moss"] .roleopt{border-radius:3
 .chips.mini{flex-wrap:wrap;overflow:visible}
 .chips.mini .chip{flex:none}
 .chips.mini{border-bottom:0}
+
+/* ---------- 12.11r 首页：说 + 看 ---------- */
+.homeh1{font-size:34px;line-height:1.32;margin:6px 0 0}
+.homewx{font-size:12.5px;color:var(--ink3);margin-top:10px;letter-spacing:.02em}
+
+.chat{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.bub{max-width:88%;font-size:14.5px;line-height:1.9}
+.bub p{margin:0}
+.bub.qw{
+  align-self:flex-start;padding:14px 16px;border-radius:14px 14px 14px 4px;
+  background:var(--surface);border:1px solid var(--line);
+  font-family:var(--serif);color:var(--ink);
+}
+.bub.me{
+  align-self:flex-end;padding:12px 15px;border-radius:14px 14px 4px 14px;
+  background:var(--ink);color:var(--paper);
+}
+.chatlook{margin-top:12px;border-top:1px dashed var(--rule);padding-top:12px}
+.chatlook .pieces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chatlook .pieces .tile{border-radius:8px}
+.chatlook-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:8px}
+.chatacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chatacts button{
+  padding:7px 11px;font-size:12px;border:1px solid var(--line);border-radius:999px;
+  background:transparent;color:var(--ink2);
+}
+.chatacts button:first-child{color:var(--ink)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{
+  flex:none;padding:8px 13px;font-size:12.5px;border-radius:999px;
+  border:1px solid var(--line);background:transparent;color:var(--ink2);white-space:nowrap;
+}
+.chatin{display:flex;gap:8px;margin-top:10px}
+.chatin input{
+  flex:1;height:46px;padding:0 16px;font-size:14px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);border-radius:23px;
+}
+.chatin input::placeholder{color:var(--ink3)}
+.chatin button{
+  width:58px;height:46px;border-radius:23px;background:var(--ink);color:var(--paper);
+  font-size:14px;font-weight:600;
+}
+
+.feedhead{display:flex;align-items:center;gap:12px;margin:34px 0 14px}
+.fcard{
+  display:block;width:100%;text-align:left;padding:14px 15px;margin-bottom:12px;
+  border:1px solid var(--line);border-radius:var(--rad);background:var(--surface);
+}
+.fhead{display:flex;align-items:center;gap:9px}
+.fava{
+  width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);
+  font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;
+}
+.fmeta{flex:1;display:flex;flex-direction:column;line-height:1.35}
+.fmeta b{font-size:13px;font-weight:500}
+.fmeta em{font-style:normal;font-size:11px;color:var(--ink3)}
+.fsave{font-size:11px;color:var(--ink3)}
+.fpieces{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.fthumb .tile{border-radius:8px}
+.fthumb .tile-n{display:none}
+.fwhy{
+  font-size:13px;line-height:1.75;color:var(--ink2);margin:10px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+html[data-skin="moss"] .bub,html[data-skin="moss"] .fcard{border-radius:2px}
+html[data-skin="indigo"] .bub.qw{border-style:dashed}
+
+/* 广场小图与对话里的动作按钮：别让它们塌成零高度 */
+.fpieces .tile{aspect-ratio:3/4;border-radius:9px}
+.chatlook .pieces .tile{aspect-ratio:1/1}
+.chatacts button{padding:6px 10px;font-size:12px}
