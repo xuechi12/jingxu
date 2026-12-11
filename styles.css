@@ -1182,3 +1182,33 @@ html[data-skin="dusk"] .welcomeNew{background:radial-gradient(120% 90% at 50% 8%
 html[data-skin="sand"] .welcomeNew .veil{background:linear-gradient(to bottom,rgba(239,230,214,0) 0%,rgba(239,230,214,0) 52%,rgba(228,217,196,.72) 78%,rgba(228,217,196,.96) 100%)}
 html[data-skin="moss"] .welcomeNew .veil{background:linear-gradient(to bottom,rgba(230,234,224,0) 0%,rgba(230,234,224,0) 52%,rgba(214,221,208,.72) 78%,rgba(214,221,208,.96) 100%)}
 html[data-skin="dusk"] .welcomeNew .veil{background:linear-gradient(to bottom,rgba(240,228,225,0) 0%,rgba(240,228,225,0) 52%,rgba(226,210,207,.72) 78%,rgba(226,210,207,.96) 100%)}
+
+/* 12.11d · 头像点击上传、城市选择、身高体重下拉 */
+.avatarhero{display:flex;align-items:center;gap:16px;margin-top:18px}
+.avatarbig{position:relative;width:104px;height:104px;border-radius:50%;flex:none;padding:0;background:none}
+.avatarface{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;border:1px solid var(--line)}
+.avatarbig .avatarface{border:0}
+.avatarbig:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px dashed rgba(27,26,23,.18)}
+.avatarcam{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;
+  font-size:9.5px;letter-spacing:.04em;color:var(--paper);background:var(--ink);border-radius:20px;padding:4px 9px}
+.avatartip{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.avatartip b{font-family:var(--serif);font-size:17px;font-weight:400}
+.avatartip span{font-size:11.5px;color:var(--ink2)}
+.avatartip em{font-style:normal;font-size:10.5px;color:var(--ink3)}
+.avatarsm{width:58px;height:58px;border-radius:50%;flex:none;padding:0;background:none;position:relative}
+.avatarsm:after{content:"换";position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;
+  background:var(--ink);color:var(--paper);font-size:10px;display:flex;align-items:center;justify-content:center}
+.pfrow{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);
+  border-radius:11px;background:#FBF8F0;padding:12px 12px;font-size:13.5px;color:var(--ink);text-align:left}
+.pflock{display:flex;align-items:center;height:44px;padding:0 12px;border:1px dashed var(--line);border-radius:11px;
+  font-size:13.5px;color:var(--ink2);background:transparent}
+.profileform select{width:100%;border:1px solid var(--line);border-radius:11px;background:#FBF8F0;padding:11px 10px;
+  font-size:13.5px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink3) 50%),linear-gradient(135deg,var(--ink3) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.profileform input[type="date"]{width:100%;border:1px solid var(--line);border-radius:11px;background:#FBF8F0;padding:11px 10px;font-size:13.5px;color:var(--ink);outline:none}
+.sheetq{width:100%;border:1px solid var(--line);border-radius:11px;background:#FBF8F0;padding:11px 12px;font-size:13px;margin-top:12px;outline:none}
+.citygrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.citychip{border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12.5px;color:var(--ink2);background:transparent}
+.citychip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.avatarpick{grid-template-columns:repeat(3,1fr);gap:16px 8px}

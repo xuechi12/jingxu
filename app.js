@@ -260,10 +260,29 @@
   ];
 
   const AVATARS = [
-    {id:'bob',  n:'短发',   src:'assets/avatars/bob.jpg'},
-    {id:'long', n:'长发',   src:'assets/avatars/long.jpg'},
-    {id:'bun',  n:'丸子头', src:'assets/avatars/bun.jpg'}
+    {id:'bob',     n:'短发',   src:'assets/avatars/bob.jpg'},
+    {id:'long',    n:'长发',   src:'assets/avatars/long.jpg'},
+    {id:'bun',     n:'丸子头', src:'assets/avatars/bun.jpg'},
+    {id:'m-short', n:'利落',   src:'assets/avatars/m-short.jpg'},
+    {id:'m-side',  n:'侧分',   src:'assets/avatars/m-side.jpg'},
+    {id:'m-crop',  n:'寸头',   src:'assets/avatars/m-crop.jpg'}
   ];
+  /* 城市库：国内 + 海外常用，只做选择，不做填空 */
+  const CITIES = {
+    '国内': ['北京','上海','广州','深圳','杭州','成都','重庆','武汉','南京','西安','苏州','天津','长沙','青岛','厦门','宁波','无锡','合肥','郑州','济南','大连','沈阳','昆明','福州','东莞','佛山','珠海','海口','太原','石家庄','香港','澳门','台北'],
+    '海外': ['东京','大阪','首尔','新加坡','曼谷','吉隆坡','迪拜','伦敦','巴黎','柏林','阿姆斯特丹','米兰','马德里','苏黎世','纽约','洛杉矶','旧金山','西雅图','芝加哥','多伦多','温哥华','悉尼','墨尔本','奥克兰']
+  };
+  const HEIGHTS = Array.from({length:56}, (_,i) => 140 + i);      // 140–195cm
+  const WEIGHTS = Array.from({length:53}, (_,i) => 38 + i);        // 38–90kg
+  function ageFrom(birth){
+    if (!birth) return '';
+    const b = new Date(birth); if (isNaN(b)) return '';
+    const n = new Date();
+    let a = n.getFullYear() - b.getFullYear();
+    const m = n.getMonth() - b.getMonth();
+    if (m < 0 || (m === 0 && n.getDate() < b.getDate())) a--;
+    return a > 0 && a < 120 ? String(a) : '';
+  }
 
   ITEMS.forEach(it => { it.pub = false; it.sets = []; it.links = []; });
   ['knit','trousers','flats','bag'].forEach(id => { const it = ITEMS.find(x => x.id === id); if (it) it.sets = ['work']; });
@@ -283,7 +302,7 @@
       {type:'like', who:'阿栗', letter:'栗', post:0, t:'18 分钟前'},
       {type:'copy', who:'Momo', letter:'M', post:0, t:'1 小时前'}
     ],
-    profile:{name:'林漾', city:'深圳', age:'27', height:'163cm', weight:'52kg', showHeight:true, avatar:'bob', photo:'', tags:'通勤、松弛、怕冷'},
+    profile:{name:'林漾', city:'深圳', age:'27', birth:'1999-06-15', height:'163cm', weight:'52kg', showHeight:true, avatar:'bob', photo:'', tags:'通勤、松弛、怕冷'},
     pubChoice:0,
     imageTab:'archive', beautyTab:'hair',
     archive:{season:'偏暖', colors:['墨黑','棕','白','雾灰'], shoulder:'自然肩', waist:'高腰', length:'及踝', useAI:true},
@@ -449,7 +468,7 @@
       ${state.scene ? `<div class="look-scene">${sceneNote(state.scene)}</div>` : ''}
       <div class="look-note">${look.note}</div>`;
     const where = state.scene === '独处' ? '只有自己' : (state.scene ? `今天见${state.scene}` : '通勤');
-    $('#homeSub').textContent = `深圳 · ${where}`;
+    $('#homeSub').textContent = `${state.profile.city} · ${where}`;
     const hm = HAIR_MATCH[state.look], mk = MAKEUP_MATCH[state.look], hair = HAIR[hm.i], groom = $('#groomLink');
     if (groom) groom.innerHTML = `<div><b>今日打理 · ${hair.n} + ${mk.title}</b><span>按这套的领口和材质配的。换一套，这里也会跟着换。</span></div><em>›</em>`;
     const btn = $('#wearBtn');
@@ -1636,27 +1655,27 @@
     const cur = avatarDef(p);
     const isPhoto = Boolean(p.photo);
     $('#avatarBody').innerHTML = `
-      <div class="profilehero" style="margin-top:16px">
-        ${avatarInline(p, 'avatarLg', 'width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden')}
-        <div style="flex:1">
-          <div class="label" style="margin:0">当前头像</div>
-          <div style="font-family:var(--serif);font-size:18px;margin-top:6px">${isPhoto ? '你自己的照片' : cur.n}</div>
-          <div class="avatarrule" style="margin:6px 0 0">只存在这台设备 · 换手机就没了</div>
+      <div class="avatarhero">
+        <button class="avatarbig" data-act="uploadAva" aria-label="换头像">
+          ${avatarInline(p, 'avatarface', '')}
+          <span class="avatarcam">拍照 / 选图</span>
+        </button>
+        <div class="avatartip">
+          <b>${isPhoto ? '你自己的照片' : cur.n}</b>
+          <span>点头像，拍照或从相册选一张</span>
+          <em>只存在这台设备，换手机就没了</em>
         </div>
       </div>
-
-      <button class="btn btn-primary" style="margin-top:18px" data-act="uploadAva">上传一张照片</button>
       <input type="file" id="avaFile" accept="image/*" style="display:none">
-      <p class="vprivacy" style="margin-top:10px">照片会缩成 320px 方图存在本机浏览器里，不上传服务器、不做任何识别，也不进入推荐。想撤回，点下面的插画就能换回来。</p>
+      <p class="vprivacy" style="margin-top:14px">照片会缩成 320px 方图存在本机浏览器里，不上传服务器、不做任何识别，也不进入推荐。想撤回，点下面的插画就能换回来。</p>
 
-      <div class="label">默认插画</div>
+      <div class="label">或者用插画</div>
+      <p class="sub" style="margin:-2px 0 6px">六套，男生女生都画了。不露脸也能用。</p>
       <div class="avatarpick">
         ${AVATARS.map(a => `<button class="apick ${!isPhoto && a.id === p.avatar ? 'on' : ''}" data-act="pickAva" data-a="${a.id}">
           <span class="apic" style="background:url('${a.src}') center/cover no-repeat"></span><b>${a.n}</b></button>`).join('')}
       </div>
-      <p class="sub" style="margin-top:10px;line-height:1.9">不想露脸就用插画。三套插画会跟着季节换配色，不用你手动改。</p>
-
-      ${isPhoto ? `<button class="btn btn-ghost" style="margin-top:6px" data-act="clearPhoto">换回默认插画</button>` : ''}
+      ${isPhoto ? `<button class="btn btn-ghost" style="margin-top:14px" data-act="clearPhoto">换回默认插画</button>` : ''}
 
       <div class="label">会出现在哪</div>
       <p class="sub" style="margin-top:0;line-height:1.9">只有广场卡片和评论里会显示头像和昵称。衣橱、身材数据、体重永远不公开。</p>`;
@@ -1701,29 +1720,33 @@
   function renderProfile(){
     const p = state.profile;
     const cur = avatarDef(p);
+    const hOpt = HEIGHTS.map(n => `<option value="${n}cm" ${p.height === n+'cm' ? 'selected' : ''}>${n} cm</option>`).join('');
+    const wOpt = WEIGHTS.map(n => `<option value="${n}kg" ${p.weight === n+'kg' ? 'selected' : ''}>${n} kg</option>`).join('');
     $('#profileBody').innerHTML = `
       <div class="profilehero">
-        ${avatarInline(p, 'avatarLg', 'width:58px;height:58px;border-radius:50%;overflow:hidden')}
+        <button class="avatarsm" data-act="uploadAva">${avatarInline(p, 'avatarface', '')}</button>
         <div style="flex:1">
           <div class="label" style="margin:0">当前头像</div>
           <div style="font-family:var(--serif);font-size:17px;margin-top:6px">${p.photo ? '你自己的照片' : cur.n}</div>
-          <p class="shsub" style="margin:6px 0 0">可以上传自己的照片，也可以用插画。都存在这台设备。</p>
+          <p class="shsub" style="margin:6px 0 0">点头像可以拍照或选照片，也可以换成插画。</p>
         </div>
-        <button class="minilink" style="margin-left:auto" data-go="avatar">换头像</button>
+        <button class="minilink" style="margin-left:auto" data-go="avatar">更多</button>
       </div>
       <div class="rows" style="margin-top:0">
-        <button class="row" data-go="avatar"><span class="rl">头像</span><span class="rr">照片或插画 <i class="chev"></i></span></button>
-        <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr">${SKINS.find(k => k.id === state.skin)?.n || '纸白'} <i class="chev"></i></span></button>
+        <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr">${(SKINS.find(k => k.id === state.skin) || SKINS[0]).n} <i class="chev"></i></span></button>
       </div>
       <div class="profileform">
         <div class="formfield"><label>昵称</label><input id="pfName" value="${p.name}" maxlength="12"></div>
         <div class="twofield">
-          <div class="formfield"><label>年龄</label><input id="pfAge" value="${p.age}" inputmode="numeric"></div>
-          <div class="formfield"><label>城市</label><input id="pfCity" value="${p.city}"></div>
+          <div class="formfield"><label>生日</label><input type="date" id="pfBirth" value="${p.birth || ''}" max="${new Date().toISOString().slice(0,10)}"></div>
+          <div class="formfield"><label>年龄 · 自动算</label><div class="pflock" id="pfAgeVal">${ageFrom(p.birth) || p.age} 岁</div></div>
+        </div>
+        <div class="formfield"><label>城市</label>
+          <button class="pfrow" data-sheet="city"><span>${p.city}</span><i class="chev"></i></button>
         </div>
         <div class="twofield">
-          <div class="formfield"><label>身高</label><input id="pfHeight" value="${p.height}" placeholder="163cm"></div>
-          <div class="formfield"><label>体重</label><input id="pfWeight" value="${p.weight}" placeholder="52kg"></div>
+          <div class="formfield"><label>身高</label><select id="pfHeight">${hOpt}</select></div>
+          <div class="formfield"><label>体重</label><select id="pfWeight">${wOpt}</select></div>
         </div>
         <div class="formfield"><label>风格关键词</label><input id="pfTags" value="${p.tags}" placeholder="通勤、松弛"></div>
         <div class="row" style="margin-top:6px">
@@ -1731,8 +1754,30 @@
           <button class="toggle ${p.showHeight ? 'on' : ''}" data-act="showHeight"><i></i></button>
         </div>
         <button class="btn btn-primary" style="margin-top:20px" data-act="saveProfile">保存资料</button>
-        <p class="vprivacy">体重只用于给你推荐版型，不会出现在广场，也不会给任何人看。身高可以在上面关掉。</p>
+        <p class="vprivacy">年龄由生日自动算出，不用手填。体重只用于推荐版型，不会出现在广场；身高可以关掉。</p>
       </div>`;
+  }
+
+  /* ---------------- 城市选择 ---------------- */
+  function paintCity(kw){
+    const box = $('#cityList'); if (!box) return;
+    const q = (kw || '').trim().toLowerCase();
+    const groups = Object.keys(CITIES).map(g => {
+      const list = CITIES[g].filter(c => !q || c.toLowerCase().includes(q));
+      if (!list.length) return '';
+      return `<div class="label" style="margin-top:14px">${g}</div>
+        <div class="citygrid">${list.map(c => `<button class="citychip ${c === state.profile.city ? 'on' : ''}" data-act="pickCity" data-city="${c}">${c}</button>`).join('')}</div>`;
+    }).join('');
+    box.innerHTML = groups || `<p class="shsub" style="margin-top:16px">没搜到「${kw}」。可以换个说法，比如只打一个字。</p>`;
+  }
+  function sheetCity(){
+    openSheet(`
+      <h2>你在哪个城市</h2>
+      <p class="shsub">只用来给天气和穿衣建议，别人看不到你的位置。</p>
+      <input class="sheetq" id="cityQ" placeholder="搜城市，中文就行">
+      <div id="cityList"></div>`);
+    paintCity('');
+    const q = $('#cityQ'); if (q) setTimeout(() => q.focus(), 80);
   }
 
   /* ---------------- publish ---------------- */
@@ -2638,6 +2683,7 @@
       if (s === 'link') sheetLink(sheetEl.dataset.id);
       if (s === 'weather') sheetWeather();
       if (s === 'luck') sheetLuck();
+      if (s === 'city') sheetCity();
       if (s === 'publish') sheetPublish();
       if (s === 'editArchive') sheetEditArchive();
       if (s === 'skinScan') sheetSkinScan();
@@ -2963,22 +3009,34 @@
         toast('衣橱名字已更新');
         return;
       }
+      if (a === 'pickCity'){
+        state.profile.city = actEl.dataset.city;
+        try { localStorage.setItem('jx_city', state.profile.city); } catch(err){}
+        closeSheet();
+        renderProfile(); renderMe();
+        toast(`城市改成「${state.profile.city}」`);
+        return;
+      }
       if (a === 'saveProfile'){
         const p = state.profile;
         const name = (($('#pfName') && $('#pfName').value) || '').trim();
         if (!name){ toast('昵称不能空着'); return; }
         p.name = name;
-        p.age = (($('#pfAge') && $('#pfAge').value) || '').trim() || p.age;
-        p.city = (($('#pfCity') && $('#pfCity').value) || '').trim() || p.city;
-        p.height = (($('#pfHeight') && $('#pfHeight').value) || '').trim();
-        p.weight = (($('#pfWeight') && $('#pfWeight').value) || '').trim();
+        const birth = ($('#pfBirth') && $('#pfBirth').value) || '';
+        if (birth){
+          p.birth = birth;
+          p.age = ageFrom(birth) || p.age;
+          try { localStorage.setItem('jx_birth', birth); } catch(err){}
+        }
+        p.height = ($('#pfHeight') && $('#pfHeight').value) || p.height;
+        p.weight = ($('#pfWeight') && $('#pfWeight').value) || p.weight;
         p.tags = (($('#pfTags') && $('#pfTags').value) || '').trim();
         FEED.filter(f => f.mine).forEach(f => {
           f.who = p.name; f.letter = p.name.slice(0,1);
           f.city = p.city; f.h = p.height || '—'; f.showH = p.showHeight;
         });
         renderMe(); renderProfile();
-        toast('资料已保存 · 头像每月只能换 1 次');
+        toast(`资料已保存 · ${p.age} 岁 · ${p.city}`);
         return;
       }
       if (a === 'pickArch'){
@@ -3673,7 +3731,7 @@
 
     if (a === 'reset'){
       try {
-        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar'].forEach(k => localStorage.removeItem(k));
+        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar','jx_city','jx_birth'].forEach(k => localStorage.removeItem(k));
       } catch(err){}
       location.reload();
       return;
@@ -3794,6 +3852,18 @@
 
   $('#wSearch').addEventListener('input', renderWardrobe);
 
+  /* ---------------- 城市搜索 / 生日算年龄 ---------------- */
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'cityQ') paintCity(t.value);
+    if (t.id === 'pfBirth'){
+      const el = $('#pfAgeVal');
+      const a = ageFrom(t.value);
+      if (el) el.textContent = a ? `${a} 岁` : '—';
+    }
+  });
+
   /* ---------------- 头像上传（只在本机裁剪，不上传） ---------------- */
   document.addEventListener('change', e => {
     const inp = e.target.closest && e.target.closest('#avaFile');
@@ -3825,6 +3895,10 @@
   /* ---------------- boot ---------------- */
   $('#slots').innerHTML = Array.from({length:10}, () => `<div class="slot">＋</div>`).join('');
   try {
+    const savedCity = localStorage.getItem('jx_city');
+    if (savedCity) state.profile.city = savedCity;
+    const savedBirth = localStorage.getItem('jx_birth');
+    if (savedBirth){ state.profile.birth = savedBirth; state.profile.age = ageFrom(savedBirth) || state.profile.age; }
     const savedSkin = localStorage.getItem('jx_skin');
     if (savedSkin) applySkin(savedSkin);
     const savedPhoto = localStorage.getItem('jx_avatar_photo');
