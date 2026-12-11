@@ -275,7 +275,7 @@
 
   const state = {
     route:'welcome', ret:'', nav:[], wardrobeName:'我的衣橱', tone:'松弛', look:0, worn:false, rating:0,
-    scene:'', moodOpen:false, myMoods:[],
+    scene:'', moodOpen:false, toneOpen:false, myMoods:[],
     feel:'刚刚好', tempFeel:null,
     filter:'all', cat:'all', sub:'all', color:'all', seg:'square', sqCat:'ask', buddyCat:'all', hairCat:'recommend', makeupCat:'all', plan:'完整版', added:0, collected:{}, joined:false, copied:{},
     total:12, currentRequest:1, reqItems:[], tempRating:0, submitted:false,
@@ -380,22 +380,25 @@
     const mine = (state.myMoods || []).filter(m => !MOOD_BASE.includes(m));
     const all = MOOD_BASE.concat(mine);
     const custom = !MOOD_BASE.includes(state.tone);
+    const boxOpen = state.toneOpen || state.moodOpen;
     return `
-      <div class="moodrow">
-        <span class="moodlab">想看起来</span>
-        <div class="chips" id="moodChips">
-          ${all.map(m => `<button class="chip${m === state.tone ? ' on' : ''}" data-mood="${m}">${m}</button>`).join('')}
-          <button class="chip chip-more${custom ? ' on' : ''}" data-act="moodOther">都不是</button>
-        </div>
-      </div>
-      <div class="moodinput${state.moodOpen ? '' : ' hidden'}" id="moodInput">
-        <input id="moodCustom" maxlength="8" placeholder="写一个自己的词，8 字以内">
-        <button class="btn btn-primary" data-act="saveMood">用这个词</button>
-      </div>
       <div class="moodrow">
         <span class="moodlab">要面对</span>
         <div class="chips" id="sceneChips">
           ${SCENES.map(s => `<button class="chip${s === state.scene ? ' on' : ''}" data-scene="${s}">${s}</button>`).join('')}
+        </div>
+      </div>
+      <button class="toneline${boxOpen ? ' open' : ''}" data-act="toneToggle">
+        <span>想看起来 · <b>${state.tone}</b></span><em>${boxOpen ? '收起' : '换一个'}</em>
+      </button>
+      <div class="tonebox${boxOpen ? '' : ' hidden'}">
+        <div class="chips" id="moodChips">
+          ${all.map(m => `<button class="chip${m === state.tone ? ' on' : ''}" data-mood="${m}">${m}</button>`).join('')}
+          <button class="chip chip-more${custom ? ' on' : ''}" data-act="moodOther">都不是</button>
+        </div>
+        <div class="moodinput${state.moodOpen ? '' : ' hidden'}" id="moodInput">
+          <input id="moodCustom" maxlength="8" placeholder="写一个自己的词，8 字以内">
+          <button class="btn btn-primary" data-act="saveMood">用这个词</button>
         </div>
       </div>`;
   }
@@ -416,7 +419,7 @@
       ${state.scene ? `<div class="look-scene">${sceneNote(state.scene)}</div>` : ''}
       <div class="look-note">${look.note}</div>`;
     const where = state.scene === '独处' ? '只有自己' : (state.scene ? `今天见${state.scene}` : '通勤');
-    $('#homeSub').textContent = `深圳 · ${where} · 想看起来${state.tone}`;
+    $('#homeSub').textContent = `深圳 · ${where}`;
     const hm = HAIR_MATCH[state.look], mk = MAKEUP_MATCH[state.look], hair = HAIR[hm.i], groom = $('#groomLink');
     if (groom) groom.innerHTML = `<div><b>今日打理 · ${hair.n} + ${mk.title}</b><span>按这套的领口和材质配的。换一套，这里也会跟着换。</span></div><em>›</em>`;
     const btn = $('#wearBtn');
@@ -2598,6 +2601,7 @@
     if (mood){
       state.tone = mood.dataset.mood;
       state.moodOpen = false;
+      state.toneOpen = false;
       state.look = TONE2LOOK[state.tone] !== undefined ? TONE2LOOK[state.tone] : state.look;
       renderHome();
       return;
@@ -3232,8 +3236,16 @@
     if (!act) return;
     const a = act.dataset.act;
 
+    if (a === 'toneToggle'){
+      state.toneOpen = !state.toneOpen;
+      if (!state.toneOpen) state.moodOpen = false;
+      renderHome();
+      return;
+    }
+
     if (a === 'moodOther'){
       state.moodOpen = true;
+      state.toneOpen = true;
       renderHome();
       const inp = $('#moodCustom');
       if (inp) setTimeout(() => inp.focus(), 30);
@@ -3248,6 +3260,7 @@
       try { localStorage.setItem('jx_mymoods', JSON.stringify(state.myMoods)); } catch(err){}
       state.tone = v;
       state.moodOpen = false;
+      state.toneOpen = false;
       renderHome();
       toast(`记下了「${v}」· 以后直接点它`);
       return;

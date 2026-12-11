@@ -1147,3 +1147,14 @@ h1{
 .betabar{position:relative;padding-right:26px}
 .betabar .bbx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:22px;height:22px;line-height:1;font-size:14px;color:var(--ink3);opacity:.7}
 @media (max-width:360px){.moodlab{width:44px}.moodinput{margin-left:52px}}
+
+/* 12.11b · 想看起来收进一行文字，首屏只留一行场合 */
+.toneline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  margin:2px 0 0;padding:8px 0 2px;background:none;border:0;border-top:1px solid var(--line);
+  font:inherit;font-size:11.5px;letter-spacing:.03em;color:var(--ink3);text-align:left;cursor:pointer}
+.toneline b{font-weight:500;color:var(--ink)}
+.toneline em{font-style:normal;font-size:11px;color:var(--ink3);opacity:.85;text-decoration:underline;text-underline-offset:3px}
+.tonebox{padding:8px 0 4px}
+.tonebox.hidden{display:none}
+.tonebox .chips{display:flex;flex-wrap:wrap;gap:5px}
+.tonebox .moodinput{margin:8px 0 2px 0}
