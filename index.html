@@ -13,8 +13,8 @@
 <meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
 <meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=43">
-<link rel="stylesheet" href="assets.css?v=43">
+<link rel="stylesheet" href="styles.css?v=44">
+<link rel="stylesheet" href="assets.css?v=44">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -300,9 +300,9 @@
       <div class="wsearchrow">
         <div class="search">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8B8577" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-          <input id="wSearch" placeholder="搜颜色、品类">
+          <input id="wSearch" placeholder="搜颜色、品类，空格可叠加">
         </div>
-        <button class="wround" data-sheet="filter" aria-label="筛选">
+        <button class="wround" id="wFilterBtn" data-sheet="filter" aria-label="筛选">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
         </button>
         <button class="wround solid" data-sheet="add" aria-label="添加衣服">
@@ -311,12 +311,13 @@
       </div>
       <div class="catbar" id="wCats"></div>
       <div class="subbar" id="wSubs" style="display:none"></div>
+      <div class="fbar" id="wActive" style="display:none"></div>
       <div class="wtools">
         <button class="primary" data-go="builder">搭一套</button>
         <button class="wtoolghost" data-go="board">拖一件，自动配</button>
       </div>
       <div class="closet">
-        <div class="closet-top"><span>全部单品</span><span style="display:flex;align-items:center"><button class="closetmode" data-sheet="sort">排序</button><button class="closetmode" id="closetMode" data-act="toggleCloset">全部展开</button></span></div>
+        <div class="closet-top"><span id="wCount">全部单品 · 13 件</span><span style="display:flex;align-items:center"><button class="closetmode" id="wSortBtn" data-sheet="sort">排序</button><button class="closetmode" id="closetMode" data-act="toggleCloset">全部展开</button></span></div>
         <div class="wgrid" id="wGrid"></div>
       </div>
       <button class="mirrorfoot" data-sheet="service">
@@ -684,10 +685,10 @@
 </div>
 </div>
 
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=43").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=44").catch(() => {}));
 }
 </script>
 </body>

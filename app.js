@@ -292,7 +292,7 @@
     route:'welcome', ret:'', nav:[], wardrobeName:'我的衣橱', tone:'松弛', look:0, worn:false, rating:0,
     scene:'', moodOpen:false, toneOpen:false, myMoods:[], skin:'paper',
     feel:'刚刚好', tempFeel:null,
-    filter:'all', cat:'all', sub:'all', color:'all', seg:'square', sqCat:'look', buddyCat:'all', hairCat:'recommend', makeupCat:'all', plan:'完整版', added:0, collected:{}, joined:false, copied:{},
+    filter:'all', cat:'all', sub:'all', color:'all', tagSel:[], colorSel:[], seg:'square', sqCat:'look', buddyCat:'all', hairCat:'recommend', makeupCat:'all', plan:'完整版', added:0, collected:{}, joined:false, copied:{},
     total:12, currentRequest:1, reqItems:[], tempRating:0, submitted:false,
     authMode:'reg', authFrom:'welcome', agree:false, codeLeft:0,
     quizI:0, quizSel:null, quizScore:0, quizDone:false, quizPass:false,
@@ -1860,10 +1860,16 @@
     let list = ITEMS.slice();
     if (state.cat !== 'all') list = list.filter(i => i.cat === state.cat);
     if (state.sub !== 'all') list = list.filter(i => i.sub === state.sub);
-    if (state.filter !== 'all') list = list.filter(i => i.tag === state.filter);
-    if (state.color !== 'all') list = list.filter(i => i.color === state.color);
+    if (state.tagSel.length) list = list.filter(i => state.tagSel.includes(i.tag));
+    if (state.colorSel.length) list = list.filter(i => state.colorSel.includes(i.color));
     if (state.setsel !== 'all') list = list.filter(i => (i.sets || []).includes(state.setsel));
-    if (q) list = list.filter(i => (i.n + i.cat + i.sub + i.color + i.tag).includes(q));
+    if (q){
+      const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+      list = list.filter(i => {
+        const hay = (i.n + i.short + i.cat + i.sub + i.color + i.tag).toLowerCase();
+        return toks.every(t => hay.includes(t));
+      });
+    }
     return list;
   }
 
@@ -1916,8 +1922,18 @@
   function renderWardrobe(){
     renderCats();
     const fb = $('#wFilterBtn');
-    if (fb) fb.classList.toggle('active', state.filter !== 'all' || state.color !== 'all');
+    if (fb) fb.classList.toggle('active', state.tagSel.length > 0 || state.colorSel.length > 0);
     const list = sortItems(visibleItems());
+    const totalNow = list.length;
+    const nothingFiltered = state.cat === 'all' && state.sub === 'all' && !state.tagSel.length && !state.colorSel.length && state.setsel === 'all' && !(($('#wSearch') && $('#wSearch').value || '').trim());
+    const cnt = $('#wCount');
+    if (cnt) cnt.textContent = nothingFiltered ? `全部单品 · ${ITEMS.length} 件` : `筛出 ${totalNow} / ${ITEMS.length} 件`;
+    const sbtn = $('#wSortBtn');
+    if (sbtn){
+      const sn = (SORTS.find(x => x.v === state.sort) || {}).n || '按分类';
+      sbtn.textContent = '排序 · ' + sn.replace('按', '');
+    }
+    renderFilterBar(totalNow);
     const flat = state.sort !== 'cat' || state.setsel !== 'all';
     let groups;
     if (flat){
@@ -1946,7 +1962,7 @@
       else if (state.cat === 'all' && g.items.length) h = head(g.c, g.items.length, String(gi + 1).padStart(2, '0'), g.c);
       else if (state.cat !== 'all' && g.items.length) h = head(g.c, g.items.length, '01', g.c);
       return h + g.items.map(card).join('');
-    }).join('') || `<div class="wempty">${state.setsel !== 'all' ? '这个分类里还没有衣服。<br>在单件详情里把它加进来。' : '这一类还没有衣服。<br>点右上「＋ 添加」，拍一张就自动归位。'}</div>`;
+    }).join('') || `<div class="wempty">${state.setsel !== 'all' ? '这个分类里还没有衣服。<br>在单件详情里把它加进来。' : '没有同时符合这些条件的衣服。<br>少选一两条，或者换一个颜色。'}<br><button class="minilink" style="margin-top:12px" data-act="clearAllFilters">清空所有条件</button></div>`;
     const cm = $('#closetMode');
     if (cm) cm.textContent = state.closetOpen ? '收成网格' : '全部展开';
     const wt = $('#wTitle');
@@ -3783,21 +3799,54 @@
     `);
   }
 
+  function syncFilterLive(){
+    const el = $('#filterLive');
+    if (el) el.textContent = `${visibleItems().length} 件符合 · 衣橱共 ${ITEMS.length} 件`;
+    const btn = $('#sheetBody [data-act="closeFilter"]');
+    if (btn) btn.textContent = `看这 ${visibleItems().length} 件`;
+  }
+
+  /* 当前筛了什么，直接摆在衣橱上方：每条都能点掉，也可以一次清空 */
+  function renderFilterBar(n){
+    const box = $('#wActive'); if (!box) return;
+    const q = ($('#wSearch') && $('#wSearch').value || '').trim();
+    const chips = [];
+    if (state.cat !== 'all') chips.push(['cat', state.cat]);
+    if (state.sub !== 'all') chips.push(['sub', state.sub]);
+    state.tagSel.forEach(v => chips.push(['tag', v]));
+    state.colorSel.forEach(v => chips.push(['color', v]));
+    if (state.setsel !== 'all'){
+      const c = state.customs.find(x => x.id === state.setsel);
+      if (c) chips.push(['set', c.n]);
+    }
+    if (q) chips.push(['q', '“' + q + '”']);
+    if (!chips.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'flex';
+    box.innerHTML = chips.map(([k, v]) => `<button class="fchip" data-fclear="${k}|${v}">${v}<i>×</i></button>`).join('') +
+      `<button class="fclearall" data-act="clearAllFilters">清空</button>`;
+    const cnt = $('#wCount');
+    if (cnt) cnt.textContent = `筛出 ${n} / ${ITEMS.length} 件`;
+  }
+
   function sheetFilter(){
-    const tags = [['all','全部'],['常穿','常穿'],['闲置','闲置']];
-    const colors = [['all','全部'],['黑','黑'],['白','白'],['米','米'],['灰','灰'],['蓝','蓝'],['棕','棕'],['驼','驼'],['灰绿','灰绿']];
+    const tags = ['常穿','闲置','新入库'].filter(t => ITEMS.some(i => i.tag === t));
+    const colorCount = {};
+    ITEMS.forEach(i => { if (i.color) colorCount[i.color] = (colorCount[i.color] || 0) + 1; });
+    const colors = Object.keys(colorCount).sort((a, b) => colorCount[b] - colorCount[a]);
+    const n = visibleItems().length;
     openSheet(`
       <h2>筛选</h2>
-      <p class="shsub">分类在上面的横排里，这里只按穿用频率和颜色缩小范围。</p>
+      <p class="shsub">可以多选：选两个颜色就是"这两个颜色都看"。再点一下取消。</p>
       <div class="label" style="margin-top:18px">穿用频率</div>
       <div class="chips wrap" style="padding-top:10px">
-        ${tags.map(t => `<button class="chip ${state.filter === t[0] ? 'on' : ''}" data-ftag="${t[0]}">${t[1]}</button>`).join('')}
+        ${tags.map(t => `<button class="chip ${state.tagSel.includes(t) ? 'on' : ''}" data-ftag="${t}">${t}<b>${ITEMS.filter(i => i.tag === t).length}</b></button>`).join('') || '<span class="shsub">还没有打过标记的单品</span>'}
       </div>
-      <div class="label" style="margin-top:16px">颜色</div>
+      <div class="label" style="margin-top:16px">颜色 <span style="color:var(--ink3);font-weight:400;letter-spacing:0">来自你的衣橱</span></div>
       <div class="chips wrap" style="padding-top:10px">
-        ${colors.map(c => `<button class="chip ${state.color === c[0] ? 'on' : ''}" data-fcolor="${c[0]}">${c[1]}</button>`).join('')}
+        ${colors.map(c => `<button class="chip ${state.colorSel.includes(c) ? 'on' : ''}" data-fcolor="${c}">${c}<b>${colorCount[c]}</b></button>`).join('')}
       </div>
-      <button class="btn btn-primary" style="margin-top:22px" data-act="closeFilter">看这 <span id="filterN">${visibleItems().length}</span> 件</button>
+      <div class="filterlive" id="filterLive">${n} 件符合 · 衣橱共 ${ITEMS.length} 件</div>
+      <button class="btn btn-primary" style="margin-top:16px" data-act="closeFilter">看这 ${n} 件</button>
       <button class="btn btn-ghost" style="margin-top:8px" data-act="clearFilter">清空筛选</button>
     `);
   }
@@ -4192,14 +4241,29 @@
   }
 
   function sheetSort(){
+    const active = (SORTS.find(x => x.v === state.sort) || {}).n || '按分类';
     openSheet(`
       <h2>排序</h2>
-      <p class="shsub">默认按品类分层。换一种，衣橱就摊平按这个顺序排。</p>
-      <div style="margin-top:10px">
-        ${SORTS.map(o => `<button class="row" style="width:100%" data-act="setSort" data-v="${o.v}"><span class="rl">${o.n}</span><span class="rr">${state.sort === o.v ? '●' : ''}</span></button>`).join('')}
+      <p class="shsub">现在是「${active}」。选一个，关掉面板就按它排。</p>
+      <div class="sortlist" style="margin-top:12px">
+        ${SORTS.map(o => `<button class="sortrow ${state.sort === o.v ? 'on' : ''}" data-act="setSort" data-v="${o.v}">
+          <span class="srn">${o.n}</span>
+          <span class="srd">${SORT_HINT[o.v] || ''}</span>
+          <span class="srk">${state.sort === o.v ? '✓' : ''}</span>
+        </button>`).join('')}
       </div>
+      <p class="shsub" style="margin-top:14px">排序只改顺序，不藏衣服。想少看几件，用上面的筛选。</p>
     `);
   }
+
+  const SORT_HINT = {
+    cat:'按上装、下装、外套分开，最接近衣柜的样子',
+    recent:'最近穿过的排前面，先想得起它',
+    most:'穿得最多的排前面，顺手的那几件',
+    idle:'最久没穿的排前面，提醒你还有它',
+    cost:'单次穿着成本最低的排前面',
+    new:'最近加进来的排前面'
+  };
 
   function sheetRename(){
     openSheet(`
@@ -4444,7 +4508,8 @@
 
     const cat = e.target.closest('[data-cat]');
     if (cat){
-      state.cat = cat.dataset.cat;
+      const v = cat.dataset.cat;
+      state.cat = (v === 'all' || state.cat === v) ? 'all' : v;
       state.sub = 'all'; state.setsel = 'all';
       renderWardrobe();
       return;
@@ -4474,19 +4539,35 @@
 
     const ftag = e.target.closest('[data-ftag]');
     if (ftag){
-      state.filter = ftag.dataset.ftag;
-      $$('[data-ftag]').forEach(b => b.classList.toggle('on', b === ftag));
-      renderWardrobe();
-      const n = $('#filterN'); if (n) n.textContent = visibleItems().length;
+      const v = ftag.dataset.ftag;
+      const i = state.tagSel.indexOf(v);
+      if (i >= 0) state.tagSel.splice(i, 1); else state.tagSel.push(v);
+      ftag.classList.toggle('on', state.tagSel.includes(v));
+      renderWardrobe(); syncFilterLive();
       return;
     }
 
     const fcolor = e.target.closest('[data-fcolor]');
     if (fcolor){
-      state.color = fcolor.dataset.fcolor;
-      $$('[data-fcolor]').forEach(b => b.classList.toggle('on', b === fcolor));
+      const v = fcolor.dataset.fcolor;
+      const i = state.colorSel.indexOf(v);
+      if (i >= 0) state.colorSel.splice(i, 1); else state.colorSel.push(v);
+      fcolor.classList.toggle('on', state.colorSel.includes(v));
+      renderWardrobe(); syncFilterLive();
+      return;
+    }
+
+    /* 从「已选条件」里点掉一条 */
+    const fclear = e.target.closest('[data-fclear]');
+    if (fclear){
+      const [k, v] = fclear.dataset.fclear.split('|');
+      if (k === 'tag') state.tagSel = state.tagSel.filter(x => x !== v);
+      else if (k === 'color') state.colorSel = state.colorSel.filter(x => x !== v);
+      else if (k === 'sub') state.sub = 'all';
+      else if (k === 'set') state.setsel = 'all';
+      else if (k === 'cat'){ state.cat = 'all'; state.sub = 'all'; }
+      else if (k === 'q'){ const q = $('#wSearch'); if (q) q.value = ''; }
       renderWardrobe();
-      const n = $('#filterN'); if (n) n.textContent = visibleItems().length;
       return;
     }
 
@@ -4572,7 +4653,7 @@
         return;
       }
       if (a === 'findLucky'){
-        state.cat = 'all'; state.sub = 'all'; state.setsel = 'all'; state.color = '灰'; state.sort = 'cat';
+        state.cat = 'all'; state.sub = 'all'; state.setsel = 'all'; state.tagSel = []; state.colorSel = ['灰']; state.sort = 'cat';
         closeSheet(); show('wardrobe'); toast('筛出了衣橱里的灰 · 一共 ' + ITEMS.filter(i => i.color === '灰').length + ' 件');
         return;
       }
@@ -4976,7 +5057,8 @@
         return;
       }
       if (a === 'closeFilter'){ closeSheet(); renderWardrobe(); return; }
-      if (a === 'clearFilter'){ state.filter = 'all'; state.color = 'all'; renderWardrobe(); sheetFilter(); return; }
+      if (a === 'clearFilter'){ state.tagSel = []; state.colorSel = []; state.sub = 'all'; state.setsel = 'all'; const q = $('#wSearch'); if (q) q.value = ''; renderWardrobe(); sheetFilter(); return; }
+      if (a === 'clearAllFilters'){ state.tagSel = []; state.colorSel = []; state.sub = 'all'; state.setsel = 'all'; state.cat = 'all'; const q2 = $('#wSearch'); if (q2) q2.value = ''; renderWardrobe(); return; }
       if (a === 'reclass'){ closeSheet(); toast(`已重新识别 · ${ITEMS.length} 件归位，0 件待确认`); return; }
       if (a === 'sendCode'){ sendCode(); return; }
       if (a === 'agree'){

@@ -1899,3 +1899,27 @@ html[data-skin="indigo"] .msgface{border-radius:50%;border-color:rgba(80,70,120,
   border:1px solid var(--line); border-radius:999px;
   padding:4px 10px; white-space:nowrap;
 }
+
+/* 12.12z8 · 衣橱筛选：多选、可逐条取消、实时计数 */
+.fbar{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fbar::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#FBF8F0;font:inherit;font-size:11.5px;color:var(--ink)}
+.fchip i{font-style:normal;color:var(--ink3);font-size:12px;line-height:1}
+.fchip:active{background:#F3EEE2}
+.fclearall{flex:0 0 auto;border:0;background:transparent;font:inherit;font-size:11.5px;color:var(--ink3);text-decoration:underline;height:28px;padding:0 4px}
+.filterlive{margin-top:16px;font-size:11.5px;color:var(--ink3)}
+.sortlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.sortrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:12px 14px;background:#FDFBF5;border:0;border-bottom:1px solid var(--line);font:inherit}
+.sortrow:last-child{border-bottom:0}
+.sortrow .srn{font-size:13px;color:var(--ink)}
+.sortrow .srd{font-size:11px;color:var(--ink3);line-height:1.55}
+.sortrow .srk{grid-row:1 / span 2;align-self:center;color:var(--accent);font-size:14px}
+.sortrow.on{background:#F6F1E4}
+.chip b{font-weight:400;color:var(--ink3);margin-left:4px;font-size:10.5px}
+
+/* 12.12z8b · hidden 必须真的不占位：聚光灯移开后，隐形卡片不该再吃掉点击 */
+.obmask[hidden]{display:none !important}
+.sortrow{display:grid;grid-template-columns:minmax(0,1fr) 22px;grid-template-areas:"n k" "d k";gap:2px 10px;padding:11px 14px;align-items:start}
+.sortrow .srn{grid-area:n;font-size:13px;line-height:1.5}
+.sortrow .srd{grid-area:d;font-size:10.5px;line-height:1.55;color:var(--ink3)}
+.sortrow .srk{grid-area:k;justify-self:end;align-self:center;font-size:13px;line-height:1}
