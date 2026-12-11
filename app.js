@@ -330,7 +330,7 @@
   const SKINS = [
     {id:'paper', n:'素笺', d:'宣纸的细颗粒，双线的框，宋体标题。',
      bg:'#F4F1E9', card:'#FAF8F2', ink:'#1B1A17', accent:'#7B3B33', soft:'#EFE3DC',
-     tex:'radial-gradient(rgba(27,26,23,.035) .55px, transparent .55px)', texSize:'3px 3px',
+     tex:'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'140\' height=\'140\'><filter id=\'p\'><feTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/><feColorMatrix type=\'saturate\' values=\'0\'/></filter><rect width=\'140\' height=\'140\' filter=\'url(%23p)\' opacity=\'0.05\'/></svg>")', texSize:'140px 140px',
      rad:'18px', btnr:'14px', head:['var(--serif)','400','.02em'], deco:'#7B3B33', rule:'rgba(27,26,23,.13)', bar:'rgba(244,241,233,.94)', tile:'#F2ECE1'},
 
     {id:'sand',  n:'暖砂', d:'黄昏的光晕，大圆角，点线的分隔。',
