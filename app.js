@@ -2017,6 +2017,134 @@
     try { return JSON.parse(localStorage.getItem(EXIT_KEY) || '{}') || {}; } catch(e){ return {}; }
   }
   function saveExitMap(m){ try { localStorage.setItem(EXIT_KEY, JSON.stringify(m)); } catch(e){} }
+  /* 出口分享图：这一年你把多少件衣服放走了。
+     晒的不是好看，是"我是什么样的人"。 */
+  async function makeExitCard(){
+    const map = exitMap();
+    const marked = ITEMS.filter(it => map[it.id]);
+    const cnt = k => marked.filter(it => map[it.id] === k).length;
+    const total = marked.length;
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const css = getComputedStyle(document.documentElement);
+    const paper = css.getPropertyValue('--paper').trim() || '#F4F1E9';
+    const ink = css.getPropertyValue('--ink').trim() || '#1B1A17';
+    const soft = css.getPropertyValue('--accent').trim() || '#7B3B33';
+    const serif = '"Songti SC","STSong","Noto Serif SC",serif';
+    const sans = '-apple-system,"PingFang SC",sans-serif';
+    const M = 90;
+    x.fillStyle = paper; x.fillRect(0, 0, W, H);
+    x.textAlign = 'left'; x.globalAlpha = 1;
+
+    x.fillStyle = ink; x.globalAlpha = .55; x.fillRect(M, 150, 44, 2); x.globalAlpha = 1;
+    x.font = '400 26px ' + serif; x.globalAlpha = .62; x.fillStyle = ink;
+    x.fillText('衣橱出口 · 年底清点', M + 60, 162); x.globalAlpha = 1;
+
+    x.font = '400 30px ' + serif; x.globalAlpha = .55;
+    x.fillText('这一年，我从衣橱里放走了', M, 262); x.globalAlpha = 1;
+
+    x.fillStyle = ink; x.font = '500 190px ' + serif;
+    const num = String(total);
+    x.fillText(num, M - 6, 448);
+    const nw = x.measureText(num).width;
+    x.font = '400 52px ' + serif;
+    x.fillText('件', M + nw + 16, 446);
+
+    x.font = '400 30px ' + sans; x.globalAlpha = .62; x.fillStyle = ink;
+    x.fillText('它们没坏，只是不该再待在柜子里。', M, 514); x.globalAlpha = 1;
+
+    const stat = [['捐', cnt('donate')], ['改', cnt('alter')], ['转', cnt('resell')], ['收', cnt('recycle')]];
+    stat.forEach((r, i) => {
+      const X = M + i * 224;
+      x.fillStyle = ink; x.globalAlpha = .45; x.font = '400 24px ' + serif;
+      x.fillText(r[0], X, 606); x.globalAlpha = 1;
+      x.font = '400 60px ' + serif; x.fillText(String(r[1]), X + 44, 614);
+    });
+    x.fillStyle = ink; x.globalAlpha = .12; x.fillRect(M, 660, W - M * 2, 1); x.globalAlpha = 1;
+
+    const pick = marked.slice(0, 6);
+    const imgs = await Promise.all(pick.map(it => loadImg(cssUrl('--t-' + (it.imgId || it.id)))));
+    const gap = 22, top = 720, bottom = 1330;
+    const n = pick.length;
+    const cols = n <= 2 ? n : 3;
+    let size = Math.floor((W - M * 2 - gap * (cols - 1)) / cols);
+    if (cols === 1) size = 520;
+    const gridRows = Math.ceil(n / cols);
+    const blockH = gridRows * size + (gridRows - 1) * gap;
+    const startY = top + Math.max(0, (bottom - top - blockH) / 2);
+    pick.forEach((it, i) => {
+      const col = i % cols, gr = Math.floor(i / cols);
+      const rowN = Math.min(cols, n - gr * cols);
+      const rowW = rowN * size + (rowN - 1) * gap;
+      const X = (W - rowW) / 2 + col * (size + gap);
+      const Y = startY + gr * (size + gap);
+      x.fillStyle = '#F2ECE1'; rr(x, X, Y, size, size, 10); x.fill();
+      const im = imgs[i];
+      if (im){
+        const sc = Math.min(size * .78 / im.width, size * .78 / im.height);
+        x.drawImage(im, X + (size - im.width * sc) / 2, Y + (size - im.height * sc) / 2, im.width * sc, im.height * sc);
+      }
+    });
+
+    x.fillStyle = ink; x.font = '400 28px ' + serif; x.globalAlpha = .7;
+    x.fillText('不是扔掉。是让它们去还在穿的人那里。', M, 1416);
+    x.font = '400 22px ' + sans; x.globalAlpha = .4;
+    x.fillText('镜叙不代收、不转寄、不代捐', M, 1458);
+    if (total > 6){ x.fillText('另有 ' + (total - 6) + ' 件没放进这张图', M, 1494); }
+    x.globalAlpha = 1;
+
+    /* 报名字：图里只有衣服，名字让它有重量 */
+    x.font = '400 24px ' + serif; x.fillStyle = ink; x.globalAlpha = .55;
+    const names = marked.map(it => it.n).join(' · ');
+    const maxW = W - M * 2;
+    let line = '', ly = 1560;
+    names.split(' · ').forEach((nm, i, arr) => {
+      const t = line ? line + ' · ' + nm : nm;
+      if (x.measureText(t).width > maxW && line){
+        x.fillText(line, M, ly); ly += 40; line = nm;
+      } else { line = t; }
+    });
+    if (line) x.fillText(line, M, ly);
+    x.globalAlpha = 1;
+
+    x.fillStyle = ink; x.globalAlpha = .14; x.fillRect(M, H - 250, W - M * 2, 1); x.globalAlpha = 1;
+    x.font = '400 40px ' + serif; x.fillStyle = ink;
+    x.fillText('镜叙', M, H - 176);
+    x.font = '400 20px ' + sans; x.globalAlpha = .5;
+    x.fillText('J I N G X U', M + 96, H - 178);
+    x.fillText('只用你已有的衣服', M, H - 128);
+    x.fillText('xuechi12.github.io/jingxu', M, H - 92);
+    x.globalAlpha = 1;
+    x.fillStyle = soft; rr(x, W - M - 92, H - 208, 92, 92, 10); x.fill();
+    x.fillStyle = paper; x.font = '400 46px ' + serif; x.textAlign = 'center';
+    x.fillText('叙', W - M - 46, H - 146); x.textAlign = 'left';
+    return c.toDataURL('image/jpeg', .92);
+  }
+
+  async function openExitCard(){
+    if (!Object.keys(exitMap()).length){ toast('先在下面标几件，图才有东西可写'); return; }
+    toast('正在生成…');
+    let url;
+    try { url = await makeExitCard(); } catch(e){ toast('这张没画出来，再试一次'); return; }
+    const d = document.createElement('div');
+    d.className = 'sharewrap';
+    d.innerHTML = '<div class="sharebox">'
+      + '<img src="' + url + '" alt="衣橱出口年度图">'
+      + '<div class="shareact">'
+      + '<a class="btn btn-primary" download="镜叙-衣橱出口.jpg" href="' + url + '">保存到相册</a>'
+      + '<p class="sharehint">手机上是「长按图片 → 存储到相册」。图里没有你的照片，只有你放走的衣服。</p>'
+      + '<button class="btn btn-ghost" data-shareclose>先不发了</button>'
+      + '</div></div>';
+    document.querySelector('.phone').appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+    d.addEventListener('click', e => {
+      if (e.target === d || e.target.closest('[data-shareclose]')){
+        d.classList.remove('on'); setTimeout(() => d.remove(), 280);
+      }
+    });
+  }
+
   function renderExit(){
     const box = $('#exitBody'); if (!box) return;
     const map = exitMap();
@@ -2061,6 +2189,7 @@
         <p><b>我们的位置：</b>镜叙不代收、不转寄、不代捐，也不收集你的地址和衣服照片。你在这里标记、出门、回来记一笔，就够了。</p>
       </div>
 
+      <button class="btn btn-ghost" style="margin-top:18px" data-act="exitCard">生成「这一年放走了几件」</button>
       <p class="vprivacy">标记只存在这台设备上。我们不记录你捐给了谁，因为你不需要向我们证明。</p>`;
   }
 
@@ -3358,6 +3487,7 @@
         renderSkin(); renderProfile();
         return;
       }
+      if (a === 'exitCard'){ openExitCard(); return; }
       if (a === 'exitMark'){
         const map = exitMap(), id = actEl.dataset.id, to = actEl.dataset.to;
         if (map[id] === to) delete map[id]; else map[id] = to;
