@@ -1309,3 +1309,35 @@ html[data-skin="indigo"] .ritual{border-style:dashed}
 .shareact .btn-primary{background:#FAF8F2;color:#1B1A17;text-decoration:none;font-size:14px;height:46px}
 .shareact .btn-ghost{color:#FAF8F2;border-color:rgba(250,248,242,.35);height:42px;font-size:13px;background:none}
 .sharehint{font-size:10.5px;line-height:1.65;color:rgba(250,248,242,.72);text-align:center;margin:0}
+
+/* ===== 12.11j · 青梧（尚衣女官）===== */
+#personaCard{margin-top:16px}
+.note{width:100%;display:flex;align-items:stretch;gap:12px;text-align:left;position:relative;
+  padding:14px 14px 14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);
+  box-shadow:0 14px 30px -26px rgba(27,26,23,.6)}
+.note-bar{width:2px;flex:none;background:var(--deco);opacity:.75;border-radius:2px}
+.note-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.note-from{font-family:var(--serif);font-size:10px;letter-spacing:.18em;color:var(--deco)}
+.note-line{font-family:var(--serif);font-size:15px;line-height:1.72;color:var(--ink);letter-spacing:.01em}
+.note-line + .note-line{color:var(--ink2);font-size:13.5px}
+.note-seal{flex:none;align-self:flex-start;width:22px;height:22px;border-radius:4px;background:var(--deco);color:var(--paper);
+  font-family:var(--serif);font-size:12px;display:flex;align-items:center;justify-content:center;opacity:.9}
+
+.pnote{position:absolute;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;
+  padding:0 18px 120px;background:rgba(24,22,18,.4);opacity:0;transition:opacity .3s ease}
+.pnote.on{opacity:1}
+.pnote-card{position:relative;width:100%;max-width:320px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--rad);padding:22px 20px 18px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);
+  transform:translateY(12px);transition:transform .4s cubic-bezier(.2,.7,.3,1)}
+.pnote.on .pnote-card{transform:none}
+.pnote-from{font-family:var(--serif);font-size:9.5px;letter-spacing:.2em;color:var(--deco)}
+.pnote-line{font-family:var(--serif);font-size:17px;line-height:1.8;margin:12px 0 16px;color:var(--ink)}
+.pnote-foot{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.1em;color:var(--ink3);
+  padding-top:12px;border-top:1px solid var(--line)}
+.pnote-seal{width:26px;height:26px;border-radius:4px;background:var(--deco);color:var(--paper);font-family:var(--serif);
+  font-size:13px;display:flex;align-items:center;justify-content:center}
+.pnote-x{margin-top:14px;width:100%;height:38px;border-radius:var(--btnr);background:var(--ink);color:#F7F4EC;font-size:12.5px;letter-spacing:.06em}
+
+.psheet{padding:18px 0 0}
+.psheet p{font-family:var(--serif);font-size:16px;line-height:1.9;margin:0 0 14px;color:var(--ink)}
+.psheet-sign{font-family:var(--serif);font-size:11px;letter-spacing:.16em;color:var(--ink3);text-align:right;margin-top:18px}

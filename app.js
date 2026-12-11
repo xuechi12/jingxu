@@ -633,6 +633,105 @@
     });
   }
 
+  /* ---------- 青梧：尚衣女官 ----------
+     她不是客服，是个有脾气的人：会记得哪件衣服多久没出门，会念你换太多套，
+     会因为你连续穿旧衣而高看你一眼。所有台词都在本地，没有模型、不联网。 */
+  const PERSONA = {n:'青梧', t:'尚衣女官'};
+  const PERSONA_LINES = {
+    calm: [
+      '今日风小，灰针织正当时。你若不嫌单薄，就这样出门。',
+      '衣橱不必大。穿得过来，才是自己的。',
+      '本官不劝你添新衣。你有的，够你穿很久。',
+      '今日不必更好，只需不同。'
+    ],
+    worn: [
+      '记下了。袖口收得干净，这一天算数。',
+      '这身成了。下次它还会在库里等你。',
+      '穿出去才算衣服，挂在柜里只是一块布。',
+      '今日这身，配得上你出门的那条路。'
+    ],
+    reroll: [
+      '又换了。衣橱不催你，我催。',
+      '挑来挑去，其实第一套最顺眼。',
+      '换可以。但别换到迟到。'
+    ],
+    idle: [
+      '库里有 {n} 件，久未出门。不是它们不好，是还没轮到。',
+      '库里有 {n} 件，上次见天日还是上个月。你抽一天给它们。'
+    ],
+    busy: [
+      '今日有约，穿搭宜稳。别在最后一刻改主意。',
+      '见人先看领口，其次看鞋。这两处干净，就够了。'
+    ]
+  };
+  const PERSONA_KEY = 'jx_persona';
+  const personaOn = () => { try { return localStorage.getItem(PERSONA_KEY) !== '0'; } catch(e){ return true; } };
+  const personaIdle = () => ITEMS.filter(it => it.worn <= 6).length;
+  function personaPick(list, seed){
+    const arr = Array.isArray(list) ? list : [list];
+    return arr[Math.abs(seed) % arr.length];
+  }
+  function personaLines(){
+    const out = [];
+    const d = new Date();
+    const seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    const look = LOOKS[state.look];
+    const idle = personaIdle();
+    /* 当前这套里如果有久未穿的，她一定先提这个 */
+    const cold = look.pieces.map(find).filter(it => it && it.worn <= 6);
+    if (cold.length) out.push(`这套里的${cold[0].short}，上一次穿是${cold[0].last}。它值得今天。`);
+    out.push(personaPick(PERSONA_LINES.calm, seed));
+    if (idle > 0) out.push(personaPick(PERSONA_LINES.idle, seed + 1).replace('{n}', idle));
+    if (state.scene && state.scene !== '独处') out.push(personaPick(PERSONA_LINES.busy, seed + 2));
+    return out.slice(0, 2);
+  }
+  function renderPersona(){
+    const box = $('#personaCard'); if (!box) return;
+    if (!personaOn()){ box.innerHTML = ''; return; }
+    const lines = personaLines();
+    box.innerHTML = `
+      <button class="note" data-act="personaSheet">
+        <span class="note-bar"></span>
+        <span class="note-body">
+          <span class="note-from">${PERSONA.t} · ${PERSONA.n}</span>
+          ${lines.map(l => `<span class="note-line">${l}</span>`).join('')}
+        </span>
+        <span class="note-seal">青</span>
+      </button>`;
+  }
+  function personaNote(kind){
+    if (!personaOn()) return;
+    const d = new Date();
+    const seed = d.getDate() + (kind === 'worn' ? 3 : kind === 'reroll' ? 7 : 0);
+    const line = personaPick(PERSONA_LINES[kind] || PERSONA_LINES.calm, seed);
+    const box = document.createElement('div');
+    box.className = 'pnote';
+    box.innerHTML = `
+      <div class="pnote-card">
+        <div class="pnote-from">${PERSONA.t} · ${PERSONA.n} 呈</div>
+        <p class="pnote-line">${line}</p>
+        <div class="pnote-foot"><span>${d.getMonth()+1} 月 ${d.getDate()} 日</span><span class="pnote-seal">青</span></div>
+        <button class="pnote-x" data-pnoteclose>收下</button>
+      </div>`;
+    document.querySelector('.phone').appendChild(box);
+    requestAnimationFrame(() => box.classList.add('on'));
+    const close = () => { box.classList.remove('on'); setTimeout(() => box.remove(), 280); };
+    box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-pnoteclose]')) close(); });
+    setTimeout(close, 5200);
+  }
+  function personaSheet(){
+    const lines = personaLines();
+    openSheet(`
+      <h2>${PERSONA.n}</h2>
+      <p class="shsub">${PERSONA.t} · 只管衣橱，不管别的</p>
+      <div class="psheet">
+        ${lines.map((l, i) => `<p>${l}</p>`).join('')}
+        <p class="psheet-sign">${PERSONA.n} 呈 · ${new Date().getMonth()+1} 月 ${new Date().getDate()} 日</p>
+      </div>
+      <p class="shsub" style="margin-top:14px">她记得你每件衣服上次穿的日子，也记得你有多少件在吃灰。台词全部写在本机，不联网、不上传。</p>
+      <button class="btn btn-ghost" style="margin-top:14px" data-act="personaOff">以后不用她提醒</button>`);
+  }
+
   function renderHome(){
     const look = LOOKS[state.look];
     const pieces = look.pieces.map(id => tile(find(id)));
@@ -641,6 +740,7 @@
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]}`;
     const mb = $('#moodBlock');
     if (mb) mb.innerHTML = moodHTML();
+    renderPersona();
     $('#lookCard').innerHTML = `
       <div class="look-top"><span>${look.temp}</span><span>${look.pieces.length} 件 · 都在你的衣橱里</span></div>
       <div class="pieces">${pieces.join('')}</div>
@@ -3180,6 +3280,15 @@
         renderSkin(); renderProfile();
         return;
       }
+      if (a === 'personaSheet'){
+        personaSheet();
+        return;
+      }
+      if (a === 'personaOff'){
+        try { localStorage.setItem(PERSONA_KEY, '0'); } catch(err){}
+        closeSheet(); renderPersona(); toast('她不再出现了');
+        return;
+      }
       if (a === 'shareCard'){
         openShareCard();
         return;
@@ -3634,6 +3743,7 @@
       closeSheet();
       renderHome();
       toast(`已记下：今天这套 · ${state.feel}`);
+      setTimeout(() => personaNote('worn'), 520);
       return;
     }
 
@@ -3709,6 +3819,12 @@
     }
 
     if (a === 'reroll'){
+      /* 她只在被换烦了的时候才吭声：每换第三次说一句 */
+      try {
+        const c = Number(localStorage.getItem('jx_rr') || 0) + 1;
+        localStorage.setItem('jx_rr', String(c));
+        if (c % 3 === 0 && personaOn()) setTimeout(() => personaNote('reroll'), 620);
+      } catch(err){}
       const prev = state.look;
       if (LOOKS.length > 1){
         const offset = 1 + Math.floor(Math.random() * (LOOKS.length - 1));
