@@ -35,6 +35,18 @@
   ];
 
   const TONE2LOOK = {松弛:0, 利落:1, 温柔:2, 有精神:1};
+  const MOOD_BASE = ['松弛','利落','温柔','有精神'];
+  const SCENES = ['客户','老板','同事','朋友','约会','独处'];
+  function sceneNote(s){
+    return ({
+      '客户':'见客户：整套收在两色以内，别让对方先看见图案。',
+      '老板':'见老板：肩线和领口要清楚，别让整套看起来太软。',
+      '同事':'见同事：日常感就够，不必今天最正式。',
+      '朋友':'见朋友：可以松一点，鞋舒服比好看重要。',
+      '约会':'约会：留一处亮点就够，别让全身都在说话。',
+      '独处':'今天不用给谁看，舒服就行。'
+    })[s] || '';
+  }
 
   const REQUESTS = [
     {id:1, who:'小满', sc:'周五约会', cd:'还剩 3 小时 12 分', items:['dress','coat','sneakers','scarf','bag','flats'], count:3, open:true, note:'想看起来温柔一点，但别太用力。', people:['满','南','栗'], last:'3 分钟前 · 南风出了一套'},
@@ -263,6 +275,7 @@
 
   const state = {
     route:'welcome', ret:'', nav:[], wardrobeName:'我的衣橱', tone:'松弛', look:0, worn:false, rating:0,
+    scene:'', moodOpen:false, myMoods:[],
     feel:'刚刚好', tempFeel:null,
     filter:'all', cat:'all', sub:'all', color:'all', seg:'square', sqCat:'ask', buddyCat:'all', hairCat:'recommend', makeupCat:'all', plan:'完整版', added:0, collected:{}, joined:false, copied:{},
     total:12, currentRequest:1, reqItems:[], tempRating:0, submitted:false,
@@ -363,22 +376,49 @@
   }
 
   /* ---------------- home ---------------- */
+  function moodHTML(){
+    const mine = (state.myMoods || []).filter(m => !MOOD_BASE.includes(m));
+    const all = MOOD_BASE.concat(mine);
+    const custom = !MOOD_BASE.includes(state.tone);
+    return `
+      <div class="moodrow">
+        <span class="moodlab">想看起来</span>
+        <div class="chips" id="moodChips">
+          ${all.map(m => `<button class="chip${m === state.tone ? ' on' : ''}" data-mood="${m}">${m}</button>`).join('')}
+          <button class="chip chip-more${custom ? ' on' : ''}" data-act="moodOther">都不是</button>
+        </div>
+      </div>
+      <div class="moodinput${state.moodOpen ? '' : ' hidden'}" id="moodInput">
+        <input id="moodCustom" maxlength="8" placeholder="写一个自己的词，8 字以内">
+        <button class="btn btn-primary" data-act="saveMood">用这个词</button>
+      </div>
+      <div class="moodrow">
+        <span class="moodlab">要面对</span>
+        <div class="chips" id="sceneChips">
+          ${SCENES.map(s => `<button class="chip${s === state.scene ? ' on' : ''}" data-scene="${s}">${s}</button>`).join('')}
+        </div>
+      </div>`;
+  }
+
   function renderHome(){
     const look = LOOKS[state.look];
     const pieces = look.pieces.map(id => tile(find(id)));
     const d = new Date();
     const dateEl = $('#homeDate');
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]}`;
+    const mb = $('#moodBlock');
+    if (mb) mb.innerHTML = moodHTML();
     $('#lookCard').innerHTML = `
-      <div class="look-top"><span class="look-no">NO. ${look.no}</span><span>${look.temp}</span></div>
+      <div class="look-top"><span>${look.temp}</span><span>${look.pieces.length} 件 · 都在你的衣橱里</span></div>
       <div class="pieces">${pieces.join('')}</div>
       <p class="look-statement">${statement(look)}</p>
       <div class="whys">${look.whys.join(' · ')}</div>
+      ${state.scene ? `<div class="look-scene">${sceneNote(state.scene)}</div>` : ''}
       <div class="look-note">${look.note}</div>`;
-    $('#homeSub').textContent = `深圳 · 通勤 · 想看起来${state.tone}`;
+    const where = state.scene === '独处' ? '只有自己' : (state.scene ? `今天见${state.scene}` : '通勤');
+    $('#homeSub').textContent = `深圳 · ${where} · 想看起来${state.tone}`;
     const hm = HAIR_MATCH[state.look], mk = MAKEUP_MATCH[state.look], hair = HAIR[hm.i], groom = $('#groomLink');
     if (groom) groom.innerHTML = `<div><b>今日打理 · ${hair.n} + ${mk.title}</b><span>按这套的领口和材质配的。换一套，这里也会跟着换。</span></div><em>›</em>`;
-    $$('#moodChips .chip').forEach(c => c.classList.toggle('on', c.dataset.mood === state.tone));
     const btn = $('#wearBtn');
     btn.textContent = state.worn ? '今天已定 · 再记一笔' : '今天穿这套 · 记一笔';
     $('#s2').classList.toggle('done', state.worn);
@@ -2557,7 +2597,16 @@
     const mood = e.target.closest('[data-mood]');
     if (mood){
       state.tone = mood.dataset.mood;
+      state.moodOpen = false;
       state.look = TONE2LOOK[state.tone] !== undefined ? TONE2LOOK[state.tone] : state.look;
+      renderHome();
+      return;
+    }
+
+    const scEl = e.target.closest('[data-scene]');
+    if (scEl){
+      const s = scEl.dataset.scene;
+      state.scene = state.scene === s ? '' : s;
       renderHome();
       return;
     }
@@ -3005,7 +3054,7 @@
       }
       if (a === 'planWear'){
         state.look = Number(actEl.dataset.i);
-        state.tone = LOOKS[state.look].tone;
+        if (MOOD_BASE.includes(state.tone)) state.tone = LOOKS[state.look].tone;
         state.hairPick = null; state.makeupPick = null;
         show('home');
         toast(`今天穿 NO.${LOOKS[state.look].no} · ${statement(LOOKS[state.look])}`);
@@ -3183,6 +3232,34 @@
     if (!act) return;
     const a = act.dataset.act;
 
+    if (a === 'moodOther'){
+      state.moodOpen = true;
+      renderHome();
+      const inp = $('#moodCustom');
+      if (inp) setTimeout(() => inp.focus(), 30);
+      return;
+    }
+
+    if (a === 'saveMood'){
+      const inp = $('#moodCustom');
+      const v = ((inp && inp.value) || '').trim().slice(0, 8);
+      if (!v){ toast('先写一个词，比如「不想被注意」'); return; }
+      state.myMoods = (state.myMoods || []).filter(m => m !== v).concat(v).slice(-6);
+      try { localStorage.setItem('jx_mymoods', JSON.stringify(state.myMoods)); } catch(err){}
+      state.tone = v;
+      state.moodOpen = false;
+      renderHome();
+      toast(`记下了「${v}」· 以后直接点它`);
+      return;
+    }
+
+    if (a === 'hideBar'){
+      const bar = $('#betabar');
+      if (bar) bar.style.display = 'none';
+      try { localStorage.setItem('jx_bar', '1'); } catch(err){}
+      return;
+    }
+
     if (a === 'fillSlots'){
       const slots = $('#slots');
       slots.innerHTML = ITEMS.slice(0,10).map(it => `<div class="slot filled">${tile(it)}</div>`).join('');
@@ -3289,7 +3366,7 @@
         const offset = 1 + Math.floor(Math.random() * (LOOKS.length - 1));
         state.look = (prev + offset) % LOOKS.length;
       }
-      state.tone = LOOKS[state.look].tone;
+      if (MOOD_BASE.includes(state.tone)) state.tone = LOOKS[state.look].tone;
       state.hairPick = null; state.makeupPick = null;
       state.worn = false;
       state.rating = 0;
@@ -3302,7 +3379,7 @@
 
     if (a === 'pickLook'){
       state.look = Number(act.dataset.i);
-      state.tone = LOOKS[state.look].tone;
+      if (MOOD_BASE.includes(state.tone)) state.tone = LOOKS[state.look].tone;
       state.hairPick = null; state.makeupPick = null;
       closeSheet();
       renderHome();
@@ -3629,6 +3706,9 @@
     if (savedAva && savedAva.id){ state.profile.avatar = savedAva.id; state.profile.avatarMonth = savedAva.month || ''; }
     const savedName = (localStorage.getItem('jx_wardrobe_name') || '').trim();
     if (savedName) state.wardrobeName = savedName.slice(0, 12);
+    const mm = JSON.parse(localStorage.getItem('jx_mymoods') || '[]');
+    if (Array.isArray(mm)) state.myMoods = mm.filter(x => typeof x === 'string').slice(-6);
+    if (localStorage.getItem('jx_bar') === '1'){ const b = $('#betabar'); if (b) b.style.display = 'none'; }
   } catch(err){}
   renderAtlas();
   renderHome();

@@ -163,28 +163,24 @@
 
     <!-- 04 home -->
     <section class="view with-tab" id="v-home">
-      <div class="betabar"><span>镜叙 2.0 内测</span><span>所有预约与发布仅在本机演示</span></div>
+      <div class="betabar" id="betabar"><span>镜叙 2.0 内测</span><span>所有预约与发布仅在本机演示</span><button class="bbx" data-act="hideBar" aria-label="关闭">×</button></div>
       <div class="eyebrow" id="homeDate">12.03 · 周四</div>
       <h1>今天，穿这一套。</h1>
       <p class="sub" id="homeSub">深圳 · 通勤 · 想看起来松弛</p>
       <div class="dayrow">
         <button class="daytemp" data-sheet="weather" style="background:none;border:0"><b>22°</b><span>多云 · 湿度 61%</span></button>
-        <button class="luck" data-sheet="luck"><span class="sw"></span>今日幸运色 · 雾灰 <i>›</i></button>
+        <button class="luck" data-sheet="luck"><span class="sw"></span>今日色卡 · 雾灰 <i>›</i></button>
       </div>
-      <div class="chips" id="moodChips">
-        <button class="chip on" data-mood="松弛">松弛</button>
-        <button class="chip" data-mood="利落">利落</button>
-        <button class="chip" data-mood="温柔">温柔</button>
-        <button class="chip" data-mood="有精神">有精神</button>
-      </div>
+      <div class="moodblock" id="moodBlock"></div>
 
       <div class="look" id="lookCard"></div>
 
       <div class="actions">
         <button class="btn btn-primary" id="wearBtn" data-act="wear">今天穿这套 · 记一笔</button>
-        <div class="btn-row">
-          <button class="btn btn-ghost" data-act="reroll">换一套</button>
-          <button class="btn btn-ghost" data-sheet="swap">换一件</button>
+        <div class="altlinks">
+          <button data-act="reroll">换一套</button>
+          <span>·</span>
+          <button data-sheet="swap">换一件</button>
         </div>
       </div>
 
@@ -348,7 +344,7 @@
     <section class="view with-tab" id="v-image">
       <div class="eyebrow">形象 · 四件事</div>
       <h1>从头到脚，慢慢清楚。</h1>
-      <p class="sub">今日穿搭、私密档案、妆发图鉴、身体数据与审美学院。不是体检报告，是每天能用的判断。</p>
+      <p class="sub">今日穿搭、妆发图鉴、身体数据、审美学院。不是体检报告，是每天能用的判断。</p>
       <div id="imageBody"></div>
     </section>
 

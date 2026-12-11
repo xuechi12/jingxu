@@ -1113,3 +1113,37 @@ h1{
 .mkpicker.full .mkph{aspect-ratio:1/1.12;background-position:center 24%}
 .simbody .minilink{color:var(--accent)}
 @media (max-width:380px){.simcard{grid-template-columns:78px 1fr;gap:10px}.simfacts span{font-size:9px}}
+
+/* ===== 12.11 内测版：首页主图放大 + 心情可选可自定义 ===== */
+.look{padding:16px 16px 18px}
+.look-top{font-size:10px;letter-spacing:.1em;color:var(--ink3);opacity:.9}
+.pieces{grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 16px}
+.pieces .tile{aspect-ratio:3/4;border-radius:14px}
+.look-statement{font-size:27px;line-height:1.45}
+.look-scene{margin-top:12px;padding:9px 11px;border-left:2px solid var(--accent);background:rgba(123,59,51,.055);border-radius:0 8px 8px 0;font-size:11.5px;line-height:1.65;color:var(--ink2)}
+
+.altlinks{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:13px;font-size:12px;color:var(--ink3)}
+.altlinks span{color:rgba(27,26,23,.28)}
+.altlinks button{color:var(--ink3);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(27,26,23,.22);font-size:12px;letter-spacing:.04em}
+.altlinks button:active{color:var(--ink)}
+
+.daytemp b{font-size:20px}
+
+.moodblock{margin-top:2px}
+.moodrow{display:flex;align-items:center;gap:8px;padding-top:9px}
+.moodlab{flex:none;font-size:9.5px;letter-spacing:.06em;color:var(--ink3);width:50px;white-space:nowrap;line-height:1.3}
+.moodrow .chips{flex:1;min-width:0;padding:9px 0 2px;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.moodrow .chips::-webkit-scrollbar{display:none}
+.moodblock .chip{padding:5px 8px;font-size:11px;white-space:nowrap;flex:none;letter-spacing:0}
+.chip-more{color:var(--ink3);border-style:dashed;border-color:rgba(27,26,23,.22)}
+.chip-more.on{color:#F7F4EC;border-style:solid}
+
+.moodinput{display:flex;gap:8px;margin:8px 0 2px 58px}
+.moodinput.hidden{display:none}
+.moodinput input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:#FBF8F0;padding:9px 11px;font-size:12.5px;color:var(--ink);outline:none}
+.moodinput input::placeholder{color:rgba(139,133,119,.75)}
+.moodinput .btn{flex:none;width:auto;padding:9px 14px;font-size:11.5px;border-radius:10px}
+
+.betabar{position:relative;padding-right:26px}
+.betabar .bbx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:22px;height:22px;line-height:1;font-size:14px;color:var(--ink3);opacity:.7}
+@media (max-width:360px){.moodlab{width:44px}.moodinput{margin-left:52px}}
