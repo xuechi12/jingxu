@@ -914,8 +914,14 @@
       if (m.look && last) return `<div class="bub qw"><p>${m.text}</p>${chatLookHTML()}</div>`;
       return `<div class="bub qw"><p>${m.text}</p></div>`;
     }).join('');
+    /* 只在真的滚不动、或者刚说完话时才贴底；内容只多一点点时留在顶部，
+       免得把「22° · 还没说见谁」那行顶到固定标题下面去 */
     const sc = $('#homeScroll');
-    if (sc) sc.scrollTop = sc.scrollHeight;
+    if (sc){
+      const over = sc.scrollHeight - sc.clientHeight;
+      const mine = state.chat.length && state.chat[state.chat.length - 1].who === 'me';
+      sc.scrollTop = (mine || over > 160) ? sc.scrollHeight : 0;
+    }
   }
   function chatLookHTML(){
     const look = LOOKS[state.look];
@@ -997,6 +1003,15 @@
     renderChatChips();
     renderHomeToday();
     renderHomeAside();
+    const tcta = $('#tourCta');
+    if (tcta){
+      let seen = false;
+      try { seen = localStorage.getItem('jx_tour') === '1'; } catch(e){}
+      tcta.hidden = seen;
+      /* 还没看过导览的新人，先别看"45 天没穿"这句，首屏留白更干净 */
+      const aside = $('#homeAside');
+      if (aside) aside.style.display = seen ? '' : 'none';
+    }
     /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
     if (!letterTried){
       letterTried = true;
@@ -2081,6 +2096,61 @@
       show('home');
       toast('欢迎回来，林漾');
     }
+  }
+
+  /* ---------------- 功能导览：底部五格，逐格讲一遍 ---------------- */
+  const TOUR = [
+    {r:'home', t:'今天 · 说一句就够了',
+     d:'跟她说「明天要见客户」「有点冷」就行。她给你一套，四件全从你自己的柜子里出。不用挑风格，也不用报身材。'},
+    {r:'wardrobe', t:'衣橱 · 你的衣服都在这',
+     d:'加一件、改标签、放走一件。先放几件真的进来，她才搭得准。这个柜子只有你能看见，不排名、不公开。'},
+    {r:'image', t:'打理 · 动手的地方',
+     d:'妆发图鉴、身材与版型、审美学院都在这。只给做法和版型建议，不给长相打分。'},
+    {r:'mutual', t:'服务 · 真人广场与手艺人',
+     d:'匿名发帖问「周五约会穿什么」，也能找搭配师、收纳师、改衣。右上角铃铛是别人回你的消息。'},
+    {r:'me', t:'我 · 设置都在这一格',
+     d:'身份、皮肤、会员、周报、排期、导出、备份、衣橱出口。想改称呼也只在「我的档案」里改，它不会每天变。'}
+  ];
+  let tourI = 0;
+
+  function tourPlace(){
+    const step = TOUR[tourI]; if (!step) return;
+    const tab = document.querySelector('.tab[data-go="' + step.r + '"]');
+    const hole = $('#tourHole'), card = $('#tourCard'), phone = $('.phone');
+    if (!tab || !hole || !card) return;
+    const b = tab.getBoundingClientRect();
+    const p = phone ? phone.getBoundingClientRect() : {left:0, top:0, bottom:window.innerHeight};
+    const pad = 9;
+    hole.style.left = (b.left - p.left - pad) + 'px';
+    hole.style.top = (b.top - p.top - pad) + 'px';
+    hole.style.width = (b.width + pad * 2) + 'px';
+    hole.style.height = (b.height + pad * 2) + 'px';
+    card.style.bottom = (p.bottom - b.top + 18) + 'px';
+  }
+
+  function tourRender(){
+    const step = TOUR[tourI]; if (!step) return;
+    const t = $('#tour'); if (!t) return;
+    t.hidden = false;
+    $('#tourStep').textContent = '功能导览 ' + String(tourI + 1).padStart(2,'0') + ' / ' + String(TOUR.length).padStart(2,'0');
+    $('#tourTitle').textContent = step.t;
+    $('#tourDesc').textContent = step.d;
+    $('#tourNext').textContent = (tourI === TOUR.length - 1) ? '开始用' : '下一步';
+    show(step.r);
+    requestAnimationFrame(tourPlace);
+    setTimeout(tourPlace, 340);
+  }
+
+  function tourStart(){ tourI = 0; tourRender(); }
+  function tourNext(){
+    if (tourI >= TOUR.length - 1){ tourEnd(); return; }
+    tourI += 1; tourRender();
+  }
+  function tourEnd(){
+    const t = $('#tour'); if (t) t.hidden = true;
+    try { localStorage.setItem('jx_tour', '1'); } catch(e){}
+    show('home');
+    toast('导览看完了 · 「我 → 功能导览」随时再看');
   }
 
   /* ---------------- quiz ---------------- */
@@ -4087,6 +4157,9 @@
       }
       if (a === 'exitCard'){ openExitCard(); return; }
       if (a === 'guideSkip'){ try { localStorage.setItem('jx_tour','1'); } catch(e){} show('home'); return; }
+      if (a === 'tourStart'){ tourStart(); return; }
+      if (a === 'tourNext'){ tourNext(); return; }
+      if (a === 'tourSkip'){ tourEnd(); return; }
       if (a === 'homeRole'){ setRole(actEl.dataset.role); return; }
       if (a === 'openRecord'){ sheetRecord(); return; }
       if (a === 'chatSend'){

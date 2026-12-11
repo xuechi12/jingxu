@@ -196,8 +196,8 @@
         <div class="rule"><b>04</b><h3>衣服可以放走</h3><p>「我 → 衣橱出口」标记捐 / 改 / 转 / 收。我们不代收，也不问你捐给了谁。</p></div>
       </div>
       <div class="bottomdock">
-        <button class="btn btn-primary" data-go="home">看今天这套</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">以后在「我」里再看</button>
+        <button class="btn btn-primary" data-act="tourStart">带我走一遍（30 秒）</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">我直接开始</button>
       </div>
     </section>
 
@@ -212,6 +212,7 @@
         </div>
         <h1 class="homeh1">今天穿什么，<br>问她。</h1>
         <div class="homewx" id="homeWx">22° · 多云</div>
+        <button class="tourcta" id="tourCta" data-act="tourStart" hidden>第一次来 · 30 秒认一下这五个格子<i class="chev"></i></button>
       </div>
 
       <div class="homescroll" id="homeScroll">
@@ -464,7 +465,8 @@
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
-        <button class="row" data-go="guide1"><span class="rl">新手指引</span><span class="rr">4 步 · 约 1 分钟 <i class="chev"></i></span></button>
+        <button class="row" data-go="guide1"><span class="rl">新手指引</span><span class="rr">4 步 · 这里不做什么 <i class="chev"></i></span></button>
+        <button class="row" data-act="tourStart"><span class="rl">功能导览</span><span class="rr">5 格 · 30 秒 <i class="chev"></i></span></button>
         <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
       </div>
 
@@ -578,6 +580,20 @@
     </button>
   </nav>
 
+  <!-- 功能导览：底部五格聚光 -->
+  <div class="tour" id="tour" hidden>
+    <div class="tour-hole" id="tourHole"></div>
+    <div class="tour-card" id="tourCard">
+      <div class="tour-step" id="tourStep">功能导览 01 / 05</div>
+      <h3 id="tourTitle"></h3>
+      <p id="tourDesc"></p>
+      <div class="tour-btns">
+        <button class="btn btn-text" data-act="tourSkip">跳过</button>
+        <button class="btn btn-primary" data-act="tourNext" id="tourNext">下一步</button>
+      </div>
+    </div>
+  </div>
+
   <div class="scrim" id="scrim"></div>
   <div class="sheet" id="sheet">
     <div class="grab"></div>
@@ -591,7 +607,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=33").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=34").catch(() => {}));
 }
 </script>
 </body>

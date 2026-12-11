@@ -1637,3 +1637,36 @@ html[data-skin="moss"] .rpill{border-radius:2px}
 
 /* 首页身份：不抢，做成一个安静的设置入口 */
 .homehead .rpill.on{background:transparent;border-color:var(--line);color:var(--ink)}
+
+/* 功能导览：底部五格聚光 */
+.tour{position:absolute;inset:0;z-index:130}
+.tour[hidden]{display:none}
+.tour-hole{
+  position:absolute;border-radius:16px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(20,17,13,.62);
+  border:1.5px solid rgba(255,255,255,.88);
+  transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease;
+}
+.tour-card{
+  position:absolute;left:18px;right:18px;bottom:104px;
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  padding:18px 18px 14px;box-shadow:0 22px 48px rgba(20,17,13,.34);
+  transition:bottom .3s ease;
+}
+.tour-step{font-size:10.5px;letter-spacing:.18em;color:var(--ink3)}
+.tour-card h3{font-family:var(--serif);font-size:20px;font-weight:500;margin:9px 0 8px;letter-spacing:.02em;line-height:1.35}
+.tour-card p{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink2)}
+.tour-btns{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px}
+.tour-btns .btn{border-radius:999px}
+.tour-btns .btn-text{font-size:12.5px;color:var(--ink3);padding:9px 12px}
+.tour-btns .btn-primary{padding:11px 22px;font-size:13px}
+
+/* 首页：还没看过导览时的一行文字入口 */
+.tourcta{
+  display:inline-flex;align-items:center;gap:4px;margin-top:11px;
+  font-size:12.5px;letter-spacing:.02em;color:var(--accent);opacity:.9;
+  border-bottom:1px solid rgba(123,59,51,.28);padding-bottom:2px;
+}
+.tourcta[hidden]{display:none}
+.tourcta .chev{width:9px;height:9px}
+.tour-btns .btn-text{text-decoration:none}
