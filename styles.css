@@ -1891,3 +1891,11 @@ html[data-skin="indigo"] .msgface{border-radius:50%;border-color:rgba(80,70,120,
 }
 .guestbar[hidden]{display:none}
 .guestbar .chev{margin-left:auto;width:8px;height:8px;border-right:1px solid var(--ink3);border-top:1px solid var(--ink3);transform:rotate(45deg)}
+
+/* 12.11z7 · 体检收尾：假开关换成事实陈述 */
+.togstate{
+  flex:0 0 auto; align-self:center;
+  font-size:11px; color:var(--ink3); letter-spacing:.04em;
+  border:1px solid var(--line); border-radius:999px;
+  padding:4px 10px; white-space:nowrap;
+}

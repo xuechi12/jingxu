@@ -13,8 +13,8 @@
 <meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
 <meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=42">
-<link rel="stylesheet" href="assets.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="assets.css?v=43">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -210,7 +210,7 @@
       <h1>数据<br>在你手上</h1>
       <p class="sub">五件事，写在前面，不是等你用久了才说。</p>
       <div style="margin-top:18px">
-        <div class="rule"><b>01</b><h3>只存在这台手机</h3><p>没有账号也能完整使用。衣橱、照片、记录都在本机浏览器里，我们看不到。换手机、清缓存，就一起没了。</p></div>
+        <div class="rule"><b>01</b><h3>只存在这台手机</h3><p>衣橱、照片、记录都在本机浏览器里，我们看不到。不登录也能先逛，登录只是把记录认下来、把引导接着走完。换手机、清缓存，就一起没了。</p></div>
         <div class="rule"><b>02</b><h3>换手机用备份码</h3><p>「我 → 备份与恢复」生成一串 JX1. 开头的字，复制到新手机粘贴即可。它是编码，不是加密，别发到公开地方。恢复会覆盖当前数据。</p></div>
         <div class="rule"><b>03</b><h3>导出永远免费</h3><p>图鉴、年度穿搭 CSV、分享卡、衣橱出口年度图，都不收费、不锁功能，也不需要会员。</p></div>
         <div class="rule"><b>04</b><h3>衣服可以放走</h3><p>「我 → 衣橱出口」标记捐 / 改 / 转 / 收。这里只记一笔，去哪、给谁，都由你定；不问地址，也不代收。</p></div>
@@ -337,11 +337,11 @@
         <div class="eyebrow" style="margin-top:0">广场 · 匿名</div>
         <button class="notifybtn" data-go="notify" aria-label="互动消息">
           <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
-          <i id="notifyDot">3</i>
+          <i id="notifyDot" hidden>0</i>
         </button>
       </div>
-      <h1>看别人<br>怎么穿。</h1>
-      <p class="sub">匿名发帖，只聊衣服。想让青梧替你挑，回「今天」说一句。</p>
+      <h1>先看几套，<br>再自己穿。</h1>
+      <p class="sub">匿名发帖，只聊衣服。想让青梧替你挑，回「今天」说一句。内测期这里是示例，还没有别的真实成员。</p>
       <div class="seg" id="mSeg">
         <button class="on" data-seg="square">广场</button>
         <button data-seg="buddy">找服务</button>
@@ -400,8 +400,8 @@
     <section class="view" id="v-notify">
       <button class="back" data-back>‹ 返回</button>
       <div class="eyebrow" style="margin-top:18px">互动</div>
-      <h1>谁喜欢了<br>你的搭配</h1>
-      <p class="sub">喜欢、被抄，都在这里。点进去能看到是哪一套。</p>
+      <h1>有人收藏、<br>参考了你</h1>
+      <p class="sub">这里只放真实发生的互动。没有人看过、收藏过，就什么都不显示——不虚构热闹。</p>
       <div id="notifyBody"></div>
     </section>
 
@@ -509,8 +509,8 @@
       <div class="profile">
         <div class="avatar" id="meAvatar"></div>
         <div style="flex:1">
-          <div class="pn" id="meName">林漾</div>
-          <div class="pm" id="meMeta">27 · 深圳 · 衣橱 12 件 · 加入 12 天</div>
+          <div class="pn" id="meName">小雪</div>
+          <div class="pm" id="meMeta">27 · 深圳 · 衣橱 13 件 · 第 1 天</div>
         </div>
         <button class="minilink" data-go="profile">编辑资料</button>
       </div>
@@ -518,9 +518,9 @@
 
       <div class="label" style="margin-top:22px">记录</div>
       <div class="rows">
-        <button class="row" data-go="atlas"><span class="rl">图鉴</span><span class="rr"><span id="atlasMeCount">21</span> 套 <i class="chev"></i></span></button>
-        <button class="row" data-go="saved"><span class="rl">我的收藏</span><span class="rr"><span id="savedCount">1</span> 套 <i class="chev"></i></span></button>
-        <button class="row" data-go="weekly"><span class="rl">衣橱周报</span><span class="rr">本周已更新 <i class="chev"></i></span></button>
+        <button class="row" data-go="atlas"><span class="rl">图鉴</span><span class="rr"><span id="atlasMeCount">0</span> 套 <i class="chev"></i></span></button>
+        <button class="row" data-go="saved"><span class="rl">我的收藏</span><span class="rr"><span id="savedCount">0</span> 套 <i class="chev"></i></span></button>
+        <button class="row" data-go="weekly"><span class="rl">衣橱周报</span><span class="rr">按周汇总 <i class="chev"></i></span></button>
         <button class="row" data-go="weekplan"><span class="rl">本周排期</span><span class="rr">按周排 · 可留白 <i class="chev"></i></span></button>
       </div>
 
@@ -532,24 +532,23 @@
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
+      </div>
+
+      <div class="label">帮助</div>
+      <div class="rows">
         <button class="row" data-act="obRestart"><span class="rl">上手引导</span><span class="rr">7 步 · 带着做一遍 <i class="chev"></i></span></button>
         <button class="row" data-go="guide1"><span class="rl">使用手册</span><span class="rr">7 页 · 约 3 分钟 <i class="chev"></i></span></button>
         <button class="row" data-act="tourStart"><span class="rl">功能导览</span><span class="rr">5 格 · 30 秒 <i class="chev"></i></span></button>
-        <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
-      </div>
-
-      <div class="label">社区</div>
-      <div class="rows">
-        <button class="row" data-go="quiz"><span class="rl">社区公约</span><span class="rr" id="rulesState">3 题 · 约 1 分钟 <i class="chev"></i></span></button>
-        <button class="row" data-sheet="mentor"><span class="rl">申请成为服务者</span><span class="rr" id="mentorState">审核制 <i class="chev"></i></span></button>
         <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr">版本 2.0 · 内测 <i class="chev"></i></span></button>
       </div>
 
-      <div class="label">设置</div>
+      <div class="label">账号与社区</div>
       <div class="rows">
-        <button class="row" data-act="notice"><span class="rl">通知</span><span class="rr">只在早上 7:30 <i class="chev"></i></span></button>
+        <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr"><span id="acctRowVal">游客 · 未登录</span> <i class="chev"></i></span></button>
+        <button class="row" data-go="quiz"><span class="rl">社区公约</span><span class="rr" id="rulesState">3 题 · 约 1 分钟 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="mentor"><span class="rl">申请成为服务者</span><span class="rr" id="mentorState">审核制 <i class="chev"></i></span></button>
+        <button class="row" data-act="notice"><span class="rl">互动消息</span><span class="rr" id="notifyRowVal">不推送 <i class="chev"></i></span></button>
         <button class="row" data-go="privacy"><span class="rl">隐私与数据</span><span class="rr">本地优先 <i class="chev"></i></span></button>
-        <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr"><i class="chev"></i></span></button>
       </div>
       <button class="btn-text" style="margin:26px auto 8px;display:block" data-act="reset">重置内测数据</button>
     </section>
@@ -557,21 +556,12 @@
     <!-- 10 atlas -->
     <section class="view" id="v-atlas">
       <button class="back" data-back>‹ 返回</button>
-      <div class="eyebrow" style="margin-top:18px">图鉴 · 十一月</div>
+      <div class="eyebrow" style="margin-top:18px">图鉴 · 穿过的</div>
       <h1>穿过的，<br>都记在这里</h1>
       <div class="bignum"><span id="atlasTotal">21</span><small>套</small></div>
-      <div class="stat3">
-        <div><b>14</b><span>盘活件数</span></div>
-        <div><b>3</b><span>少买的重复款</span></div>
-        <div><b>¥860</b><span>省下的钱</span></div>
-      </div>
+      <div class="stat3" id="atlasStats"></div>
       <div class="agrid" id="atlasGrid"></div>
-      <div class="label">更早</div>
-      <div class="rows">
-        <button class="row" data-sheet="card" data-i="0"><span class="rl">11.16 · 见朋友</span><span class="rr">4 星 <i class="chev"></i></span></button>
-        <button class="row" data-sheet="card" data-i="1"><span class="rl">11.09 · 出差</span><span class="rr">3 星 <i class="chev"></i></span></button>
-        <button class="row" data-sheet="card" data-i="2"><span class="rl">11.02 · 一个人逛展</span><span class="rr">5 星 <i class="chev"></i></span></button>
-      </div>
+      <div id="atlasEarlier"></div>
     </section>
 
     <!-- 11 member -->
@@ -584,8 +574,8 @@
       <div id="plans">
         <button class="plan" data-plan="免费"><div><div class="pname">免费</div><div class="pdesc">全部功能 · 无限衣橱 · 导出 · 分享卡</div></div><div class="pprice">0<small>元</small></div></button>
         <button class="plan" data-plan="租用"><div><div class="pname">租用 · 一季</div><div class="pdesc">19 元 / 3 个月 · 不自动续费</div></div><div class="pprice">19<small>元</small></div></button>
-        <button class="plan on" data-plan="早鸟买断"><div><div class="pname">早鸟买断</div><div class="pdesc">一次付清 · 永久 · 限 200 名</div></div><div class="pprice">39<small>元</small></div></button>
-        <button class="plan" data-plan="正式买断"><div><div class="pname">正式买断</div><div class="pdesc">早鸟满 200 名之后的价格</div></div><div class="pprice">99<small>元</small></div></button>
+        <button class="plan on" data-plan="早鸟买断"><div><div class="pname">早鸟买断</div><div class="pdesc">一次付清 · 永久 · 内测期不收款</div></div><div class="pprice">39<small>元</small></div></button>
+        <button class="plan" data-plan="正式买断"><div><div class="pname">正式买断</div><div class="pdesc">正式上线后的价格</div></div><div class="pprice">99<small>元</small></div></button>
       </div>
       <div class="bene" style="margin-top:20px">
         <li>不做按月订阅，不做自动续费</li>
@@ -604,16 +594,16 @@
       <h1>默认私密<br>可以验证</h1>
       <p class="sub">这不是一句口号，是三条可以逐条验证的规则。</p>
       <div style="margin-top:16px">
-        <div class="togrow"><div><div class="tl">衣橱默认私密</div><div class="td">不会出现在任何推荐流，也没有"一键公开"。</div></div><button class="toggle on" data-tog><i></i></button></div>
-        <div class="togrow"><div><div class="tl">求助 24 小时收回</div><div class="td">到期后单品自动从对方手机移除，只保留方案图。</div></div><button class="toggle on" data-tog><i></i></button></div>
-        <div class="togrow"><div><div class="tl">导出图片加隐形水印</div><div class="td">万一外流，能追到是哪个账号导出的。</div></div><button class="toggle" data-tog><i></i></button></div>
+        <div class="togrow"><div><div class="tl">衣橱只存在这台设备</div><div class="td">没有云端同步，也没有「一键公开」。发到广场的只有你手动选的那一套。</div></div><span class="togstate">默认如此</span></div>
+        <div class="togrow"><div><div class="tl">求助只给看到的几件</div><div class="td">发求助时你勾几件就只露几件，整个衣橱不会跟着出去。</div></div><span class="togstate">默认如此</span></div>
+        <div class="togrow"><div><div class="tl">导出不加水印、不加追踪</div><div class="td">导出的图就是你的图，我们不埋水印，也不记录谁转过。</div></div><span class="togstate">已做到</span></div>
       </div>
       <div class="datacard">
         <div class="dt">带走你的衣橱</div>
-        <div class="dd">一次导出：36 张原图 + 单品信息 CSV + 21 套搭配。任何 App 都能读。</div>
-        <button class="btn btn-ghost" style="margin-top:14px" data-act="export">导出 ZIP</button>
+        <div class="dd">导出两个文件：单品表 CSV + 全部记录 JSON。图片留在相册里，不打包、不上传。</div>
+        <button class="btn btn-ghost" style="margin-top:14px" data-act="export">导出 CSV + JSON</button>
       </div>
-      <p class="promise">"如果镜叙停止服务，<br>我们会提前 30 天开放完整导出。<br>这句话写进用户协议。"</p>
+      <p class="promise">"如果哪天镜叙不做了，<br>会先留出完整导出的时间，再关站。<br>你的东西，本来就在你手上。"</p>
     </section>
 
     <!-- 13 weekly -->
@@ -694,10 +684,10 @@
 </div>
 </div>
 
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=42").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=43").catch(() => {}));
 }
 </script>
 </body>
