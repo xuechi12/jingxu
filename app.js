@@ -947,6 +947,7 @@
     const dateEl = $('#homeDate');
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
     const wx = $('#homeWx'); if (wx) wx.textContent = homeSceneLine();
+    const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.length > 1);
     renderChat();
     renderChatChips();
     renderHomeFeed();

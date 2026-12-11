@@ -1563,3 +1563,12 @@ html[data-skin="indigo"] .bub.qw{border-style:dashed}
 .fpieces .tile{aspect-ratio:3/4;border-radius:9px}
 .chatlook .pieces .tile{aspect-ratio:1/1}
 .chatacts button{padding:6px 10px;font-size:12px}
+
+/* 对话区自己滚，输入框始终够得着 */
+.chat{max-height:min(58vh,520px);overflow-y:auto;scrollbar-width:none;padding-right:2px;overscroll-behavior:contain}
+.chat::-webkit-scrollbar{display:none}
+
+/* 开始聊之后，大标题收小，让输入框留在首屏 */
+#v-home.talking .homeh1{font-size:25px;line-height:1.4;margin-top:2px}
+#v-home.talking .homeh1 br{display:none}
+#v-home.talking .chat{max-height:44vh;margin-top:14px}
