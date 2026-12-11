@@ -938,8 +938,8 @@
   }
   function renderHomeRoles(){
     const box = $('#homeRoles'); if (!box) return;
-    const cur = roleOf().id;
-    box.innerHTML = ROLES.map(r => `<button class="rpill${r.id === cur ? ' on' : ''}" data-act="homeRole" data-role="${r.id}">${r.n}</button>`).join('');
+    const cur = roleOf();
+    box.innerHTML = `<button class="rpill on" data-act="roleSheet">${cur.n}<i class="rchev"></i></button>`;
   }
   function renderHomeToday(){
     const box = $('#homeToday'); if (!box) return;
@@ -1036,7 +1036,7 @@
         <button class="mirrorrow" data-go="outfit">
           <span class="mno">01</span>
           <span class="mbody"><b>穿搭</b><span>7 枚已获得 · 本月 18 套 · 零新买</span>
-            <span class="mbadges"><i>连续 7 天</i><i>零新买</i><i>衣橱全勤</i></span>
+            <span class="mbadges"><i>穿回本 7 件</i><i>零新买</i></span>
           </span>
           <span class="mmeta">7 枚</span><i class="chev"></i>
         </button>
@@ -1047,7 +1047,7 @@
         </button>
         <button class="mirrorrow" data-go="body">
           <span class="mno">03</span>
-          <span class="mbody"><b>身材与版型</b><span>围度默认收起 · 只看版型建议，不做身材评分</span></span>
+          <span class="mbody"><b>身材与版型</b><span>围度默认收起 · 只给版型建议</span></span>
           <span class="mmeta">仅自己可见</span><i class="chev"></i>
         </button>
         <button class="mirrorrow" data-go="academy">
@@ -1689,7 +1689,7 @@
       return `<button class="cat custom ${state.setsel === c.id ? 'on' : ''}" data-set="${c.id}">${c.n}<b>${n}</b></button>`;
     }).join('');
     $('#wCats').innerHTML = main + mine;
-    $('#wCats').classList.toggle('wrap', cats.length + state.customs.length > 7);
+    $('#wCats').classList.toggle('wrap', cats.length + state.customs.length > 12);
     if (state.cat === 'all'){
       $('#wSubs').style.display = 'none';
       renderSets();
@@ -4086,6 +4086,7 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
+      if (a === 'guideSkip'){ try { localStorage.setItem('jx_tour','1'); } catch(e){} show('home'); return; }
       if (a === 'homeRole'){ setRole(actEl.dataset.role); return; }
       if (a === 'openRecord'){ sheetRecord(); return; }
       if (a === 'chatSend'){
@@ -4882,23 +4883,22 @@
 
     if (a === 'about'){
       openSheet(`<h2>镜叙 2.0 · 内测版</h2>
-      <p class="shsub">从“好看的展示页”改成“每天能用的衣橱与形象工具”。所有内容都围绕“不买新衣、不评价长相、以女性日常衣橱为主要场景，不做性别排他”。</p>
-      <div class="label">七个模块</div>
+      <p class="shsub">衣橱与形象工具：只用你已经有的衣服，不评价长相，不做性别排他。</p>
+      <div class="label">当前五个格子</div>
       <div class="rows">
-        <div class="row"><span class="rl">01 我的档案</span><span class="rr">模拟形象 · 私密</span></div>
-        <div class="row"><span class="rl">02 我的衣橱</span><span class="rr">样衣 · 穿回本</span></div>
-        <div class="row"><span class="rl">03 今日搭配</span><span class="rr">推荐 → 穿 → 记</span></div>
-        <div class="row"><span class="rl">04 妆发图鉴</span><span class="rr">44 + 27 款 · 全示例</span></div>
-        <div class="row"><span class="rl">05 审美学院</span><span class="rr">图文 + 视频排期</span></div>
-        <div class="row"><span class="rl">06 形象服务</span><span class="rr">价格 · 档期 · 担保</span></div>
-        <div class="row"><span class="rl">07 灵感社区</span><span class="rr">匿名 · 邀请制</span></div>
+        <div class="row"><span class="rl">今天</span><span class="rr">跟她说一句 · 她给一套</span></div>
+        <div class="row"><span class="rl">衣橱</span><span class="rr">加 · 改 · 放走</span></div>
+        <div class="row"><span class="rl">打理</span><span class="rr">妆发 · 护肤 · 收纳 · 改衣</span></div>
+        <div class="row"><span class="rl">服务</span><span class="rr">真人广场 · 找手艺人</span></div>
+        <div class="row"><span class="rl">我</span><span class="rr">身份 · 皮肤 · 会员 · 数据</span></div>
       </div>
-      <div class="label">内测阶段怎么赚钱（都还未收款）</div>
+      <p class="shsub">每个功能的用法，看「我 → 新手指引」，4 步、约 1 分钟。</p>
+      <div class="label">收费口径（内测期都不收）</div>
       <div class="rows">
-        <div class="row"><span class="rl">服务预约佣金</span><span class="rr">正式版 10%–15%</span></div>
-        <div class="row"><span class="rl">学院单课</span><span class="rr">9.9–39 元 / 节</span></div>
-        <div class="row"><span class="rl">轻会员</span><span class="rr">19 元 / 月，后置</span></div>
-        <div class="row"><span class="rl">B2B 工作坊</span><span class="rr">企业 / 社区场</span></div>
+        <div class="row"><span class="rl">免费</span><span class="rr">全部功能 · 不锁 · 导出免费</span></div>
+        <div class="row"><span class="rl">租用</span><span class="rr">19 元 / 一季 · 不自动续费</span></div>
+        <div class="row"><span class="rl">早鸟买断</span><span class="rr">39 元 · 限 200 名</span></div>
+        <div class="row"><span class="rl">正式买断</span><span class="rr">99 元 · 早鸟之后</span></div>
       </div>
       <p class="vprivacy">内测版没有真实账号、支付、上传和审核。预约、发布、点赞只保存在本机；正式版再接后端与内容审核。不接服饰电商硬广告，也不售卖用户数据。</p>`);
       return;
@@ -5076,7 +5076,7 @@
   });
 
   /* ---------------- boot ---------------- */
-  $('#slots').innerHTML = Array.from({length:10}, () => `<div class="slot">＋</div>`).join('');
+  { const sb = $('#slots'); if (sb) sb.innerHTML = Array.from({length:10}, () => `<div class="slot">＋</div>`).join(''); }
   try {
     const savedCity = localStorage.getItem('jx_city');
     if (savedCity) state.profile.city = savedCity;

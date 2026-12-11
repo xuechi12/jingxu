@@ -133,41 +133,71 @@
 
     <!-- 01 guide 1 -->
     <section class="view" id="v-guide1">
-      <div class="eyebrow">01 / 03</div>
-      <h1>先说<br>不用做的事</h1>
-      <p class="sub">开始只需要十件。先把最常穿的放进来，别的以后再说。</p>
+      <div class="eyebrow">01 / 04 · 新手指引</div>
+      <h1>先说<br>这里不做什么</h1>
+      <p class="sub">四句话讲完。看懂了再用，比什么都会用更重要。</p>
       <div style="margin-top:22px">
-        <div class="rule"><b>01</b><h3>不用一次建完整</h3><p>十件就能开始，剩下的慢慢补。没拍完也不会被卡住。</p></div>
-        <div class="rule"><b>02</b><h3>不用被评分</h3><p>不评价长相，也没有排行榜。不评价长相，也不评价身材。</p></div>
-        <div class="rule"><b>03</b><h3>不用公开</h3><p>衣橱默认私密。求助是临时的，24 小时后自动收回。</p></div>
+        <div class="rule"><b>01</b><h3>不推荐你买新衣</h3><p>搭配只用你衣橱里已有的。没有商品链接，也没有"限时折扣"。</p></div>
+        <div class="rule"><b>02</b><h3>不评价长相和身材</h3><p>没有打分，也不断言"你适合什么风格"。只谈今天这一身。</p></div>
+        <div class="rule"><b>03</b><h3>不排名，不公开</h3><p>衣橱默认只有你能看；广场里的帖子默认匿名。</p></div>
+        <div class="rule"><b>04</b><h3>不催你记</h3><p>没有连续天数，也没有断签提醒。想起来再记。</p></div>
       </div>
-      <div class="bottomdock"><button class="btn btn-primary" data-go="guide2">继续</button></div>
+      <div class="bottomdock">
+        <button class="btn btn-primary" data-go="guide2">下一步</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
+      </div>
     </section>
 
     <!-- 02 guide 2 -->
     <section class="view" id="v-guide2">
-      <div class="eyebrow">02 / 03</div>
-      <h1>今天想看起来<br>怎样？</h1>
-      <p class="sub">同一件衣服，换个状态，搭配会不一样。选一个更接近今天的。</p>
-      <div class="tonegrid" id="toneGrid">
-        <button class="tone on" data-tone="松弛"><div class="tt">松弛</div><div class="td">棉麻、灰调、宽一点的裤腿</div></button>
-        <button class="tone" data-tone="利落"><div class="tt">利落</div><div class="td">衬衫、直线、黑与米</div></button>
-        <button class="tone" data-tone="温柔"><div class="tt">温柔</div><div class="td">针织、裙装、暖一点的色</div></button>
-        <button class="tone" data-tone="有精神"><div class="tt">有精神</div><div class="td">有结构的肩线，露一点脚踝</div></button>
+      <div class="eyebrow">02 / 04 · 五个格子</div>
+      <h1>整个软件<br>就这五格</h1>
+      <p class="sub">一个功能只有一个入口。你在哪一格，就只做那一格的事。</p>
+      <div class="rows" style="margin-top:22px">
+        <div class="row" style="align-items:flex-start"><span class="rl" style="width:64px">今天</span><span class="rr" style="flex:1;text-align:left;line-height:1.75">跟青梧说一句（见谁、冷不冷），她给你一套，四件都从你柜子里出。</span></div>
+        <div class="row" style="align-items:flex-start"><span class="rl" style="width:64px">衣橱</span><span class="rr" style="flex:1;text-align:left;line-height:1.75">你的衣服都在这。加一件、改标签、放走一件。</span></div>
+        <div class="row" style="align-items:flex-start"><span class="rl" style="width:64px">打理</span><span class="rr" style="flex:1;text-align:left;line-height:1.75">妆发、护肤、收纳、改衣。动手的地方，不是推荐的地方。</span></div>
+        <div class="row" style="align-items:flex-start"><span class="rl" style="width:64px">服务</span><span class="rr" style="flex:1;text-align:left;line-height:1.75">真人广场（匿名）+ 找手艺人：搭配师、收纳师、妆发、改衣。</span></div>
+        <div class="row" style="align-items:flex-start"><span class="rl" style="width:64px">我</span><span class="rr" style="flex:1;text-align:left;line-height:1.75">身份、皮肤、会员、周报、排期、导出、备份、衣橱出口。</span></div>
       </div>
-      <div class="bottomdock"><button class="btn btn-primary" data-go="guide3">继续</button></div>
+      <p class="sub" style="margin-top:20px">广场只有一个，在「服务」。所以首页不再放帖子流。</p>
+      <div class="bottomdock">
+        <button class="btn btn-primary" data-go="guide3">下一步</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
+      </div>
     </section>
 
     <!-- 03 guide 3 -->
     <section class="view" id="v-guide3">
-      <div class="eyebrow">03 / 03</div>
-      <h1>先放<br>十件进来</h1>
-      <p class="sub">不用拍完。十件常穿的就够跑出第一套。</p>
-      <div class="slots" id="slots"></div>
-      <button class="btn btn-ghost" style="margin-top:18px" data-act="fillSlots">从相册导入十件</button>
+      <div class="eyebrow">03 / 04 · 怎么开口</div>
+      <h1>说一句<br>就够了</h1>
+      <p class="sub">不用挑衣服，也不用选风格。把今天的场合说给她。</p>
+      <div style="margin-top:22px">
+        <div class="rule"><b>说</b><h3>「明天要见客户，不知道穿什么」</h3><p>她回：见人，收在两色以内。白衬衫，黑西裤。——肩线能撑住。</p></div>
+        <div class="rule"><b>说</b><h3>「有点冷」</h3><p>她会加一件，从你柜子里挑，不会让你硬扛。</p></div>
+        <div class="rule"><b>说</b><h3>「穿完了」</h3><p>直接进「记一笔」：今天这套、感觉如何。只记给你自己看。</p></div>
+        <div class="rule"><b>说</b><h3>「换一套」「换一件」</h3><p>换到你满意为止，她不会嫌你麻烦。</p></div>
+      </div>
+      <div class="bottomdock">
+        <button class="btn btn-primary" data-go="guide4">下一步</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
+      </div>
+    </section>
+
+    <!-- 03b guide 4 -->
+    <section class="view" id="v-guide4">
+      <div class="eyebrow">04 / 04 · 东西是你的</div>
+      <h1>数据在你手上</h1>
+      <p class="sub">四件事，写在前面，不是等你用久了才说。</p>
+      <div style="margin-top:22px">
+        <div class="rule"><b>01</b><h3>只存在这台手机</h3><p>没有账号也能完整使用。我们看不到你的衣橱。</p></div>
+        <div class="rule"><b>02</b><h3>换手机用备份码</h3><p>「我 → 备份与恢复」，一串字搬过去。它是编码，不是加密，别发到公开地方。</p></div>
+        <div class="rule"><b>03</b><h3>导出永远免费</h3><p>图鉴、年度穿搭数据 CSV、分享卡、衣橱出口年度图，都不收费、不锁功能。</p></div>
+        <div class="rule"><b>04</b><h3>衣服可以放走</h3><p>「我 → 衣橱出口」标记捐 / 改 / 转 / 收。我们不代收，也不问你捐给了谁。</p></div>
+      </div>
       <div class="bottomdock">
         <button class="btn btn-primary" data-go="home">看今天这套</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-go="home">先跳过，随便逛逛</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">以后在「我」里再看</button>
       </div>
     </section>
 
@@ -429,11 +459,12 @@
         <button class="row" data-act="roleSheet"><span class="rl">我的身份</span><span class="rr"><span id="roleRowVal">公主</span> <i class="chev"></i></span></button>
         <button class="row" data-go="weekly"><span class="rl">衣橱周报</span><span class="rr">本周已更新 <i class="chev"></i></span></button>
         <button class="row" data-go="weekplan"><span class="rl">本周排期</span><span class="rr">还有 2 个场合 <i class="chev"></i></span></button>
-        <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr">完整版 <i class="chev"></i></span></button>
+        <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr" id="memberRowVal">免费可用 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
+        <button class="row" data-go="guide1"><span class="rl">新手指引</span><span class="rr">4 步 · 约 1 分钟 <i class="chev"></i></span></button>
         <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
       </div>
 
@@ -560,7 +591,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=31").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=32").catch(() => {}));
 }
 </script>
 </body>

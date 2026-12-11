@@ -1611,10 +1611,8 @@ html[data-skin="moss"] .tc{border-radius:2px}
 html[data-skin="moss"] .rpill{border-radius:2px}
 
 /* ---------- 12.11u 首页改成三段式：头部固定 / 中间滚动 / 输入固定 ---------- */
-#v-home.homeflex{
-  display:flex;flex-direction:column;overflow:hidden;
-  padding-bottom:0;
-}
+#v-home.homeflex{flex-direction:column;overflow:hidden;padding-bottom:0}
+#v-home.homeflex.active{display:flex}
 .homehead{flex:none}
 #v-home .homescroll{
   flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
@@ -1629,3 +1627,10 @@ html[data-skin="moss"] .rpill{border-radius:2px}
 }
 #v-home .chatin{position:static;margin-top:8px;padding:0;background:none}
 #v-home.talking .chat{max-height:none}
+
+/* 身份收成一个：点开再选 */
+.rpill{display:inline-flex;align-items:center;gap:5px;padding:6px 10px 6px 12px}
+.rchev{width:5px;height:5px;border-right:1.2px solid currentColor;border-bottom:1.2px solid currentColor;transform:rotate(45deg) translateY(-1px);opacity:.7;display:inline-block}
+
+/* 页面要有自己的底，切换时才不会两层叠在一起 */
+.view{background:var(--paper)}
