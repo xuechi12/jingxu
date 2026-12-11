@@ -1,8 +1,8 @@
 /* 镜叙 2.0 · service worker
    策略：页面与样式走 network-first（保证更新能生效），失败回退缓存；
    图标等静态资源 cache-first。 */
-const CACHE = 'jingxu-v39-20261211z3';
-const CORE = ['./', './index.html', './styles.css?v=39', './assets.css?v=39', './app.js?v=39', './manifest.webmanifest',
+const CACHE = 'jingxu-v40-20261211z5';
+const CORE = ['./', './index.html', './styles.css?v=40', './assets.css?v=40', './app.js?v=40', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

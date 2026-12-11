@@ -470,6 +470,7 @@
     if (route === 'weekplan') renderWeekplan();
     healImages();
     try { obPillPaint(); } catch(e){}
+    try { if (ob.on) obPlace(); } catch(e){}
   }
 
   /* 静态托管边缘偶尔抽风，底图会 503 一次；这里静默重试，成功后写回元素 */
@@ -2271,6 +2272,23 @@
      cta:'开始用',
      final:true}
   ];
+  /* 每一步指向哪个页面、哪个元素：暗幕挖洞 + 箭头就是指着它 */
+  const OB_AT = {door:'home', cloth:'wardrobe', talk:'home', look:'home', record:'home', backup:'me'};
+  function obTargetOf(s){
+    if (!s) return null;
+    if (s.k === 'door') return $('#tabbar');
+    if (s.k === 'cloth') return $('#tabbar [data-go="wardrobe"]') || $('#tabbar');
+    if (s.k === 'talk') return $('#chatBar') || $('#chatInput');
+    if (s.k === 'look'){
+      const a = $('[data-act="reroll"]'); if (a && a.offsetHeight > 4) return a;
+      const t = $('#homeToday'); if (t && t.offsetHeight > 4) return t;
+      const h = $('#homeAside'); if (h && h.offsetHeight > 4) return h;
+      return $('#chatChips');
+    }
+    if (s.k === 'record') return $('#chatChips') || $('#chatBar');
+    if (s.k === 'backup') return $('[data-act="backup"]');
+    return null;
+  }
   let ob = {on:false, i:0, done:[], finished:false};
   try {
     const s = JSON.parse(localStorage.getItem('jx_ob') || 'null');
@@ -2290,9 +2308,92 @@
     obPaint();
     const m = $('#obMask');
     m.hidden = false;
-    requestAnimationFrame(() => m.classList.add('on'));
-    const card = $('#obCard'); if (card) card.scrollTop = 0;
-    const tb = $('#tabbar'); if (tb) tb.style.display = 'none';
+    /* 目标不在这页：先把用户带到那一页，箭头才指得着 */
+    const s0 = OB[ob.i];
+    if (s0 && OB_AT[s0.k] && state.route !== OB_AT[s0.k]) show(OB_AT[s0.k]);
+    requestAnimationFrame(() => { m.classList.add('on'); obPlace(); });
+  }
+
+  /* 暗幕挖洞 + 气泡 + 箭头：按目标元素的真实位置算，切页/横竖屏都重算 */
+  /* 只滚目标所在的内部滚动容器，不碰整页（否则底部五格会跟着跑） */
+  function obScrollTo(el){
+    let p = el.parentElement;
+    while (p && p !== document.body){
+      const st = getComputedStyle(p);
+      if (/(auto|scroll)/.test(st.overflowY) && p.scrollHeight > p.clientHeight + 4){
+        const er = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+        p.scrollTop += (er.top + er.height / 2) - (pr.top + pr.height / 2);
+        return;
+      }
+      p = p.parentElement;
+    }
+  }
+  function obPlace(){
+    if (!ob.on) return;
+    const spot = $('#obSpot'), card = $('#obCard'), arrow = $('#obArrow');
+    if (!spot || !card) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    const s = OB[ob.i];
+    let r = null;
+    try {
+      const el = obTargetOf(s);
+      if (el && el.getBoundingClientRect){
+        let b = el.getBoundingClientRect();
+        /* 目标在屏幕外（矮屏、长列表）就把它所在的滚动容器滚到中间，不动整页 */
+        if (b.height > 4 && (b.top < 8 || b.bottom > H - 8)) obScrollTo(el);
+        b = el.getBoundingClientRect();
+        if (b.width > 4 && b.height > 4 && b.top > -4 && b.bottom < H + 4) r = b;
+      }
+    } catch(e){}
+
+    const pad = 6;
+    if (r){
+      spot.hidden = false;
+      spot.style.left = Math.round(r.left - pad) + 'px';
+      spot.style.top = Math.round(r.top - pad) + 'px';
+      spot.style.width = Math.round(r.width + pad * 2) + 'px';
+      spot.style.height = Math.round(r.height + pad * 2) + 'px';
+      spot.style.borderRadius = (s && s.k === 'door' ? 18 : 14) + 'px';
+    } else {
+      /* 找不到目标就不挖洞，整页压暗、卡片居中 */
+      spot.hidden = false;
+      spot.style.left = '0px'; spot.style.top = '0px';
+      spot.style.width = W + 'px'; spot.style.height = H + 'px';
+      spot.style.borderRadius = '0px';
+    }
+
+    card.style.left = '16px'; card.style.right = '16px';
+    const h = card.offsetHeight || 240;
+    const gap = 14, arrowH = 22;
+    let above = false, top = 0;
+    if (r){
+      const roomAbove = r.top - pad - gap;
+      const roomBelow = H - (r.bottom + pad) - gap;
+      above = roomAbove >= h + arrowH || roomAbove >= roomBelow;
+      top = above
+        ? Math.max(8, Math.round(r.top - pad - gap - arrowH - h))
+        : Math.min(H - h - 8, Math.round(r.bottom + pad + gap + arrowH));
+    } else {
+      top = Math.max(30, Math.round((H - h) / 2));
+    }
+    card.style.top = top + 'px';
+    card.style.transformOrigin = above ? 'bottom center' : 'top center';
+
+    if (arrow){
+      if (!r){ arrow.hidden = true; }
+      else {
+        arrow.hidden = false;
+        const cx = Math.max(30, Math.min(W - 30, Math.round(r.left + r.width / 2)));
+        arrow.style.left = cx + 'px';
+        if (above){
+          arrow.style.top = (top + h + 2) + 'px';
+          arrow.style.transform = 'translateX(-50%) rotate(180deg)';
+        } else {
+          arrow.style.top = (top - arrowH - 2) + 'px';
+          arrow.style.transform = 'translateX(-50%)';
+        }
+      }
+    }
   }
   function obPaint(){
     const s = OB[ob.i]; if (!s) return;
@@ -2308,6 +2409,7 @@
       : `共 ${OB.length} 步 · 大约 3 分钟 · 随时能退出`;
     $('#obSkipStep').textContent = s.final ? '以后在「我 → 使用手册」里翻' : '这步先跳过';
     obPillPaint();
+    if (ob.on) obPlace();
   }
   function obClose(){
     ob.on = false;
@@ -2332,6 +2434,9 @@
       }
     }
   }
+  window.addEventListener('resize', () => { if (ob.on) obPlace(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { if (ob.on) obPlace(); }, 260));
+
   function obStart(){
     ob.finished = false;
     ob.i = Math.max(0, Math.min(OB.length - 1, ob.done.length));
