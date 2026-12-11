@@ -468,7 +468,47 @@
     if (route === 'body') renderBody();
     if (route === 'academy') renderAcademy();
     if (route === 'weekplan') renderWeekplan();
+    healImages();
   }
+
+  /* 静态托管边缘偶尔抽风，底图会 503 一次；这里静默重试，成功后写回元素 */
+  function healImages(){
+    const root = $('.view.active') || document.body;
+    if (!root) return;
+    const els = root.querySelectorAll('.tile,.itemimg,.exitthumb,img');
+    const done = new Set();
+    els.forEach(el => {
+      if (el.dataset.heal === 'ok' || el.dataset.heal === 'busy') return;
+      let url = '';
+      if (el.tagName === 'IMG'){
+        if (el.complete && el.naturalWidth) return;
+        url = el.getAttribute('src') || '';
+        if (url.includes('qingwu/')) return;
+      } else {
+        const m = /url\("?([^")]+)"?\)/.exec(getComputedStyle(el).backgroundImage || '');
+        url = m ? m[1] : '';
+      }
+      if (!url || url.startsWith('data:') || done.has(url)) return;
+      done.add(url);
+      el.dataset.heal = 'busy';
+      let tries = 0;
+      const probe = new Image();
+      const attempt = u => {
+        probe.onload = () => {
+          el.dataset.heal = 'ok';
+          if (el.tagName !== 'IMG') el.style.backgroundImage = `url("${u}")`;
+          else if (el.getAttribute('src') !== u) el.setAttribute('src', u);
+        };
+        probe.onerror = () => {
+          if (tries++ < 2) setTimeout(() => attempt(u + (u.includes('?') ? '&' : '?') + 'r=' + tries), 350 * tries);
+          else el.dataset.heal = '';
+        };
+        probe.src = u;
+      };
+      attempt(url);
+    });
+  }
+  window.addEventListener('load', () => setTimeout(healImages, 800));
 
   /* ---------------- home ---------------- */
   function moodHTML(){
@@ -691,10 +731,10 @@
      voice:['公主不必急，柜子里总有件能穿的。','奴婢把袖口理好了，公主看一眼再定。']},
     {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', you:'陛下', t:'尚衣大臣', face:'assets/qingwu/male.jpg',
      d:'说一不二。衣裳要压得住场，不要花哨。',
-     intro:'微臣青梧，掌陛下衣橱。只用柜里现成的，不劝陛下添新。',
-     ask:'陛下今日要见谁？场面说一句，臣照场面备。',
+     intro:'微臣青梧，掌陛下衣橱。只用柜里现成的，不劝陛下添新衣。',
+     ask:'陛下今日要见谁？场面说一句，微臣照场面备。',
      sign:'微臣 青梧 谨呈',
-     voice:['陛下不必挑。臣给一套，穿出去就是。','场面要大，颜色就要少。这是臣的规矩。']},
+     voice:['陛下不必挑。微臣给一套，穿出去就是。','场面要大，颜色就要少。这是微臣的规矩。']},
     {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', you:'您', t:'尚衣女官', face:'assets/qingwu/maid.jpg',
      d:'府上的姑娘。日常要体面，出门要稳妥。',
      intro:'奴婢青梧，替小姐管衣橱。只用柜里现成的，不劝小姐添新衣。',
@@ -892,13 +932,14 @@
     if (scene) state.scene = scene;
     const look = LOOKS[idx];
     const body = `${R.addr}，${note ? note + ' ' : ''}${statement(look)}${look.whys[0] ? '——' + look.whys[0] + '。' : ''}`;
-    return body.replace(/你/g, R.you).trim();
+    return body.replace(/你/g, R.you).replace(/ {2,}/g, ' ').trim();
   }
   function chatSay(text){
     const raw = String(text || '').trim();
     if (!raw) return;
     const R = roleOf();
     chatPush('me', raw);
+    obMark('talk');
     if (/(穿完|穿了|穿好|记一笔|记下|已穿)/.test(raw)){
       chatPush('qw', `好，${R.self}记一笔，30 秒。${R.addr}穿过的日子，${R.self}都记着。`);
       renderChat();
@@ -1041,7 +1082,7 @@
     if (tcta){
       let seen = false;
       try { seen = localStorage.getItem('jx_tour') === '1'; } catch(e){}
-      tcta.hidden = seen;
+      tcta.hidden = true; /* 上手引导接管新人入口，导览留在「我」里 */
       /* 还没看过导览的新人，先别看"45 天没穿"这句，首屏留白更干净 */
       const aside = $('#homeAside');
       if (aside) aside.style.display = seen ? '' : 'none';
@@ -1110,15 +1151,71 @@
   }
 
   const OUTFIT_BADGES = [
-    {n:'连续穿搭', v:'7 天', note:'11.24 – 11.30，每天一套', seal:'7', done:true},
-    {n:'零新买', v:'5 套', note:'最近五套都来自现有衣橱', seal:'0', done:true},
-    {n:'同色系', v:'3 套', note:'灰、棕、米各一套', seal:'3', done:true},
-    {n:'衣橱全勤', v:'13 件', note:'每一件至少穿过一次', seal:'13', done:true},
-    {n:'一衣多穿', v:'3 种', note:'灰针织穿出三种场合', seal:'3', done:true},
-    {n:'场合全排', v:'4 / 4', note:'本周四个场合都用现有衣服', seal:'4', done:true},
-    {n:'被抄作业', v:'2 次', note:'有人照着你的搭配穿过', seal:'2', done:true},
-    {n:'本月二十套', v:'18 / 20', note:'还差两套，不用为了凑数买', seal:'18', done:false}
+    {n:'连续穿搭', v:'7 天', at:'7', unit:'天', note:'11.24 – 11.30，每天一套', tone:'brass', done:true},
+    {n:'零新买',   v:'5 套', at:'0', unit:'件新买', note:'最近五套都来自现有衣橱', tone:'oxblood', done:true},
+    {n:'同色系',   v:'3 套', at:'3', unit:'套同色', note:'灰、棕、米各一套', tone:'pine', done:true},
+    {n:'衣橱全勤', v:'13 件', at:'13', unit:'件都穿过', note:'每一件至少穿过一次', tone:'indigo', done:true},
+    {n:'一衣多穿', v:'3 种', at:'3', unit:'种场合', note:'灰针织穿出三种场合', tone:'clay', done:true},
+    {n:'场合全排', v:'4 / 4', at:'4', unit:'个场合', note:'本周四个场合都用现有衣服', tone:'brass', done:true},
+    {n:'被抄作业', v:'2 次', at:'2', unit:'次被抄', note:'有人照着你的搭配穿过', tone:'oxblood', done:true},
+    {n:'本月二十套', v:'18 / 20', at:'18', unit:'/ 20', note:'还差两套，不用为了凑数买', tone:'brass', done:false}
   ];
+
+  /* 徽章：真的做成一枚可以别在衣服上的章——
+     黄铜压边 + 一圈齿纹 + 米色珐琅面 + 蚀刻字，下面系一条缎带。 */
+  const BTONE = {
+    brass:  {ring:['#EFD9A4','#C4A05A','#8A6A2C'], face:['#FBF4E2','#E9DCBE'], ink:'#5B4723', rib:['#F1E8D4','#DBCEB2'], line:'#7B3B33'},
+    oxblood:{ring:['#E7C9A6','#B98A63','#7B3B33'], face:['#FAF1E6','#EBD9C8'], ink:'#6A2F28', rib:['#EBD9D2','#D3B7AE'], line:'#7B3B33'},
+    pine:   {ring:['#CFDCC9','#8FA890','#4B6650'], face:['#F3F6EE','#DDE6D6'], ink:'#3F5A47', rib:['#E4EBDE','#CBD8C4'], line:'#4B6650'},
+    indigo: {ring:['#CBD2E0','#8B98B4','#495471'], face:['#F1F3F8','#DAE0EC'], ink:'#3E4A63', rib:['#E1E5EF','#C7CFDF'], line:'#495471'},
+    clay:   {ring:['#EFD3B6','#C08B5F','#8E5F3B'], face:['#FBF2E7','#EBDBc9'], ink:'#7A4E30', rib:['#EFE1D3','#D9C3AC'], line:'#8E5F3B'},
+    locked: {ring:['#E3E1DA','#BDbab2','#939087'], face:['#F4F3EE','#E7E5DE'], ink:'#8C8880', rib:['#EDEBE5','#DFDDD6'], line:'#B4B1A8'}
+  };
+  function badgeSVG(b, i){
+    const t = BTONE[b.done ? (b.tone || 'brass') : 'locked'];
+    const id = 'bd' + i;
+    let ticks = '';
+    for (let k = 0; k < 60; k++){
+      const a = (k * 6) * Math.PI / 180;
+      const x1 = 66 + 42 * Math.cos(a), y1 = 88 + 42 * Math.sin(a);
+      const x2 = 66 + 39 * Math.cos(a), y2 = 88 + 39 * Math.sin(a);
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    }
+    return `
+      <svg class="medal" viewBox="0 26 132 136" aria-hidden="true">
+        <defs>
+          <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="${t.ring[0]}"/><stop offset=".5" stop-color="${t.ring[1]}"/><stop offset="1" stop-color="${t.ring[2]}"/>
+          </linearGradient>
+          <radialGradient id="${id}f" cx=".32" cy=".26" r=".92">
+            <stop offset="0" stop-color="${t.face[0]}"/><stop offset="1" stop-color="${t.face[1]}"/>
+          </radialGradient>
+          <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="${t.rib[1]}"/><stop offset=".42" stop-color="${t.rib[0]}"/><stop offset="1" stop-color="${t.rib[1]}"/>
+          </linearGradient>
+          <filter id="${id}s" x="-25%" y="-20%" width="150%" height="145%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1B1A17" flood-opacity=".15"/>
+          </filter>
+        </defs>
+        <g filter="url(#${id}s)">
+          <path d="M49 34h34v114l-17-19-17 19z" fill="url(#${id}b)"/>
+          <path d="M60 34h4v111l-4-6z" fill="${t.line}" opacity=".32"/>
+          <path d="M72 34h4v105l-4 6z" fill="${t.line}" opacity=".32"/>
+          <path d="M49 34h34" stroke="${t.ring[2]}" stroke-width=".8" opacity=".5"/>
+          <circle cx="66" cy="88" r="42" fill="url(#${id}r)" stroke="${t.ring[2]}" stroke-width="1"/>
+          <g stroke="${t.ring[2]}" stroke-width=".5" opacity=".5">${ticks}</g>
+          <circle cx="66" cy="88" r="36.5" fill="url(#${id}f)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.1"/>
+          <circle cx="66" cy="88" r="35" fill="none" stroke="${t.ring[1]}" stroke-opacity=".55" stroke-width=".6"/>
+          <circle cx="66" cy="88" r="30" fill="none" stroke="${t.ink}" stroke-opacity=".24" stroke-width=".7" stroke-dasharray="1.2 2.8"/>
+          <path id="${id}p" d="M41 90a25 25 0 0 1 50 0" fill="none"/>
+          <text class="mdarc" fill="${t.ink}"><textPath href="#${id}p" startOffset="50%" text-anchor="middle">${b.n}</textPath></text>
+          <text x="66" y="94" text-anchor="middle" class="mdval" fill="${t.ink}">${b.at}</text>
+          <text x="66" y="105" text-anchor="middle" class="mdunit" fill="${t.ink}">${b.unit}</text>
+          <path d="M52 108h28" stroke="${t.ink}" stroke-opacity=".16" stroke-width=".7"/>
+          <text x="66" y="115.5" text-anchor="middle" class="mdfoot" fill="${t.ink}">${b.done ? 'J I N G X U' : '未 解 锁'}</text>
+        </g>
+      </svg>`;
+  }
 
   function renderOutfit(){
     const box = $('#outfitBody'); if (!box) return;
@@ -1130,12 +1227,12 @@
         <div><b>0</b><span>件新买</span></div>
       </div>
       <div class="honorgrid">
-        ${OUTFIT_BADGES.map(b => `
+        ${OUTFIT_BADGES.map((b, i) => `
           <div class="honorcard ${b.done ? '' : 'locked'}">
             ${b.done ? '' : '<span class="hlock">未解锁</span>'}
-            <div class="hseal">${b.seal}</div>
-            <div><b>${b.n}</b><span class="hnote">${b.note}</span></div>
-            <div class="hval">${b.v}</div>
+            <button class="medalbtn" data-act="badgeSheet" data-i="${i}" aria-label="${b.n}">${badgeSVG(b, i)}</button>
+            <b class="hname">${b.n}</b>
+            <span class="hnote">${b.note}</span>
           </div>`).join('')}
       </div>
       <p class="honornote">徽章只来自你穿过的搭配，不来自购买、打卡或连续登录。没有新衣服，也能把已有的穿出很多套。</p>`;
@@ -2124,11 +2221,147 @@
     /* 记住"这个人已经进来过"：下次打开直接回今天，不再从欢迎页开始 */
     try { localStorage.setItem('jx_in', '1'); } catch(e){}
     if (state.authMode === 'reg'){
-      show('guide1');
+      show('home');
       toast('已创建 · 衣橱只有你能看见');
+      setTimeout(() => obStart(), 420);
     } else {
       show('home');
-      toast('欢迎回来，林漾');
+      toast('欢迎回来');
+      if (!ob.finished) setTimeout(() => obOpen(), 520);
+    }
+  }
+
+  /* ---------------- 上手引导：注册之后，一步一步带着做 ----------------
+     每一步要么真的做一件事（加衣服 / 说一句 / 记一笔 / 存备份），要么给一句判断。
+     做完自动打勾、自动进下一步；退出后底部留一颗小药丸，点开接着走。 */
+  const OB = [
+    {k:'door', tag:'先认一下门', t:'五个格子，一个口一件事',
+     d:'底部五格是固定的：今天决定穿什么，衣橱放衣服，打理是妆发和版型，服务是广场与手艺人，我是设置。',
+     why:['同一个功能不会在三个地方都能点进去','找不到就是没有，不会藏起来'],
+     cta:'知道了，下一步'},
+    {k:'cloth', tag:'第 1 件要做的事', t:'先放三件你常穿的',
+     d:'她的搭配只从你柜子里取。柜子空着，她只能拿示例给你看。三件就够开始：一件上装、一条下装、一双鞋。',
+     why:['只在你已有的衣服里挑，不推荐买新','拍照会自动去背景，原图不出这台手机'],
+     cta:'去衣橱加一件',
+     go(){ show('wardrobe'); setTimeout(() => sheetAdd(), 340); }},
+    {k:'talk', tag:'第 2 件要做的事', t:'跟她说第一句',
+     d:'回「今天」，输入框里已经替你写好一句。可以改成你自己的：明天要见客户 / 今天有点冷 / 不想想。',
+     why:['一句话就够，不用挑风格、不用报身材','她先给结论，再给理由，最后才是图'],
+     cta:'去说这一句',
+     go(){ show('home'); const i = $('#chatInput'); if (i){ i.value = '明天要见客户，不知道穿什么'; i.focus(); } }},
+    {k:'look', tag:'看一眼她怎么搭', t:'一套四件，为什么是这四件',
+     d:'她给的是整套：上装、下装、鞋，需要时加一件外套。下面会说明这套在什么场合站得住——说的是衣服和场合，不是你。',
+     why:['不合适就点「换一套」，她不会劝你将就','不评价长相和身材，不打分'],
+     cta:'去首页换一套',
+     go(){ show('home'); }},
+    {k:'record', tag:'第 3 件要做的事', t:'穿完记一笔，30 秒',
+     d:'穿完回来说一声「穿完了」，选一下今天的感觉：刚刚好 / 有点冷 / 被夸了。只存在这台手机，不公开。',
+     why:['不催你记，也没有连续天数','记过才会越搭越准'],
+     cta:'现在记一笔',
+     go(){ show('home'); setTimeout(() => sheetRecord(), 340); }},
+    {k:'backup', tag:'第 4 件要做的事', t:'收好自己的备份码',
+     d:'「我 → 备份与恢复」会生成一串 JX1. 开头的码。换手机、清缓存之前，先把它粘进备忘录。',
+     why:['数据只在这台手机，没有云端账号','这串码不是加密，等于把衣橱抄了一份，别发群里'],
+     cta:'去生成备份码',
+     go(){ show('me'); setTimeout(() => bkSheet(), 340); }},
+    {k:'rule', tag:'最后一句', t:'这里不做什么',
+     d:'不推荐买新衣、不评价长相身材、不排名、不催你记、不变现你的数据。这五条写在使用手册里，随时能翻。',
+     why:['广场默认匿名，没有榜、没有热门','能说「今天不合适」，不能说「你不好看」'],
+     cta:'开始用',
+     final:true}
+  ];
+  let ob = {on:false, i:0, done:[], finished:false};
+  try {
+    const s = JSON.parse(localStorage.getItem('jx_ob') || 'null');
+    if (s && typeof s === 'object'){
+      ob.i = Math.max(0, Math.min(OB.length - 1, s.i | 0));
+      ob.done = Array.isArray(s.done) ? s.done : [];
+      ob.finished = !!s.finished;
+    }
+  } catch(e){}
+  function obSave(){
+    try { localStorage.setItem('jx_ob', JSON.stringify({i:ob.i, done:ob.done, finished:ob.finished})); } catch(e){}
+  }
+  function obOpen(i){
+    ob.on = true;
+    if (typeof i === 'number') ob.i = Math.max(0, Math.min(OB.length - 1, i));
+    if (!$('#obDesc')) return;
+    obPaint();
+    const m = $('#obMask');
+    m.hidden = false;
+    requestAnimationFrame(() => m.classList.add('on'));
+    const card = $('#obCard'); if (card) card.scrollTop = 0;
+    const tb = $('#tabbar'); if (tb) tb.style.display = 'none';
+  }
+  function obPaint(){
+    const s = OB[ob.i]; if (!s) return;
+    $('#obStep').textContent = '上手 · ' + String(ob.i + 1).padStart(2, '0') + ' / ' + String(OB.length).padStart(2, '0');
+    $('#obTag').textContent = s.tag;
+    $('#obTitle').textContent = s.t;
+    $('#obDesc').textContent = s.d;
+    $('#obWhy').innerHTML = (s.why || []).map(w => `<li>${w}</li>`).join('');
+    $('#obCta').textContent = s.cta;
+    $('#obDots').innerHTML = OB.map((x, i) => `<i class="${ob.done.includes(x.k) ? 'ok' : ''}${i === ob.i ? ' cur' : ''}"></i>`).join('');
+    $('#obFoot').textContent = ob.done.length
+      ? `已完成 ${ob.done.length} / ${OB.length} 步 · 随时能退出`
+      : `共 ${OB.length} 步 · 大约 3 分钟 · 随时能退出`;
+    $('#obSkipStep').textContent = s.final ? '以后在「我 → 使用手册」里翻' : '这步先跳过';
+    obPillPaint();
+  }
+  function obClose(){
+    ob.on = false;
+    const m = $('#obMask');
+    if (m){ m.classList.remove('on'); setTimeout(() => { if (!ob.on) m.hidden = true; }, 260); }
+    const tb = $('#tabbar'); if (tb) tb.style.display = TABS.includes(state.route) ? 'flex' : 'none';
+    obPillPaint();
+  }
+  function obPillPaint(){
+    const p = $('#obPill'); if (!p) return;
+    const vis = ob.done.length > 0 && !ob.finished && !ob.on && !['welcome','auth','quiz'].includes(state.route);
+    p.hidden = !vis;
+    if (vis) $('#obPillNum').textContent = '上手 ' + Math.min(ob.done.length + 1, OB.length) + '/' + OB.length;
+  }
+  function obStart(){
+    ob.finished = false;
+    ob.i = Math.max(0, Math.min(OB.length - 1, ob.done.length));
+    obSave();
+    obOpen(ob.i);
+  }
+  function obNext(){
+    const cur = OB[ob.i];
+    if (cur && !cur.final && !cur.go && !ob.done.includes(cur.k)) ob.done.push(cur.k);
+    if (OB[ob.i].final){
+      ob.done = OB.map(s => s.k); ob.finished = true; obSave(); obClose();
+      toast('都试过了 · 手册在「我 → 使用手册」');
+      return;
+    }
+    ob.i = Math.min(ob.i + 1, OB.length - 1);
+    obSave(); obPaint();
+    const card = $('#obCard'); if (card) card.scrollTop = 0;
+  }
+  function obDoStep(){
+    const s = OB[ob.i];
+    if (s && s.go){ obClose(); s.go(); return; }
+    obNext();
+  }
+  /* 做完一件真事之后调用：打勾，推进，留一句回应 */
+  function obMark(k){
+    if (ob.finished) return;
+    const idx = OB.findIndex(s => s.k === k);
+    if (idx < 0) return;
+    const first = !ob.done.includes(k);
+    if (first) ob.done.push(k);
+    if (ob.on && ob.i === idx){
+      obSave(); toast('✓ 这步好了');
+      setTimeout(obNext, 620);
+      return;
+    }
+    if (!ob.on && ob.i === idx) ob.i = Math.min(idx + 1, OB.length - 1);
+    obSave(); obPillPaint();
+    if (first && ob.done.length === OB.length - 1) toast('还剩一步 · 看看这里不做什么');
+    /* 做完一件真事，把卡片接回来，别让用户自己找下一步 */
+    if (first && !ob.on && !ob.finished){
+      setTimeout(() => { if (!ob.on && !ob.finished && state.route !== 'auth') obOpen(); }, 1500);
     }
   }
 
@@ -2632,7 +2865,7 @@
   function bkCopy(){
     const t = $('#bkOut'); if (!t) return;
     t.select(); t.setSelectionRange(0, 999999);
-    const done = () => toast('已复制 · 粘到备忘录里');
+    const done = () => { toast('已复制 · 粘到备忘录里'); obMark('backup'); };
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(t.value).then(done, () => {
         try { document.execCommand('copy'); done(); } catch(e){ toast('长按上面的文字手动复制'); }
@@ -2723,7 +2956,8 @@
     }
     return '';
   }
-  function qwSay(text){
+  /* 旧的浮条（同名的 qwSay 会让身份模板整段失效，改名后各归各位） */
+  function qwNote(text){
     if (!personaOn()) return;
     const d = new Date();
     const box = document.createElement('div');
@@ -4232,7 +4466,7 @@
         const n = (state.look + 1 + Math.floor(Math.random() * (LOOKS.length - 1))) % LOOKS.length;
         state.look = n;
         renderHome();
-        setTimeout(() => qwSay(dressLine(n)), 380);
+        setTimeout(() => qwNote(dressLine(n)), 380);
         return;
       }
       if (a === 'backup'){ bkSheet(); return; }
@@ -4249,7 +4483,7 @@
         qwPromise(id, off ? null : to);
         if (!off){
           const it = find(id);
-          if (it) setTimeout(() => qwSay(`${roleOf().addr}，${roleOf().self}记下了。${it.short}要${QW_VERB[to] || '处理'}，出门顺手带上，不用专门跑一趟。`), 260);
+          if (it) setTimeout(() => qwNote(`${roleOf().addr}，${roleOf().self}记下了。${it.short}要${QW_VERB[to] || '处理'}，出门顺手带上，不用专门跑一趟。`), 260);
         }
         return;
       }
@@ -4523,6 +4757,29 @@
       if (a === 'authSubmit'){ authSubmit(); return; }
       if (a === 'authBack'){ show(state.authFrom || 'welcome'); return; }
       if (a === 'authSkip'){ show('home'); toast('游客模式 · 这次的记录不会保存'); return; }
+      if (a === 'obDo'){ obDoStep(); return; }
+      if (a === 'obLater'){ obClose(); toast('随时点「继续上手」接着走'); return; }
+      if (a === 'obSkipStep'){ if (OB[ob.i] && OB[ob.i].final){ obNext(); } else { ob.i = Math.min(ob.i + 1, OB.length - 1); obSave(); obPaint(); } return; }
+      if (a === 'obResume'){ obOpen(); return; }
+      if (a === 'badgeSheet'){
+        const i = Number(actEl.dataset.i) || 0;
+        const b = OUTFIT_BADGES[i];
+        if (!b) return;
+        openSheet(`
+          <div class="badgeshow">${badgeSVG(b, i)}</div>
+          <h2 style="text-align:center">${b.n}</h2>
+          <p class="shsub" style="text-align:center">${b.done ? b.note : '还差一点。' + b.note}</p>
+          <div class="badgemetas">
+            <div><span>进度</span><b>${b.v}</b></div>
+            <div><span>来源</span><b>本机穿着记录</b></div>
+            <div><span>状态</span><b>${b.done ? '已获得' : '未解锁'}</b></div>
+          </div>
+          <p class="vprivacy">徽章只认真实穿过的搭配：不看购买、不看打卡、不看连续登录。想凑数买新衣，这里不会给。</p>
+          <button class="btn btn-ghost" style="margin-top:14px" data-close>收好</button>
+        `);
+        return;
+      }
+      if (a === 'obRestart'){ ob.done = []; ob.i = 0; ob.finished = false; obSave(); obOpen(0); return; }
       if (a === 'openLogin'){ state.authMode = 'login'; state.authFrom = state.route === 'auth' ? 'welcome' : state.route; show('auth'); renderAuth(); return; }
       if (a === 'quizSel'){
         if (state.quizSel !== null) return;
@@ -4724,6 +4981,7 @@
       chatPush('qw', `${R.addr}，这身记下了。${state.feel}——${R.self}记着了。`);
       renderHome();
       toast(`已记下：今天这套 · ${state.feel}`);
+      obMark('record');
       setTimeout(() => personaNote('worn'), 520);
       return;
     }
@@ -4800,6 +5058,7 @@
     }
 
     if (a === 'reroll'){
+      obMark('look');
       /* 她只在被换烦了的时候才吭声：每换第三次说一句 */
       try {
         const c = Number(localStorage.getItem('jx_rr') || 0) + 1;
@@ -4870,6 +5129,7 @@
       closeSheet();
       renderWardrobe();
       toast('3 件已入库 · 已去背景，自动归到上装 2、鞋履 1');
+      obMark('cloth');
       return;
     }
 

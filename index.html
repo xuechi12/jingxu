@@ -132,7 +132,7 @@
 
     <!-- 01 guide 1 -->
     <section class="view" id="v-guide1">
-      <div class="eyebrow">01 / 07 · 新手指引</div>
+      <div class="eyebrow">01 / 07 · 使用手册</div>
       <h1>先说<br>这里不做什么</h1>
       <p class="sub">五句话说清。看完再用，比什么都会用更要紧。</p>
       <div style="margin-top:18px">
@@ -531,7 +531,8 @@
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
-        <button class="row" data-go="guide1"><span class="rl">新手指引</span><span class="rr">7 页 · 约 3 分钟 <i class="chev"></i></span></button>
+        <button class="row" data-act="obRestart"><span class="rl">上手引导</span><span class="rr">7 步 · 带着做一遍 <i class="chev"></i></span></button>
+        <button class="row" data-go="guide1"><span class="rl">使用手册</span><span class="rr">7 页 · 约 3 分钟 <i class="chev"></i></span></button>
         <button class="row" data-act="tourStart"><span class="rl">功能导览</span><span class="rr">5 格 · 30 秒 <i class="chev"></i></span></button>
         <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
       </div>
@@ -622,6 +623,26 @@
     </section>
 
   </main>
+
+  <!-- 上手引导：注册之后，一步一步带做一遍 -->
+  <div class="obmask" id="obMask" hidden>
+    <div class="obcard" id="obCard" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+      <div class="obtop">
+        <span class="obstep" id="obStep">上手 · 01 / 07</span>
+        <button class="oblater" data-act="obLater">等会儿再做</button>
+      </div>
+      <div class="obdots" id="obDots"></div>
+      <div class="obtag" id="obTag">先认一下门</div>
+      <h2 id="obTitle">五个格子，一个口一件事</h2>
+      <p class="obdesc" id="obDesc"></p>
+      <ul class="obwhy" id="obWhy"></ul>
+      <button class="btn btn-primary" id="obCta" data-act="obDo">知道了，下一步</button>
+      <button class="btn btn-text obskip" id="obSkipStep" data-act="obSkipStep">这步跳过</button>
+      <p class="obfoot" id="obFoot">共 7 步 · 大约 3 分钟 · 随时能退出</p>
+    </div>
+  </div>
+
+  <button class="obpill" id="obPill" data-act="obResume" hidden><b id="obPillNum">上手 1/7</b><span>继续</span></button>
 
   <nav class="tabbar" id="tabbar">
     <button class="tab on" data-go="home">

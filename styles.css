@@ -1765,3 +1765,81 @@ html[data-skin="indigo"] .msgface{border-radius:50%;border-color:rgba(80,70,120,
   .roleopt span{margin-top:2px;font-size:12px}
   .roleopt em{margin-top:4px;font-size:10.5px}
 }
+
+/* ---------- 12.11z 上手引导（注册后逐步带做） ---------- */
+.obmask{
+  position:absolute;inset:0;z-index:14;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(27,26,23,.34);opacity:0;pointer-events:none;transition:opacity .26s ease;
+}
+.obmask.on{opacity:1;pointer-events:auto}
+.obcard{
+  width:100%;max-height:88%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--paper);border-radius:20px 20px 0 0;border-top:1px solid var(--line);
+  padding:18px 22px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(18px);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
+  box-shadow:0 -12px 34px rgba(27,26,23,.12);
+}
+.obmask.on .obcard{transform:none;opacity:1}
+.obtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.obstep{font-family:var(--serif);font-size:10.5px;letter-spacing:.16em;color:var(--ink3)}
+.oblater{font-size:11px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:2px}
+.obdots{display:flex;gap:5px;margin-top:12px}
+.obdots i{height:3px;flex:1;border-radius:2px;background:rgba(27,26,23,.12);transition:background .3s ease}
+.obdots i.ok{background:rgba(27,26,23,.42)}
+.obdots i.cur{background:var(--ink)}
+.obtag{margin-top:16px;font-size:10.5px;letter-spacing:.14em;color:var(--ink3)}
+.obcard h2{font-family:var(--serif);font-size:23px;font-weight:400;letter-spacing:.03em;line-height:1.34;margin:8px 0 0}
+.obdesc{margin-top:10px;font-size:13px;line-height:1.75;color:var(--ink2)}
+.obwhy{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.obwhy li{position:relative;padding-left:16px;font-size:11.5px;line-height:1.6;color:var(--ink3)}
+.obwhy li:before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:rgba(27,26,23,.26)}
+.obcard .btn-primary{margin-top:18px;width:100%}
+.obskip{display:block;margin:12px auto 0;font-size:11.5px;color:var(--ink3);background:none;border:0;padding:4px}
+.obfoot{margin-top:14px;text-align:center;font-size:10px;letter-spacing:.06em;color:var(--ink3);opacity:.85}
+.obpill{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
+  z-index:7;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(244,241,233,.96);box-shadow:0 8px 20px rgba(27,26,23,.10);
+  font-size:11.5px;color:var(--ink);
+}
+.obpill b{font-weight:500;font-family:var(--serif);letter-spacing:.06em}
+.obpill span{color:var(--ink3)}
+@media (max-height:700px){
+  .obcard{max-height:92%;padding:14px 20px calc(16px + env(safe-area-inset-bottom))}
+  .obcard h2{font-size:21px}
+  .obdesc{font-size:12.5px;margin-top:8px}
+  .obwhy{margin-top:10px;gap:6px}
+  .obcard .btn-primary{margin-top:14px}
+  .obpill{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- 12.11z2 徽章：做成真的章 ---------- */
+.honorgrid{grid-template-columns:1fr 1fr;gap:4px 6px;margin-top:10px}
+.honorcard{
+  min-height:0;border:0;background:transparent;padding:6px 0 14px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;
+}
+.honorcard.locked{opacity:.72}
+.medalbtn{width:100%;max-width:106px;background:none;border:0;padding:0;display:block;transition:transform .22s ease}
+.medalbtn:active{transform:translateY(1px) scale(.985)}
+.medal{width:100%;height:auto;display:block;overflow:visible}
+.mdarc{font-family:var(--serif);font-size:6.3px;letter-spacing:.17em}
+.mdval{font-family:var(--serif);font-size:20px;letter-spacing:.02em}
+.mdunit{font-family:var(--serif);font-size:7.4px;letter-spacing:.14em}
+.mdfoot{font-size:5.1px;letter-spacing:.2em}
+.honorcard .hname{display:block;margin-top:7px;font-size:12.5px;font-weight:500;line-height:1.4;letter-spacing:.02em}
+.honorcard .hnote{display:block;margin-top:4px;font-size:9px;line-height:1.6;color:var(--ink3);max-width:132px}
+.hlock{right:6px;top:4px;font-size:7.5px;padding:2px 5px}
+.honorcard.locked .medal{filter:grayscale(.35)}
+.badgeshow{display:flex;justify-content:center;padding:6px 0 2px}
+.badgeshow .medal{width:186px}
+.badgemetas{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.badgemetas div{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:11px}
+.badgemetas div:last-child{border-bottom:0}
+.badgemetas span{color:var(--ink3);letter-spacing:.08em;font-size:10px}
+.badgemetas b{font-weight:400;font-family:var(--serif);font-size:12.5px}
+@media (max-height:700px){
+  .medalbtn{max-width:96px}
+  .honorcard{padding-bottom:10px}
+}
