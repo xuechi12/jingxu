@@ -688,8 +688,8 @@
   const ROLES = [
     {id:'princess', n:'公主', addr:'公主', self:'奴婢', face:'assets/qingwu/female.jpg', d:'宫里的小主子。想穿得好看，也想被宠着。'},
     {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', face:'assets/qingwu/male.jpg',   d:'说一不二。衣裳要压得住场，不要花哨。'},
-    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', face:'assets/qingwu/female.jpg', d:'府上的姑娘。日常要体面，出门要稳妥。'},
-    {id:'young',    n:'公子', addr:'公子', self:'小的', face:'assets/qingwu/male.jpg',   d:'府上的少爷。少即是多，别堆。'}
+    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', face:'assets/qingwu/maid.jpg', d:'府上的姑娘。日常要体面，出门要稳妥。'},
+    {id:'young',    n:'公子', addr:'公子', self:'小的', face:'assets/qingwu/aide.jpg',   d:'府上的少爷。少即是多，别堆。'}
   ];
   const roleOf = () => {
     let id = 'princess';
