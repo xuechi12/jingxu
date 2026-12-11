@@ -460,6 +460,7 @@
     if (route === 'profile') renderProfile();
     if (route === 'avatar') renderAvatar();
     if (route === 'skin') renderSkin();
+    if (route === 'exit') renderExit();
     if (route === 'image') renderImage();
     if (route === 'board') renderBoard();
     if (route === 'outfit') renderOutfit();
@@ -2001,6 +2002,68 @@
 
   /* 皮肤页：每套给一个真的小样 —— 纸纹、卡角、标题字体、按钮形状都是那套自己的，
      不是一块色卡。点一下就换，换的时候有一次过场 */
+  /* ---------- 衣橱出口 ----------
+     捐 / 改 / 转 / 收。这里不代收、不代寄、不收集地址：
+     衣物捐赠在中国的公开募捐需要资质，我们不做募捐，只帮用户把"不穿的"标记清楚，
+     并提醒他去民政部门公示的正规接收点。 */
+  const EXITS = {
+    donate:  {n:'捐', d:'洗净晾干、装袋写明尺码，送到正规接收点'},
+    alter:   {n:'改', d:'改短、改腰、换扣子，一件变两件'},
+    resell:  {n:'转', d:'二手平台转出，回一点钱'},
+    recycle: {n:'收', d:'织物回收，做再生纤维'}
+  };
+  const EXIT_KEY = 'jx_exits';
+  function exitMap(){
+    try { return JSON.parse(localStorage.getItem(EXIT_KEY) || '{}') || {}; } catch(e){ return {}; }
+  }
+  function saveExitMap(m){ try { localStorage.setItem(EXIT_KEY, JSON.stringify(m)); } catch(e){} }
+  function renderExit(){
+    const box = $('#exitBody'); if (!box) return;
+    const map = exitMap();
+    const idle = ITEMS.filter(it => it.worn <= 6);
+    const count = k => ITEMS.filter(it => map[it.id] === k).length;
+    const donated = count('donate'), recycled = count('recycle'), altered = count('alter'), resold = count('resell');
+    box.innerHTML = `
+      <div class="exitnum">
+        <div><b>${donated + recycled}</b><span>件要去别处</span></div>
+        <div><b>${altered}</b><span>件准备改</span></div>
+        <div><b>${resold}</b><span>件转出</span></div>
+      </div>
+
+      <div class="label">四条出口</div>
+      <div class="exitkind">
+        ${Object.keys(EXITS).map(k => `<div class="exitk"><b>${EXITS[k].n}</b><span>${EXITS[k].d}</span></div>`).join('')}
+      </div>
+
+      <div class="label">这些很久没穿了 · 挑一挑</div>
+      <div class="exitlist">
+        ${idle.map(it => `
+          <div class="exititem">
+            <span class="exitthumb" style="${bg(it)}"></span>
+            <span class="exitmeta"><b>${it.n}</b><em>上次穿 ${it.last} · 共 ${it.worn} 次</em></span>
+            <span class="exitbtns">
+              ${Object.keys(EXITS).map(k => `<button class="exk ${map[it.id] === k ? 'on' : ''}" data-act="exitMark" data-id="${it.id}" data-to="${k}">${EXITS[k].n}</button>`).join('')}
+            </span>
+          </div>`).join('')}
+      </div>
+
+      <div class="label">捐之前，三件事</div>
+      <ol class="exitsteps">
+        <li>洗净晾干。<b>没洗的衣服，接收点会直接退回来。</b></li>
+        <li>只送当季、无破损的。内衣袜子和旧鞋，多数点不收。</li>
+        <li>装袋，外面写清尺码和件数。别写「给需要的孩子」，写具体。</li>
+      </ol>
+
+      <div class="label">去哪儿捐</div>
+      <div class="exitch">
+        <p><b>正规渠道长什么样：</b>民政部门或街道办设立的捐赠接收点、慈善超市、红十字会公示的接收站。这类点通常有固定地址和开放时间，会给你一张接收单。</p>
+        <p><b>要小心的：</b>小区里没有单位名称的旧衣回收箱、只在群里收件不留凭证的「爱心团」。多数商业旧衣回收做的是分拣再生或出口，不等于送到孩子手上——问清去向再递。</p>
+        <p><b>我们的位置：</b>镜叙不代收、不转寄、不代捐，也不收集你的地址和衣服照片。你在这里标记、出门、回来记一笔，就够了。</p>
+      </div>
+
+      <p class="vprivacy">标记只存在这台设备上。我们不记录你捐给了谁，因为你不需要向我们证明。</p>`;
+  }
+
   function renderSkin(){
     const box = $('#skinBody'); if (!box) return;
     box.innerHTML = `
@@ -3293,6 +3356,12 @@
         applySkin(actEl.dataset.s);
         try { localStorage.setItem('jx_skin', state.skin); } catch(err){}
         renderSkin(); renderProfile();
+        return;
+      }
+      if (a === 'exitMark'){
+        const map = exitMap(), id = actEl.dataset.id, to = actEl.dataset.to;
+        if (map[id] === to) delete map[id]; else map[id] = to;
+        saveExitMap(map); renderExit();
         return;
       }
       if (a === 'personaSheet'){

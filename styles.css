@@ -1341,3 +1341,31 @@ html[data-skin="indigo"] .ritual{border-style:dashed}
 .psheet{padding:18px 0 0}
 .psheet p{font-family:var(--serif);font-size:16px;line-height:1.9;margin:0 0 14px;color:var(--ink)}
 .psheet-sign{font-family:var(--serif);font-size:11px;letter-spacing:.16em;color:var(--ink3);text-align:right;margin-top:18px}
+
+/* ===== 12.11m · 衣橱出口 ===== */
+.exitnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;padding:16px 4px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.exitnum div{display:flex;flex-direction:column;gap:4px;align-items:center}
+.exitnum b{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1;letter-spacing:.02em}
+.exitnum span{font-size:10px;letter-spacing:.06em;color:var(--ink3)}
+.exitkind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exitk{border:1px solid var(--line);border-radius:var(--rad);padding:12px;background:var(--surface);display:flex;gap:9px;align-items:flex-start}
+.exitk b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--serif);
+  font-size:12px;font-weight:400;display:flex;align-items:center;justify-content:center}
+.exitk span{font-size:10.5px;line-height:1.55;color:var(--ink2)}
+.exitlist{margin-top:2px}
+.exititem{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.exitthumb{width:44px;height:44px;flex:none;border-radius:8px;background-color:#F2ECE1;background-repeat:no-repeat;background-size:contain;background-position:center}
+.exitmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.exitmeta b{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exitmeta em{font-style:normal;font-size:10px;color:var(--ink3)}
+.exitbtns{display:flex;gap:5px;flex:none}
+.exk{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-size:11px;color:var(--ink3);background:none;
+  display:flex;align-items:center;justify-content:center;padding:0}
+.exk.on{background:var(--ink);border-color:var(--ink);color:#F7F4EC}
+.exitsteps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px}
+.exitsteps li{font-size:12px;line-height:1.7;color:var(--ink2)}
+.exitsteps b{color:var(--ink);font-weight:500}
+.exitch{display:flex;flex-direction:column;gap:12px}
+.exitch p{margin:0;font-size:11.5px;line-height:1.85;color:var(--ink2)}
+.exitch b{color:var(--ink);font-weight:500}

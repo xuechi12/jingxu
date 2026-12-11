@@ -343,6 +343,15 @@
       <div id="profileBody"></div>
     </section>
 
+    <!-- 11b 衣橱出口 -->
+    <section class="view" id="v-exit">
+      <button class="back" data-back>‹ 返回</button>
+      <div class="eyebrow" style="margin-top:18px">衣橱 · 出口</div>
+      <h1>不穿的，<br>让它去别处</h1>
+      <p class="sub">一件衣服留在柜子里，是浪费；送出去，才是它的第二次。这里只做记录和指路——<b>我们不代收、不代寄、不问你要地址</b>。</p>
+      <div id="exitBody"></div>
+    </section>
+
     <section class="view" id="v-skin">
       <button class="back" data-back>‹ 返回</button>
       <div class="eyebrow" style="margin-top:18px">外观 · 皮肤</div>
@@ -434,6 +443,7 @@
         <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr">完整版 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
+        <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
         <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
       </div>
 
@@ -578,7 +588,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=17").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=19").catch(() => {}));
 }
 </script>
 </body>
