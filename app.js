@@ -300,11 +300,7 @@
     quizI:0, quizSel:null, quizScore:0, quizDone:false, quizPass:false,
     sort:'cat', setsel:'all', customs:[{id:'work', n:'上班'}],
     build:[], cardLook:null, userLooks:[], wears:[], chat:[], rolePicked:false, pairOffset:0,
-    liked:{}, bookmarked:{2:true}, notifications:[
-      {type:'like', who:'南风', letter:'南', post:0, t:'2 分钟前'},
-      {type:'like', who:'阿栗', letter:'栗', post:0, t:'18 分钟前'},
-      {type:'copy', who:'Momo', letter:'M', post:0, t:'1 小时前'}
-    ],
+    liked:{}, bookmarked:{2:true}, notifications:[],
     profile:{name:'林漾', city:'深圳', age:'27', birth:'1999-06-15', height:'163cm', weight:'52kg', showHeight:true, avatar:'bob', photo:'', tags:'通勤、松弛、怕冷'},
     pubChoice:0,
     imageTab:'archive', beautyTab:'hair',
@@ -331,29 +327,29 @@
   /* 皮肤：一整套视觉语言 —— 纸纹、卡片形状、字体、分隔线、按钮形状都跟着变，
      不只是换颜色。tex 是底色上的纹样，rad/btnr 是卡片和按钮的圆角，head 是标题的字体/字重/字距 */
   const SKINS = [
-    {id:'paper', n:'素笺', d:'宣纸的细颗粒，双线的框，宋体标题。',
+    {id:'paper', n:'素笺', d:'米白 · 细纸纹 · 直边',
      bg:'#F4F1E9', card:'#FAF8F2', ink:'#1B1A17', accent:'#7B3B33', soft:'#EFE3DC',
      tex:'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'140\' height=\'140\'><filter id=\'p\'><feTurbulence type=\'fractalNoise\' baseFrequency=\'0.85\' numOctaves=\'3\' stitchTiles=\'stitch\'/><feColorMatrix type=\'saturate\' values=\'0\'/></filter><rect width=\'140\' height=\'140\' filter=\'url(%23p)\' opacity=\'0.05\'/></svg>")', texSize:'140px 140px',
      rad:'18px', btnr:'14px', head:['var(--serif)','400','.02em'], deco:'#7B3B33', rule:'rgba(27,26,23,.13)', bar:'rgba(244,241,233,.94)', tile:'#F2ECE1'},
 
-    {id:'sand',  n:'暖砂', d:'黄昏的光晕，大圆角，点线的分隔。',
+    {id:'sand',  n:'暖砂', d:'暖米 · 大圆角 · 柔光',
      bg:'#EFE6D6', card:'#FBF6EA', ink:'#221E17', accent:'#8A5A2B', soft:'#F0E0C9',
      tex:'radial-gradient(130% 70% at 15% -10%, rgba(255,246,222,.95) 0%, rgba(255,246,222,0) 55%), radial-gradient(90% 60% at 100% 105%, rgba(196,160,110,.28) 0%, rgba(196,160,110,0) 60%)', texSize:'auto',
      rad:'26px', btnr:'999px', head:['var(--sans)','600','-.02em'], deco:'#8A5A2B', bar:'rgba(239,230,214,.94)', tile:'#F5EBD8',
      rule:'repeating-linear-gradient(90deg,rgba(34,30,23,.22) 0 3px,transparent 3px 7px)'},
 
-    {id:'moss',  n:'苔庭', d:'竖细纹，直角的方卡，字距拉开。',
+    {id:'moss',  n:'苔庭', d:'灰绿 · 直角 · 疏字',
      bg:'#E6EAE0', card:'#F4F7EF', ink:'#1C231D', accent:'#3E5A46', soft:'#DAE3D6',
      tex:'repeating-linear-gradient(90deg,rgba(40,60,45,.055) 0 1px,transparent 1px 9px)', texSize:'auto',
      rad:'3px', btnr:'3px', head:['var(--serif)','400','.11em'], deco:'#3E5A46', rule:'rgba(28,35,29,.16)', bar:'rgba(230,234,224,.94)', tile:'#EDF1E7'},
 
-    {id:'dusk',  n:'暮粉', d:'磨砂玻璃的卡，金线的分隔，雾面。',
+    {id:'dusk',  n:'暮粉', d:'浅粉 · 雾面 · 细金线',
      bg:'#F0E4E1', card:'#FBF3F1', ink:'#241C1B', accent:'#8C4A47', soft:'#F2DEDA',
      tex:'linear-gradient(168deg,#FCF3F1 0%,#F3E3E4 46%,#EDDCE4 100%)', texSize:'auto',
      rad:'24px', btnr:'20px', head:['var(--serif)','400','.03em'], deco:'#B08A4F', bar:'rgba(240,228,225,.92)', tile:'#F7E9E7',
      rule:'linear-gradient(90deg,rgba(176,138,79,.55),rgba(176,138,79,.12))'},
 
-    {id:'indigo',n:'靛青', d:'横格纸，票据的虚线边，等宽的数字。',
+    {id:'indigo',n:'靛青', d:'冷灰蓝 · 横线 · 票据感',
      bg:'#E9EBEF', card:'#F7F8FA', ink:'#1A2233', accent:'#2F4A6B', soft:'#DEE5EE',
      tex:'repeating-linear-gradient(0deg,rgba(47,74,107,.07) 0 1px,transparent 1px 26px)', texSize:'auto',
      rad:'8px', btnr:'6px', head:['var(--serif)','400','.01em'], deco:'#2F4A6B', rule:'rgba(26,34,51,.2)', bar:'rgba(233,235,239,.94)', tile:'#ECF0F6'}
@@ -643,54 +639,80 @@
   const PERSONA = {n:'青梧', t:'尚衣女官'};
   const PERSONA_LINES = {
     calm: [
-      '今日风小，灰针织正当时。你若不嫌单薄，就这样出门。',
+      '今日风小，穿那件薄的正好。{addr}若不嫌单薄，就这样出门。',
       '衣橱不必大。穿得过来，才是自己的。',
-      '本官不劝你添新衣。你有的，够你穿很久。',
+      '{self}不劝{addr}添新衣。{addr}有的，够穿很久。',
       '今日不必更好，只需不同。',
       '晴天宜浅色，阴天宜深色。这不是规矩，是省事。',
       '袖口、领口、鞋面。三处干净，一天就立住了。',
-      '你不必每天都好看。有些日子，穿得住就够了。',
+      '{addr}不必每天都好看。有些日子，穿得住就够了。',
       '同一件衣裳，换条裤子就是另一身。这不算偷懒。',
       '衣服是给人穿的，不是给柜子收的。',
-      '今日若只想舒服，就穿那件最旧的。它最懂你。'
+      '今日若只想舒服，就穿那件最旧的。它最懂{addr}。'
     ],
     worn: [
       '记下了。袖口收得干净，这一天算数。',
-      '这身成了。下次它还会在库里等你。',
+      '这身成了。下次它还会在柜里等着。',
       '穿出去才算衣服，挂在柜里只是一块布。',
-      '今日这身，配得上你出门的那条路。',
-      '记一笔不难，难的是天天记。你已经胜过多数人。',
-      '这一身我会记着。下回再配，先想到它。',
+      '今日这身，配得上{addr}出门的那条路。',
+      '记一笔不难，难的是天天记。{addr}已经胜过多数人。',
+      '这一身{self}记着。下回再配，先想到它。',
       '好看不必张扬。今天这样就很好。',
-      '穿得舒服，人才有底气。这话本官说了很多年。'
+      '穿得舒服，人才有底气。这话{self}说了很多年。'
     ],
     reroll: [
-      '又换了。衣橱不催你，我催。',
+      '又换了。衣橱不急，{self}急。',
       '挑来挑去，其实第一套最顺眼。',
       '换可以。但别换到迟到。',
       '三套之内定下来。再多，就是心虚。',
-      '你换的不是衣服，是不想出门。'
+      '{addr}换的不是衣服，是不想出门。'
     ],
     idle: [
-      '库里有 {n} 件，久未出门。不是它们不好，是还没轮到。',
-      '库里有 {n} 件，上次见天日还是上个月。你抽一天给它们。',
-      '{n} 件衣裳在等。它们不说话，我替它们说。',
-      '{n} 件闲置。你若一件都不喜欢，那才该扔；否则只是忘了。'
+      '柜里有 {n} 件，久未出门。不是它们不好，是还没轮到。',
+      '柜里有 {n} 件，上次见天日还是上个月。{addr}抽一天给它们。',
+      '{n} 件衣裳在等。它们不说话，{self}替它们说。',
+      '{n} 件闲置。若一件都不喜欢，那才该扔；否则只是忘了。'
     ],
     busy: [
       '今日有约，穿搭宜稳。别在最后一刻改主意。',
       '见人先看领口，其次看鞋。这两处干净，就够了。',
-      '要见人，就穿那件你穿上不动的。它替你省话。'
+      '要见人，就穿那件{addr}穿上不动的。它替{addr}省话。'
     ]
   };
+
   /* 身份：你先说你是谁，青梧才知道怎么称呼、怎么伺候。
      不做"AI 换皮"，只改她眼里你是谁——丫鬟对公主说话，和对公子说话，本来就不一样。 */
   const ROLES = [
-    {id:'princess', n:'公主', addr:'公主', self:'奴婢', face:'assets/qingwu/female.jpg', d:'宫里的小主子。想穿得好看，也想被宠着。'},
-    {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', face:'assets/qingwu/male.jpg',   d:'说一不二。衣裳要压得住场，不要花哨。'},
-    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', face:'assets/qingwu/maid.jpg', d:'府上的姑娘。日常要体面，出门要稳妥。'},
-    {id:'young',    n:'公子', addr:'公子', self:'小的', face:'assets/qingwu/aide.jpg',   d:'府上的少爷。少即是多，别堆。'}
+    {id:'princess', n:'公主', addr:'公主', self:'奴婢', you:'您', t:'尚衣女官', face:'assets/qingwu/female.jpg',
+     d:'宫里的小主子。想穿得好看，也想被宠着。',
+     intro:'奴婢青梧，替公主管衣橱。只用柜里现成的，不劝公主添新衣。',
+     ask:'公主今日要见谁？若还没想好，说一句「不想想」，奴婢替您定。',
+     sign:'奴婢 青梧 呈',
+     voice:['公主不必急，柜子里总有件能穿的。','奴婢把袖口理好了，公主看一眼再定。']},
+    {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', you:'陛下', t:'尚衣大臣', face:'assets/qingwu/male.jpg',
+     d:'说一不二。衣裳要压得住场，不要花哨。',
+     intro:'微臣青梧，掌陛下衣橱。只用柜里现成的，不劝陛下添新。',
+     ask:'陛下今日要见谁？场面说一句，臣照场面备。',
+     sign:'微臣 青梧 谨呈',
+     voice:['陛下不必挑。臣给一套，穿出去就是。','场面要大，颜色就要少。这是臣的规矩。']},
+    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', you:'您', t:'尚衣女官', face:'assets/qingwu/maid.jpg',
+     d:'府上的姑娘。日常要体面，出门要稳妥。',
+     intro:'奴婢青梧，替小姐管衣橱。只用柜里现成的，不劝小姐添新衣。',
+     ask:'小姐今日出门吗？说个去处，奴婢替您挑。',
+     sign:'奴婢 青梧 呈',
+     voice:['小姐别站风口，先披上这件。','这身不扎眼，走出去也体面。']},
+    {id:'young',    n:'公子', addr:'公子', self:'小的', you:'您', t:'掌衣书童', face:'assets/qingwu/aide.jpg',
+     d:'府上的少爷。少即是多，别堆。',
+     intro:'小的青梧，替公子管衣橱。只用柜里现成的，不劝公子添新衣。',
+     ask:'公子今日去哪？说一句，小的替您配。',
+     sign:'青梧 呈上',
+     voice:['公子少一件，反而利落。','领口干净，比多一件要紧。']}
   ];
+  /* 她的话都要过这一道：称呼、自称、敬称跟着身份走，避免对陛下说「奴婢」 */
+  function qwSay(t){
+    const r = roleOf();
+    return String(t || '').replace(/\{addr\}/g, r.addr).replace(/\{self\}/g, r.self).replace(/\{you\}/g, r.you);
+  }
   const roleOf = () => {
     let id = 'princess';
     try { id = localStorage.getItem('jx_role') || 'princess'; } catch(e){}
@@ -705,16 +727,14 @@
     setTimeout(() => toast(`${r.addr}，${r.self}记下了`), 160);
   }
   const DRESS_LINES = [
-    '{addr}，衣裳{self}已经备好了，都是柜子里现成的。',
-    '{addr}今日若要见人，穿那件您穿上不动的，省话。',
-    '{addr}，领口有些皱，{self}给您压一压。',
+    '{addr}，衣裳{self}已经备好了，都是柜里现成的。',
+    '{addr}今日若要见人，穿那件穿惯了的，省话。',
+    '{addr}，领口有些皱，{self}先理一理。',
     '{addr}，鞋和包对得上，可以出门了。',
     '{addr}，这套颜色压得住，不用再加东西。'
   ];
   function dressLine(seed){
-    const r = roleOf();
-    const t = DRESS_LINES[Math.abs(seed) % DRESS_LINES.length];
-    return t.replace(/\{addr\}/g, r.addr).replace(/\{self\}/g, r.self);
+    return qwSay(DRESS_LINES[Math.abs(seed) % DRESS_LINES.length]);
   }
   function roleSheet(){
     const cur = roleOf();
@@ -726,7 +746,7 @@
           <b>${r.n}</b><span>${r.d}</span><em>${r.self} · 称「${r.addr}」</em>
         </button>`).join('')}
       </div>
-      <p class="vprivacy">她只是换称呼和口气，不会因为身份改你的搭配结论。这件衣服适不适合，和你是谁没关系。</p>`);
+      <p class="vprivacy">青梧只是换称呼和口气，不会因为身份改您的搭配结论。这件衣裳适不适合，和您是谁没关系。</p>`);
   }
   const PERSONA_KEY = 'jx_persona';
   const personaOn = () => { try { return localStorage.getItem(PERSONA_KEY) !== '0'; } catch(e){ return true; } };
@@ -744,16 +764,16 @@
     /* 先回答上回的事：她记得你答应过要处理的衣服 */
     const cb = qwCallback();
     const R = roleOf();
-    if (cb) out.push(R.addr + '，' + cb.replace(/^上回/, '上回'));
+    if (cb) out.push(R.addr + '，' + qwSay(cb).replace(/^上回/, '上回'));
     else out.push(dressLine(seed));
     /* 当前这套里如果有久未穿的，她一定先提这个 */
     const cold = look.pieces.map(find).filter(it => it && it.worn <= 6);
     if (cold.length) out.push(`这套里的${cold[0].short}，上一次穿是${cold[0].last}。它值得今天。`);
-    out.push(personaPick(PERSONA_LINES.calm, seed));
+    out.push(qwSay(personaPick((R.voice || []).concat(PERSONA_LINES.calm), seed)));
     const fr = qwFeels();
     if (fr) out.push(fr);
-    if (idle > 0) out.push(personaPick(PERSONA_LINES.idle, seed + 1).replace('{n}', idle));
-    if (state.scene && state.scene !== '独处') out.push(personaPick(PERSONA_LINES.busy, seed + 2));
+    if (idle > 0) out.push(qwSay(personaPick(PERSONA_LINES.idle, seed + 1).replace('{n}', idle)));
+    if (state.scene && state.scene !== '独处') out.push(qwSay(personaPick(PERSONA_LINES.busy, seed + 2)));
     return out.slice(0, 2);
   }
   function renderPersona(){
@@ -764,7 +784,7 @@
       <button class="note" data-act="personaSheet">
         <span class="note-bar"></span>
         <span class="note-body">
-          <span class="note-from">${roleOf().n}的${PERSONA.t} · ${PERSONA.n}</span>
+          <span class="note-from">${roleOf().n}的${roleOf().t} · ${PERSONA.n}</span>
           ${lines.map(l => `<span class="note-line">${l}</span>`).join('')}
         </span>
         <span class="note-seal">青</span>
@@ -775,12 +795,13 @@
     const d = new Date();
     const seed = d.getDate() + (kind === 'worn' ? 3 : kind === 'reroll' ? 7 : 0);
     const R0 = roleOf();
-    const line = R0.addr + '，' + personaPick(PERSONA_LINES[kind] || PERSONA_LINES.calm, seed);
+    const raw = qwSay(personaPick(PERSONA_LINES[kind] || PERSONA_LINES.calm, seed));
+    const line = raw.indexOf(R0.addr) === 0 ? raw : R0.addr + '，' + raw;
     const box = document.createElement('div');
     box.className = 'pnote';
     box.innerHTML = `
       <div class="pnote-card">
-        <div class="pnote-from">${PERSONA.t} · ${PERSONA.n} 呈</div>
+        <div class="pnote-from">${roleOf().t} · ${PERSONA.n} 呈</div>
         <p class="pnote-line">${line}</p>
         <div class="pnote-foot"><span>${d.getMonth()+1} 月 ${d.getDate()} 日</span><span class="pnote-seal">青</span></div>
         <button class="pnote-x" data-pnoteclose>收下</button>
@@ -795,12 +816,12 @@
     const m = qwMem();
     const ps = (m.promises || []).filter(p => find(p.id));
     const feels = (m.lastFeels || []).slice(-1)[0];
-    if (!ps.length && !feels) return '<div class="qmemo"><div class="qmemo-h">她还没记住什么</div><p>去衣橱出口标一件要处理的衣服，她就记住了。</p></div>';
+    if (!ps.length && !feels) return '<div class="qmemo"><div class="qmemo-h">青梧还没记住什么</div><p>去衣橱出口标一件要处理的衣服，她就记住了。</p></div>';
     return `<div class="qmemo">
-      <div class="qmemo-h">她记得的事</div>
+      <div class="qmemo-h">青梧记得的事</div>
       ${ps.map(p => `<p><b>${find(p.id).short}</b> 要${QW_VERB[p.to] || '处理'} · 第 ${qwDays(p.t) + 1} 天</p>`).join('')}
       ${feels ? `<p>上次记一笔是「${feels.f}」· ${qwDays(feels.t)} 天前</p>` : ''}
-      <button class="minilink" data-act="qwForget">让她忘掉这些</button>
+      <button class="minilink" data-act="qwForget">让青梧忘掉这些</button>
     </div>`;
   }
   function personaSheet(){
@@ -813,9 +834,9 @@
         <p class="psheet-sign">${PERSONA.n} 呈 · ${new Date().getMonth()+1} 月 ${new Date().getDate()} 日</p>
       </div>
       ${qwMemoHTML()}
-      <p class="shsub" style="margin-top:14px">她记得你每件衣服上次穿的日子、你答应过要处理的衣服，也记得你有多少件在吃灰。这些全部写在本机，不联网、不上传。</p>
-      <button class="btn btn-ghost" style="margin-top:14px" data-act="personaOff">以后不用她提醒</button>
-      <p class="vprivacy">身份在「我 → 我的身份」改，别处不改。她不会因为你今天心情变了就换个称呼。</p>`);
+      <p class="shsub" style="margin-top:14px">青梧记得您每件衣服上次穿的日子、您答应过要处理的衣服，也记得您有多少件在吃灰。这些全部写在本机，不联网、不上传。</p>
+      <button class="btn btn-ghost" style="margin-top:14px" data-act="personaOff">以后不用青梧提醒</button>
+      <p class="vprivacy">身份在「我 → 我的身份」改，别处不改。她不会因为您今天心情变了就换个称呼。</p>`);
   }
 
   function sheetScene(){
@@ -870,8 +891,8 @@
     state.look = idx;
     if (scene) state.scene = scene;
     const look = LOOKS[idx];
-    const body = `${note ? note + ' ' : ''}${statement(look)}${look.whys[0] ? '——' + look.whys[0] + '。' : ''}`;
-    return body.trim();
+    const body = `${R.addr}，${note ? note + ' ' : ''}${statement(look)}${look.whys[0] ? '——' + look.whys[0] + '。' : ''}`;
+    return body.replace(/你/g, R.you).trim();
   }
   function chatSay(text){
     const raw = String(text || '').trim();
@@ -879,7 +900,7 @@
     const R = roleOf();
     chatPush('me', raw);
     if (/(穿完|穿了|穿好|记一笔|记下|已穿)/.test(raw)){
-      chatPush('qw', `好。${R.self}记一笔，30 秒——记过的日子，她下回才敢替你挑。`);
+      chatPush('qw', `好，${R.self}记一笔，30 秒。${R.addr}穿过的日子，${R.self}都记着。`);
       renderChat();
       setTimeout(() => sheetRecord(), 420);
       return;
@@ -901,11 +922,11 @@
       let first = true;
       try { first = localStorage.getItem('jx_qw_hi') !== key; } catch(e){}
       if (first){
-        chatPush('qw', `我是青梧，替${R.addr}管衣橱。只用你已经有的，不劝你买新的。`);
-        chatPush('qw', `今日要见谁？要是不想说，就交给${R.self}。`);
+        chatPush('qw', R.intro);
+        chatPush('qw', R.ask);
         try { localStorage.setItem('jx_qw_hi', key); } catch(e){}
       } else {
-        chatPush('qw', `${R.addr}，今日要见谁？要是不想说，就交给${R.self}。`);
+        chatPush('qw', R.ask);
       }
     }
     const qf = roleOf().face;
@@ -965,7 +986,7 @@
     const today = mdOf(new Date());
     const rec = state.wears.filter(w => w.d === today).slice(-1)[0];
     const cb = qwCallback();
-    const mem = cb ? `<p class="tc-mem">她记着：${cb}</p>` : '';
+    const mem = cb ? `<p class="tc-mem">青梧记着：${qwSay(cb)}</p>` : '';
     if (!rec){
       const n = state.wears.length;
       box.innerHTML = `<div class="tc tc-quiet">
@@ -996,13 +1017,13 @@
       })[0];
       const dt = mdToDate(it.last);
       const days = dt ? Math.max(0, Math.round((now - dt) / 86400000)) : 0;
-      if (it && days >= 7) line = `${it.short}已经 ${days} 天没穿了。要穿、要放走，都随你。`;
+      if (it && days >= 7) line = `${it.short}已经 ${days} 天没穿了。要穿、要放走，都随您。`;
     }
     const rows = [];
     if (line) rows.push(line);
     const n = state.wears.length;
     if (n) rows.push(`这一周记了 ${state.wears.filter(w => { const dt = mdToDate(w.d); if (!dt) return false; const back = Math.floor((now - dt) / 86400000); return back >= 0 && back < 7; }).length} 天，一共 ${n} 天。`);
-    if (!rows.length) rows.push('衣橱里的每一件，她都替你记着穿了几次。');
+    if (!rows.length) rows.push('衣橱里的每一件，青梧都替您记着穿了几次。');
     box.innerHTML = `<div class="aside">${rows.map(r => `<p>${r}</p>`).join('')}</div>`;
   }
   function renderHome(){
@@ -1055,7 +1076,7 @@
         <button class="mirrorcover" data-go="archive">
           <div class="mc-top"><span>版型档案</span><span>${state.profile.height}</span></div>
           <div class="mc-title">${state.profile.name}的<br>版型与颜色方向</div>
-          <div class="mc-sub">肩线 · 腰线 · 长度 · 常穿色，按档案生成</div>
+          <div class="mc-sub">肩线 · 腰线 · 长度 · 常穿色</div>
           <div class="mc-bottom">
             <span class="mc-dots"><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i></span>
             <span class="mc-link">看档案 ›</span>
@@ -1943,7 +1964,7 @@
   function renderMutual(){
     renderAskPanel();
     const dot = $('#notifyDot');
-    if (dot) dot.textContent = String(state.notifications.length);
+    if (dot){ dot.textContent = String(state.notifications.length); dot.style.display = state.notifications.length ? '' : 'none'; }
     const avas = arr => `<span class="avastack">${arr.map(l => `<span class="ava">${l}</span>`).join('')}</span>`;
     if (!['ask','look'].includes(state.sqCat)) state.sqCat = 'ask';
     const reqs = REQUESTS.map(r => `
@@ -2099,7 +2120,7 @@
     if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
     if (!/^\d{4}$/.test(c)){ toast('验证码是 4 位数字'); return; }
     if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
-    if (state.authMode === 'reg' && !state.rolePicked){ toast('先选一个身份，她会照这个称呼你'); return; }
+    if (state.authMode === 'reg' && !state.rolePicked){ toast('先选一个身份，青梧照这个称呼您'); return; }
     /* 记住"这个人已经进来过"：下次打开直接回今天，不再从欢迎页开始 */
     try { localStorage.setItem('jx_in', '1'); } catch(e){}
     if (state.authMode === 'reg'){
@@ -2119,7 +2140,7 @@
      d:'加一件、改标签、放走一件。先放几件真的进来，她才搭得准。这个柜子只有你能看见，不排名、不公开。'},
     {r:'image', t:'打理 · 动手的地方',
      d:'妆发图鉴、身材与版型、审美学院都在这。只给做法和版型建议，不给长相打分。'},
-    {r:'mutual', t:'服务 · 真人广场与手艺人',
+    {r:'mutual', t:'服务 · 广场与手艺人',
      d:'匿名发帖问「周五约会穿什么」，也能找搭配师、收纳师、改衣。右上角铃铛是别人回你的消息。'},
     {r:'me', t:'我 · 设置都在这一格',
      d:'身份、皮肤、会员、周报、排期、导出、备份、衣橱出口。想改称呼也只在「我的档案」里改，它不会每天变。'}
@@ -2217,11 +2238,17 @@
     if (skv) skv.innerHTML = `${(SKINS.find(k => k.id === state.skin) || SKINS[0]).n} <i class="chev"></i>`;
     const nm = $('#meName'); if (nm) nm.textContent = p.name;
     const meta = $('#meMeta');
-    if (meta) meta.textContent = `${p.age} · ${p.city} · 衣橱 ${ITEMS.length} 件 · 加入 12 天`;
+    let dayN = 1;
+    try {
+      let since = localStorage.getItem('jx_since');
+      if (!since){ since = String(Date.now()); localStorage.setItem('jx_since', since); }
+      dayN = Math.max(1, Math.floor((Date.now() - Number(since)) / 86400000) + 1);
+    } catch(e){}
+    if (meta) meta.textContent = `${p.age} · ${p.city} · 衣橱 ${ITEMS.length} 件 · 第 ${dayN} 天`;
     const savedN = $('#savedCount');
     if (savedN) savedN.textContent = String(Object.values(state.bookmarked).filter(Boolean).length);
     const notifyN = $('#notifyCount');
-    if (notifyN) notifyN.textContent = String(state.notifications.length);
+    if (notifyN) notifyN.textContent = state.notifications.length ? String(state.notifications.length) : '还没有';
     const atlasN = $('#atlasMeCount');
     if (atlasN) atlasN.textContent = String(21 + state.userLooks.length);
     const rs = $('#rulesState');
@@ -2703,7 +2730,7 @@
     box.className = 'pnote';
     box.innerHTML =
       '<div class="pnote-card">' +
-      '<div class="pnote-from">' + PERSONA.t + ' · ' + PERSONA.n + ' 记下了</div>' +
+      '<div class="pnote-from">' + roleOf().t + ' · ' + PERSONA.n + ' 记下了</div>' +
       '<p class="pnote-line">' + text + '</p>' +
       '<div class="pnote-foot"><span>' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日</span><span class="pnote-seal">青</span></div>' +
       '<button class="pnote-x" data-pnoteclose>收下</button>' +
@@ -2717,7 +2744,7 @@
   function qwForget(){
     try { localStorage.removeItem(QW_KEY); } catch(e){}
     closeSheet();
-    setTimeout(() => toast('她什么都没记住 · 下次重新开始'), 120);
+    setTimeout(() => toast('青梧什么都没记住 · 下次重新开始'), 120);
   }
 
   /* ================= 每周来信 =================
@@ -2774,14 +2801,14 @@
     const w = weekData();
     const L = [];
     if (!w.n){
-      L.push('这周你没有记一笔。也许忙，也许忘了——都没关系，衣服还在。');
-      L.push(`柜子里有 ${w.idle} 件已经很久没动了。下周挑一件穿上，比买一件划算。`);
+      L.push('这周您没有记一笔。也许忙，也许忘了——都没关系，衣服还在。');
+      L.push(`柜里有 ${w.idle} 件已经很久没动了。下周挑一件穿上，比买一件划算。`);
       return {w, lines: L};
     }
-    L.push(`这周你记了 ${w.n} 笔，动了 ${w.ids.length} 件衣服。`);
+    L.push(`这周您记了 ${w.n} 笔，动了 ${w.ids.length} 件衣服。`);
     if (w.top) L.push(`最常穿的是${(find(w.top) || {}).n || ''}，${w.cntMap[w.top]} 次。它已经值回价钱了。`);
     L.push(`柜子里还有 ${w.idle} 件在吃灰。它们通常不是不好看，只是没有对的场合——下周给它找一个。`);
-    if (w.exits) L.push(`另有 ${w.exits} 件你已经标了出口，出门时顺手带上，不用专门跑一趟。`);
+    if (w.exits) L.push(`另有 ${w.exits} 件您已经标了出口，出门时顺手带上，不用专门跑一趟。`);
     return {w, lines: L};
   }
   function showLetter(){
@@ -2791,7 +2818,7 @@
       <div class="letter">
         <div class="letter-h">衣橱来信 · ${mdOf(w.mon)} – ${mdOf(w.sun)}</div>
         ${lines.map(l => `<p>${l}</p>`).join('')}
-        <div class="letter-sign">${roleOf().self} 青梧 呈</div>
+        <div class="letter-sign">${roleOf().sign}</div>
       </div>
       <button class="btn btn-ghost" style="margin-top:16px" data-act="letterOk">收下，这周就这样</button>
       <p class="vprivacy">一周一封，打开时才出现。没有推送，也不会在半夜响。</p>`);
@@ -2820,7 +2847,7 @@
       <div class="letter">
         <div class="letter-h">衣橱来信</div>
         ${lines.map(l => `<p>${l}</p>`).join('')}
-        <div class="letter-sign">${roleOf().self} 青梧 呈</div>
+        <div class="letter-sign">${roleOf().sign}</div>
       </div>`;
     animateBars();
   }
@@ -4195,7 +4222,8 @@
       if (a === 'regRole'){
         state.rolePicked = true;
         const id = actEl.dataset.role;
-        try { localStorage.setItem('jx_role', id); } catch(e){}
+        try { localStorage.setItem('jx_role', id); localStorage.removeItem('jx_qw_hi'); } catch(e){}
+        state.chat = [];   /* 注册时换身份，开场白要按新身份重说一遍，不能留着公主那句 */
         $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === id));
         return;
       }
@@ -4231,7 +4259,7 @@
       }
       if (a === 'personaOff'){
         try { localStorage.setItem(PERSONA_KEY, '0'); } catch(err){}
-        closeSheet(); renderPersona(); toast('她不再出现了');
+        closeSheet(); renderPersona(); toast('青梧不再出现了');
         return;
       }
       if (a === 'shareCard'){
@@ -4565,7 +4593,7 @@
         const id = Number(actEl.dataset.id);
         state.liked[id] = !state.liked[id];
         refreshFeedViews();
-        toast(state.liked[id] ? '已喜欢这套 · 她也收得到' : '已取消喜欢');
+        toast(state.liked[id] ? '已喜欢这套 · 作者收得到' : '已取消喜欢');
         return;
       }
       if (a === 'bookmarkFeed' || a === 'bookmarkPost'){
@@ -4692,7 +4720,8 @@
         pieces: (LOOKS[state.look].pieces || []).slice(), feel: state.feel, t: Date.now()});
       try { localStorage.setItem('jx_wears', JSON.stringify(state.wears.slice(-400))); } catch(e){}
       closeSheet();
-      chatPush('qw', `${roleOf().addr}，这身记下了。${state.feel}——她知道了。`);
+      const R = roleOf();
+      chatPush('qw', `${R.addr}，这身记下了。${state.feel}——${R.self}记着了。`);
       renderHome();
       toast(`已记下：今天这套 · ${state.feel}`);
       setTimeout(() => personaNote('worn'), 520);
@@ -4877,7 +4906,7 @@
     if (a === 'submitSolve'){
       if (state.reqItems.length < 3){ toast('选 3 件，一套才成立'); return; }
       closeSheet();
-      toast('方案已提交 · 她看不到你别的衣服');
+      toast('方案已提交 · 对方看不到你别的衣服');
       return;
     }
 
@@ -4971,25 +5000,19 @@
     }
 
     if (a === 'about'){
-      openSheet(`<h2>镜叙 2.0 · 内测版</h2>
-      <p class="shsub">衣橱与形象工具：只用你已经有的衣服，不评价长相，不做性别排他。</p>
-      <div class="label">当前五个格子</div>
-      <div class="rows">
-        <div class="row"><span class="rl">今天</span><span class="rr">跟她说一句 · 她给一套</span></div>
-        <div class="row"><span class="rl">衣橱</span><span class="rr">加 · 改 · 放走</span></div>
-        <div class="row"><span class="rl">打理</span><span class="rr">妆发 · 护肤 · 收纳 · 改衣</span></div>
-        <div class="row"><span class="rl">服务</span><span class="rr">真人广场 · 找手艺人</span></div>
-        <div class="row"><span class="rl">我</span><span class="rr">身份 · 皮肤 · 会员 · 数据</span></div>
+      let dayN = 1;
+      try {
+        const since = Number(localStorage.getItem('jx_since') || Date.now());
+        dayN = Math.max(1, Math.floor((Date.now() - since) / 86400000) + 1);
+      } catch(e){}
+      openSheet(`<h2>镜叙 · 内测版</h2>
+      <p class="shsub">衣橱与形象工具。只用您已经有的衣服，不评价长相。</p>
+      <div class="rows" style="margin-top:14px">
+        <div class="row"><span class="rl">版本</span><span class="rr">2.0 · 第 ${dayN} 天</span></div>
+        <div class="row"><span class="rl">数据</span><span class="rr">只在这台手机</span></div>
+        <div class="row"><span class="rl">收费</span><span class="rr">内测期全功能免费</span></div>
       </div>
-      <p class="shsub">每个功能的用法，看「我 → 新手指引」，4 步、约 1 分钟。</p>
-      <div class="label">收费口径（内测期都不收）</div>
-      <div class="rows">
-        <div class="row"><span class="rl">免费</span><span class="rr">全部功能 · 不锁 · 导出免费</span></div>
-        <div class="row"><span class="rl">租用</span><span class="rr">19 元 / 一季 · 不自动续费</span></div>
-        <div class="row"><span class="rl">早鸟买断</span><span class="rr">39 元 · 限 200 名</span></div>
-        <div class="row"><span class="rl">正式买断</span><span class="rr">99 元 · 早鸟之后</span></div>
-      </div>
-      <p class="vprivacy">内测版没有真实账号、支付、上传和审核。预约、发布、点赞只保存在本机；正式版再接后端与内容审核。不接服饰电商硬广告，也不售卖用户数据。</p>`);
+      <p class="vprivacy">用法在「新手指引」，约定在「社区公约」。两处都能从「我」进。</p>`);
       return;
     }
 
