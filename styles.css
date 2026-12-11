@@ -1572,3 +1572,18 @@ html[data-skin="indigo"] .bub.qw{border-style:dashed}
 #v-home.talking .homeh1{font-size:25px;line-height:1.4;margin-top:2px}
 #v-home.talking .homeh1 br{display:none}
 #v-home.talking .chat{max-height:44vh;margin-top:14px}
+
+/* ---------- 12.11t 首页下半：今天的状态 ---------- */
+#homeToday{margin-top:22px}
+.tc{border:1px solid var(--line);border-radius:var(--rad);background:var(--surface);padding:14px 15px}
+.tc-quiet{background:transparent;border-style:dashed;padding:15px}
+.tc-head{display:flex;align-items:baseline;gap:10px}
+.tc-t{font-family:var(--serif);font-size:16px}
+.tc-feel{font-size:12px;color:var(--ink3);margin-left:auto}
+.tc-p{font-size:13px;line-height:1.8;color:var(--ink2);margin:8px 0 0}
+.tc-pieces{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.tc-pieces .tile{aspect-ratio:1/1;border-radius:9px}
+.tc-foot{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:11.5px;color:var(--ink3)}
+.tc-foot .minilink{margin-left:auto}
+.tc-mem{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--rule);font-family:var(--serif);font-size:13px;line-height:1.8;color:var(--ink2)}
+html[data-skin="moss"] .tc{border-radius:2px}

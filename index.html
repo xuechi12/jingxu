@@ -187,11 +187,7 @@
         <button id="chatSend" data-act="chatSend">说</button>
       </div>
 
-      <div class="feedhead">
-        <div class="label" style="flex:1;margin:0">下面是人 · 广场</div>
-        <button class="minilink" data-go="mutual">全部</button>
-      </div>
-      <div id="homeFeed"></div>
+      <div id="homeToday"></div>
     </section>
 
     <!-- 05 wardrobe -->
@@ -555,7 +551,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=27").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=28").catch(() => {}));
 }
 </script>
 </body>

@@ -925,22 +925,29 @@
     const qs = ['今天穿什么', '要见客户', '约了朋友', '有点冷', '穿完了'];
     box.innerHTML = qs.map(q => `<button data-act="chatPick" data-q="${q}">${q}</button>`).join('');
   }
-  function renderHomeFeed(){
-    const box = $('#homeFeed'); if (!box) return;
-    const arr = FEED.slice(0, 3);
-    box.innerHTML = arr.map(f => {
-      const li = ['A','B','C'].indexOf(f.look || 'A');
-      const pieces = (f.pieces || LOOKS[li < 0 ? 0 : li].pieces).slice(0, 4);
-      return `<button class="fcard" data-go="post" data-id="${f.id}">
-        <div class="fhead">
-          <span class="fava">${f.letter}</span>
-          <span class="fmeta"><b>${f.who}${f.mine ? ' · 我' : ''}</b><em>${f.city} · ${f.t}</em></span>
-          <span class="fsave">收藏 ${f.save}</span>
-        </div>
-        <div class="fpieces">${pieces.map(id => `<span class="fthumb">${tile(find(id))}</span>`).join('')}</div>
-        <p class="fwhy">${f.why}</p>
-      </button>`;
-    }).join('');
+  function renderHomeToday(){
+    const box = $('#homeToday'); if (!box) return;
+    const today = mdOf(new Date());
+    const rec = state.wears.filter(w => w.d === today).slice(-1)[0];
+    const cb = qwCallback();
+    const mem = cb ? `<p class="tc-mem">她记着：${cb}</p>` : '';
+    if (!rec){
+      const n = state.wears.length;
+      box.innerHTML = `<div class="tc tc-quiet">
+        <div class="tc-t">今天还没记</div>
+        <p class="tc-p">穿完回来说一声「穿完了」，${roleOf().self}用这笔记下今天。</p>
+        <div class="tc-foot"><span>${n ? '一共记了 ' + n + ' 天' : '从今天开始记'}</span><span>不排名 · 不公开</span></div>
+        ${mem}
+      </div>`;
+      return;
+    }
+    const pieces = (rec.pieces || []).map(id => find(id)).filter(Boolean);
+    box.innerHTML = `<div class="tc">
+      <div class="tc-head"><span class="tc-t">今天 · 已记</span><span class="tc-feel">${rec.feel || '刚刚好'}</span></div>
+      ${pieces.length ? `<div class="tc-pieces">${pieces.map(it => `<span class="tc-th">${tile(it)}</span>`).join('')}</div>` : ''}
+      <div class="tc-foot"><span>${pieces.length ? pieces.length + ' 件 · 都在你衣橱里' : '今天这身'}</span><button class="minilink" data-act="openRecord">改一笔</button></div>
+      ${mem}
+    </div>`;
   }
   function renderHome(){
     const d = new Date();
@@ -950,7 +957,7 @@
     const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.length > 1);
     renderChat();
     renderChatChips();
-    renderHomeFeed();
+    renderHomeToday();
     /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
     if (!letterTried){
       letterTried = true;
@@ -4040,6 +4047,7 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
+      if (a === 'openRecord'){ sheetRecord(); return; }
       if (a === 'chatSend'){
         const inp = $('#chatInput');
         if (inp){ chatSay(inp.value); inp.value = ''; }
