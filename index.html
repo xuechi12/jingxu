@@ -259,9 +259,14 @@
 
     <!-- 07 mutual -->
     <section class="view with-tab" id="v-mutual">
+      <button class="notifybtn" data-go="notify" aria-label="互动消息">
+        <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+        <i id="notifyDot">3</i>
+      </button>
       <div class="eyebrow">服务与灵感</div>
       <h1>先问人，再决定。</h1>
       <p class="sub">需要专业帮助，或只是想听听别人的眼光。默认匿名，只公开你勾选的那几件。</p>
+      <div id="roleCard"></div>
       <div class="seg" id="mSeg">
         <button class="on" data-seg="square">匿名声援</button>
         <button data-seg="buddy">找服务</button>
@@ -450,7 +455,6 @@
 
       <div class="label">社区</div>
       <div class="rows">
-        <button class="row" data-go="notify"><span class="rl">互动消息</span><span class="rr"><span id="notifyCount">3</span> 条 <i class="chev"></i></span></button>
         <button class="row" data-go="quiz"><span class="rl">社区公约</span><span class="rr" id="rulesState">3 题 · 约 1 分钟 <i class="chev"></i></span></button>
         <button class="row" data-sheet="mentor"><span class="rl">申请成为服务者</span><span class="rr" id="mentorState">审核制 <i class="chev"></i></span></button>
         <button class="row" data-act="about"><span class="rl">产品模块与内测说明</span><span class="rr">7 个模块 <i class="chev"></i></span></button>
@@ -571,7 +575,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=21").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=22").catch(() => {}));
 }
 </script>
 </body>

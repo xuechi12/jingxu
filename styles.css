@@ -1401,3 +1401,44 @@ html[data-skin="indigo"] .ritual{border-style:dashed}
 .letter-sign{margin-top:16px;text-align:right;font-family:var(--serif);font-size:12px;color:var(--ink3);letter-spacing:.06em}
 html[data-skin="moss"] .letter{border-radius:3px}
 html[data-skin="indigo"] .letter{border-radius:6px;border-style:dashed}
+
+/* ---------- 12.11q 服务页右上角互动消息 ---------- */
+#v-mutual{position:relative}
+.notifybtn{
+  position:absolute;top:16px;right:18px;width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:var(--surface);
+  border:1px solid var(--line);
+}
+.notifybtn svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.notifybtn i{
+  position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:9px;background:var(--accent);color:#F7F4EC;font-size:10px;font-style:normal;
+  line-height:17px;text-align:center;font-weight:600;
+}
+
+/* ---------- 12.11q 身份卡 ---------- */
+.rolecard{
+  margin:18px 0 16px;padding:16px 16px 14px;border:1px solid var(--line);
+  border-radius:var(--rad);background:var(--surface);
+}
+.rolecard-top{display:flex;align-items:baseline;gap:8px}
+.rolecard-top span{font-size:11px;letter-spacing:.14em;color:var(--ink3)}
+.rolecard-top b{font-family:var(--serif);font-size:17px;font-weight:500}
+.rolecard-p{font-size:12.5px;line-height:1.8;color:var(--ink2);margin:6px 0 12px}
+.rolechips{display:flex;gap:8px}
+.rolechips button{
+  flex:1;height:36px;border:1px solid var(--line);border-radius:var(--btnr);
+  font-size:13px;color:var(--ink2);background:transparent;
+}
+.rolechips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rolelist{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.roleopt{
+  text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;
+  background:transparent;display:block;
+}
+.roleopt b{font-family:var(--serif);font-size:16px;font-weight:500;display:block}
+.roleopt span{display:block;font-size:12.5px;line-height:1.7;color:var(--ink2);margin-top:4px}
+.roleopt em{display:block;font-style:normal;font-size:11px;color:var(--ink3);margin-top:6px}
+.roleopt.on{border-color:var(--accent);background:var(--surface)}
+.roleopt.on b{color:var(--accent)}
+html[data-skin="moss"] .rolecard,html[data-skin="moss"] .roleopt{border-radius:3px}

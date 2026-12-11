@@ -680,6 +680,50 @@
       '要见人，就穿那件你穿上不动的。它替你省话。'
     ]
   };
+  /* 身份：你先说你是谁，青梧才知道怎么称呼、怎么伺候。
+     不做"AI 换皮"，只改她眼里你是谁——丫鬟对公主说话，和对公子说话，本来就不一样。 */
+  const ROLES = [
+    {id:'princess', n:'公主', addr:'公主', self:'奴婢', d:'宫里的小主子。想穿得好看，也想被宠着。'},
+    {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', d:'说一不二。衣裳要压得住场，不要花哨。'},
+    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', d:'府上的姑娘。日常要体面，出门要稳妥。'},
+    {id:'young',    n:'公子', addr:'公子', self:'小的', d:'府上的少爷。少即是多，别堆。'}
+  ];
+  const roleOf = () => {
+    let id = 'princess';
+    try { id = localStorage.getItem('jx_role') || 'princess'; } catch(e){}
+    return ROLES.find(r => r.id === id) || ROLES[0];
+  };
+  function setRole(id){
+    const r = ROLES.find(x => x.id === id); if (!r) return;
+    try { localStorage.setItem('jx_role', id); } catch(e){}
+    closeSheet();
+    renderPersona(); renderMutual();
+    setTimeout(() => toast(`${r.addr}，${r.self}记下了`), 160);
+  }
+  const DRESS_LINES = [
+    '{addr}，衣裳{self}已经备好了，都是柜子里现成的。',
+    '{addr}今日若要见人，穿那件您穿上不动的，省话。',
+    '{addr}，领口有些皱，{self}给您压一压。',
+    '{addr}，鞋和包对得上，可以出门了。',
+    '{addr}，这套颜色压得住，不用再加东西。'
+  ];
+  function dressLine(seed){
+    const r = roleOf();
+    const t = DRESS_LINES[Math.abs(seed) % DRESS_LINES.length];
+    return t.replace(/\{addr\}/g, r.addr).replace(/\{self\}/g, r.self);
+  }
+  function roleSheet(){
+    const cur = roleOf();
+    openSheet(`
+      <h2>你是什么身份</h2>
+      <p class="shsub">选一个，青梧就按这个身份称呼您、伺候您。改一次，说话方式全跟着改。</p>
+      <div class="rolelist">
+        ${ROLES.map(r => `<button class="roleopt ${r.id === cur.id ? 'on' : ''}" data-act="pickRole" data-role="${r.id}">
+          <b>${r.n}</b><span>${r.d}</span><em>${r.self} · 称「${r.addr}」</em>
+        </button>`).join('')}
+      </div>
+      <p class="vprivacy">她只是换称呼和口气，不会因为身份改你的搭配结论。这件衣服适不适合，和你是谁没关系。</p>`);
+  }
   const PERSONA_KEY = 'jx_persona';
   const personaOn = () => { try { return localStorage.getItem(PERSONA_KEY) !== '0'; } catch(e){ return true; } };
   const personaIdle = () => ITEMS.filter(it => it.worn <= 6).length;
@@ -695,7 +739,9 @@
     const idle = personaIdle();
     /* 先回答上回的事：她记得你答应过要处理的衣服 */
     const cb = qwCallback();
-    if (cb) out.push(cb);
+    const R = roleOf();
+    if (cb) out.push(R.addr + '，' + cb.replace(/^上回/, '上回'));
+    else out.push(dressLine(seed));
     /* 当前这套里如果有久未穿的，她一定先提这个 */
     const cold = look.pieces.map(find).filter(it => it && it.worn <= 6);
     if (cold.length) out.push(`这套里的${cold[0].short}，上一次穿是${cold[0].last}。它值得今天。`);
@@ -714,7 +760,7 @@
       <button class="note" data-act="personaSheet">
         <span class="note-bar"></span>
         <span class="note-body">
-          <span class="note-from">${PERSONA.t} · ${PERSONA.n}</span>
+          <span class="note-from">${roleOf().n}的${PERSONA.t} · ${PERSONA.n}</span>
           ${lines.map(l => `<span class="note-line">${l}</span>`).join('')}
         </span>
         <span class="note-seal">青</span>
@@ -724,7 +770,8 @@
     if (!personaOn()) return;
     const d = new Date();
     const seed = d.getDate() + (kind === 'worn' ? 3 : kind === 'reroll' ? 7 : 0);
-    const line = personaPick(PERSONA_LINES[kind] || PERSONA_LINES.calm, seed);
+    const R0 = roleOf();
+    const line = R0.addr + '，' + personaPick(PERSONA_LINES[kind] || PERSONA_LINES.calm, seed);
     const box = document.createElement('div');
     box.className = 'pnote';
     box.innerHTML = `
@@ -763,7 +810,10 @@
       </div>
       ${qwMemoHTML()}
       <p class="shsub" style="margin-top:14px">她记得你每件衣服上次穿的日子、你答应过要处理的衣服，也记得你有多少件在吃灰。这些全部写在本机，不联网、不上传。</p>
-      <button class="btn btn-ghost" style="margin-top:14px" data-act="personaOff">以后不用她提醒</button>`);
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn btn-ghost" data-act="roleSheet">换个身份</button>
+        <button class="btn btn-ghost" data-act="personaOff">以后不用她提醒</button>
+      </div>`);
   }
 
   function renderHome(){
@@ -1654,7 +1704,23 @@
     return `<span class="ava">${letter}</span>`;
   }
 
+  function renderRoleCard(){
+    const box = $('#roleCard'); if (!box) return;
+    const cur = roleOf();
+    box.innerHTML = `
+      <div class="rolecard">
+        <div class="rolecard-top"><span>你的身份</span><b>${cur.n}</b></div>
+        <p class="rolecard-p">${cur.self}会称您「${cur.addr}」。换一个身份，她说话的口气跟着换。</p>
+        <div class="rolechips">
+          ${ROLES.map(r => `<button class="${r.id === cur.id ? 'on' : ''}" data-act="pickRole" data-role="${r.id}">${r.n}</button>`).join('')}
+        </div>
+        <button class="btn btn-ghost" style="margin-top:12px" data-act="roleDress">让她替您挑一套</button>
+      </div>`;
+  }
   function renderMutual(){
+    renderRoleCard();
+    const dot = $('#notifyDot');
+    if (dot) dot.textContent = String(state.notifications.length);
     const avas = arr => `<span class="avastack">${arr.map(l => `<span class="ava">${l}</span>`).join('')}</span>`;
     const mh = $('#v-mutual h1'), msub = $('#v-mutual .sub');
     if (mh) mh.textContent = state.seg === 'buddy' ? '把专业的人，放到你的衣橱旁边。' : '先问人，再决定。';
@@ -2443,7 +2509,7 @@
       <div class="letter">
         <div class="letter-h">衣橱来信 · ${mdOf(w.mon)} – ${mdOf(w.sun)}</div>
         ${lines.map(l => `<p>${l}</p>`).join('')}
-        <div class="letter-sign">青梧 呈</div>
+        <div class="letter-sign">${roleOf().self} 青梧 呈</div>
       </div>
       <button class="btn btn-ghost" style="margin-top:16px" data-act="letterOk">收下，这周就这样</button>
       <p class="vprivacy">一周一封，打开时才出现。没有推送，也不会在半夜响。</p>`);
@@ -2472,7 +2538,7 @@
       <div class="letter">
         <div class="letter-h">衣橱来信</div>
         ${lines.map(l => `<p>${l}</p>`).join('')}
-        <div class="letter-sign">青梧 呈</div>
+        <div class="letter-sign">${roleOf().self} 青梧 呈</div>
       </div>`;
     animateBars();
   }
@@ -3820,6 +3886,15 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
+      if (a === 'roleSheet'){ roleSheet(); return; }
+      if (a === 'pickRole'){ setRole(actEl.dataset.role); return; }
+      if (a === 'roleDress'){
+        const n = (state.look + 1 + Math.floor(Math.random() * (LOOKS.length - 1))) % LOOKS.length;
+        state.look = n;
+        renderHome();
+        setTimeout(() => qwSay(dressLine(n)), 380);
+        return;
+      }
       if (a === 'backup'){ bkSheet(); return; }
       if (a === 'bkCopy'){ bkCopy(); return; }
       if (a === 'bkFile'){ bkFile(); return; }
@@ -3834,7 +3909,7 @@
         qwPromise(id, off ? null : to);
         if (!off){
           const it = find(id);
-          if (it) setTimeout(() => qwSay(`记下了。${it.short}要${QW_VERB[to] || '处理'}，出门顺手带上，不用专门跑一趟。`), 260);
+          if (it) setTimeout(() => qwSay(`${roleOf().addr}，${roleOf().self}记下了。${it.short}要${QW_VERB[to] || '处理'}，出门顺手带上，不用专门跑一趟。`), 260);
         }
         return;
       }
