@@ -1293,3 +1293,19 @@ html[data-skin="indigo"] .ritual{border-style:dashed}
 .skmeta b{font-family:var(--serif);font-size:17px;font-weight:400;letter-spacing:.06em}
 .skmeta em{font-style:normal;font-size:11px;color:var(--ink3);line-height:1.55}
 .skon{align-self:flex-start;margin-top:2px;font-size:9.5px;letter-spacing:.1em;color:var(--paper);background:var(--ink);padding:3px 8px;border-radius:20px}
+
+/* ===== 12.11i · 分享卡 / 定价页 ===== */
+.pricenote{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--rad);background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.pricenote b{font-family:var(--serif);font-size:14px;font-weight:400;letter-spacing:.04em}
+.pricenote span{font-size:11.5px;line-height:1.7;color:var(--ink3)}
+
+.sharewrap{position:absolute;inset:0;z-index:60;background:rgba(24,22,18,.72);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .28s ease}
+.sharewrap.on{opacity:1}
+.sharebox{width:100%;max-height:100%;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;overflow:auto}
+.sharebox img{max-height:56vh;max-width:100%;width:auto;border-radius:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);animation:cardin .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes cardin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.shareact{width:100%;max-width:290px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.shareact .btn-primary{background:#FAF8F2;color:#1B1A17;text-decoration:none;font-size:14px;height:46px}
+.shareact .btn-ghost{color:#FAF8F2;border-color:rgba(250,248,242,.35);height:42px;font-size:13px;background:none}
+.sharehint{font-size:10.5px;line-height:1.65;color:rgba(250,248,242,.72);text-align:center;margin:0}

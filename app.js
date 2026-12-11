@@ -498,6 +498,141 @@
       </div>`;
   }
 
+  /* ---------- 分享卡：把今天这套做成一张 9:16 的图 ----------
+     全部在本地 canvas 里画，不上传任何东西。图里的衣服就是你衣橱里的那几张。 */
+  function cssUrl(name){
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const m = v.match(/url\(["']?(.+?)["']?\)/);
+    return m ? m[1] : '';
+  }
+  function loadImg(src){
+    return new Promise(res => {
+      if (!src) return res(null);
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+  function rr(x, X, Y, W, H, R){
+    x.beginPath();
+    if (x.roundRect) { x.roundRect(X, Y, W, H, R); return; }
+    x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R);
+    x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R);
+    x.arcTo(X, Y, X + W, Y, R); x.closePath();
+  }
+  async function makeShareCard(){
+    const look = LOOKS[state.look];
+    const items = look.pieces.slice(0, 4).map(find).filter(Boolean);
+    const css = getComputedStyle(document.documentElement);
+    const paper = css.getPropertyValue('--paper').trim() || '#F4F1E9';
+    const ink = css.getPropertyValue('--ink').trim() || '#1B1A17';
+    const soft = css.getPropertyValue('--accent').trim() || '#7B3B33';
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = paper; x.fillRect(0, 0, W, H);
+
+    const d = new Date();
+    const dateStr = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]}`;
+    const serif = '"Songti SC","STSong","Noto Serif SC",serif';
+    const sans = '-apple-system,"PingFang SC",sans-serif';
+    const M = 90;
+
+    /* 顶部：日期 + 一根短线 */
+    x.fillStyle = ink; x.globalAlpha = .55;
+    x.fillRect(M, 150, 44, 2); x.globalAlpha = 1;
+    x.font = `400 26px ${serif}`; x.fillStyle = ink; x.globalAlpha = .62;
+    x.fillText(dateStr, M + 60, 162); x.globalAlpha = 1;
+
+    /* 大字：今天穿什么 */
+    x.font = `400 30px ${serif}`; x.fillStyle = ink; x.globalAlpha = .55;
+    x.fillText('今天，穿这一套', M, 250); x.globalAlpha = 1;
+
+    const st = statement(look);
+    x.font = `500 86px ${serif}`; x.fillStyle = ink;
+    let line = '', lines = [];
+    for (const ch of st){
+      if (x.measureText(line + ch).width > W - M * 2){ lines.push(line); line = ch; }
+      else line += ch;
+    }
+    if (line) lines.push(line);
+    lines.slice(0, 2).forEach((l, i) => x.fillText(l, M, 360 + i * 108));
+
+    x.font = `400 28px ${sans}`; x.fillStyle = ink; x.globalAlpha = .5;
+    x.fillText(`${items.length} 件 · 都在你的衣橱里`, M, 360 + lines.slice(0,2).length * 108 + 24);
+    x.globalAlpha = 1;
+
+    /* 四件单品：2×2 */
+    const imgs = await Promise.all(items.map(it => loadImg(cssUrl('--t-' + (it.imgId || it.id)))));
+    const gap = 26, size = Math.floor((W - M * 2 - gap) / 2), top = 590;
+    items.forEach((it, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const X = M + col * (size + gap), Y = top + row * (size + gap);
+      x.fillStyle = '#F2ECE1'; rr(x, X, Y, size, size, 14); x.fill();
+      const im = imgs[i];
+      if (im){
+        const s = Math.min(size * .82 / im.width, size * .82 / im.height);
+        const w = im.width * s, hh = im.height * s;
+        x.drawImage(im, X + (size - w) / 2, Y + (size - hh) / 2, w, hh);
+      }
+    });
+
+    /* 一句为什么 */
+    let whyY = top + size * 2 + gap + 82;
+    x.font = `400 28px ${sans}`; x.fillStyle = ink; x.globalAlpha = .62;
+    const why = look.whys.join(' · ');
+    let wl = '', wlines = [];
+    for (const ch of why){
+      if (x.measureText(wl + ch).width > W - M * 2){ wlines.push(wl); wl = ch; }
+      else wl += ch;
+    }
+    if (wl) wlines.push(wl);
+    wlines.slice(0, 2).forEach((l, i) => x.fillText(l, M, whyY + i * 46));
+    x.globalAlpha = 1;
+
+    /* 页脚 */
+    x.fillStyle = ink; x.globalAlpha = .14; x.fillRect(M, H - 250, W - M * 2, 1); x.globalAlpha = 1;
+    x.font = `400 40px ${serif}`; x.fillStyle = ink;
+    x.fillText('镜叙', M, H - 176);
+    x.font = `400 20px ${sans}`; x.fillStyle = ink; x.globalAlpha = .5;
+    x.fillText('J I N G X U', M + 96, H - 178);
+    x.fillText('只用你已有的衣服', M, H - 128);
+    x.fillText('xuechi12.github.io/jingxu', M, H - 92);
+    x.globalAlpha = 1;
+
+    /* 右下小印 */
+    x.fillStyle = soft; rr(x, W - M - 92, H - 208, 92, 92, 10); x.fill();
+    x.fillStyle = paper; x.font = `400 46px ${serif}`; x.textAlign = 'center';
+    x.fillText('叙', W - M - 46, H - 146); x.textAlign = 'left';
+
+    return c.toDataURL('image/jpeg', .92);
+  }
+  async function openShareCard(){
+    toast('正在生成…');
+    let url;
+    try { url = await makeShareCard(); }
+    catch(e){ toast('这张没画出来，再试一次'); return; }
+    const d = document.createElement('div');
+    d.className = 'sharewrap';
+    d.innerHTML = `
+      <div class="sharebox">
+        <img src="${url}" alt="今日搭配分享卡">
+        <div class="shareact">
+          <a class="btn btn-primary" download="镜叙-今日搭配.jpg" href="${url}">保存到相册</a>
+          <p class="sharehint">手机上是「长按图片 → 存储到相册」。发小红书或朋友圈都可以，图里只有衣服和一句话，没有你的照片。</p>
+          <button class="btn btn-ghost" data-shareclose>先不发了</button>
+        </div>
+      </div>`;
+    document.querySelector('.phone').appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+    d.addEventListener('click', e => {
+      if (e.target === d || e.target.closest('[data-shareclose]')){
+        d.classList.remove('on'); setTimeout(() => d.remove(), 280);
+      }
+    });
+  }
+
   function renderHome(){
     const look = LOOKS[state.look];
     const pieces = look.pieces.map(id => tile(find(id)));
@@ -3043,6 +3178,10 @@
         applySkin(actEl.dataset.s);
         try { localStorage.setItem('jx_skin', state.skin); } catch(err){}
         renderSkin(); renderProfile();
+        return;
+      }
+      if (a === 'shareCard'){
+        openShareCard();
         return;
       }
       if (a === 'exportYear'){

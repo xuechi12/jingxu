@@ -181,6 +181,8 @@
           <button data-act="reroll">换一套</button>
           <span>·</span>
           <button data-sheet="swap">换一件</button>
+          <span>·</span>
+          <button data-act="shareCard">生成分享卡</button>
         </div>
       </div>
 
@@ -475,22 +477,22 @@
     <section class="view" id="v-member">
       <button class="back" data-back>‹ 返回</button>
       <div class="eyebrow" style="margin-top:18px">会员</div>
-      <h1>先用<br>再决定要不要付费</h1>
-      <p class="sub">免费版能完整建衣橱、每天拿到一套、随时导出数据。付费买的是次数、皮肤和回顾，不是"更好看的 AI"。</p>
+      <h1>工具免费<br>付费是自愿的</h1>
+      <p class="sub">建衣橱、每天一套、换皮肤、导出数据、生成分享卡，全部免费，不锁功能。收费只有一个理由：你想让这个是你的。</p>
+      <div class="pricenote"><b>内测期 · 全功能免费</b><span>不需要付款，也不需要注册。下面两个价格是正式上线后的价，现在只是让你知道它不会变成一个按月扣钱的软件。</span></div>
       <div id="plans">
-        <button class="plan" data-plan="轻会员"><div><div class="pname">轻会员</div><div class="pdesc">每日 3 次 AI · 衣橱 60 件</div></div><div class="pprice">9.9<small>元 / 月</small></div></button>
-        <button class="plan on" data-plan="完整版"><div><div class="pname">完整版</div><div class="pdesc">不限衣橱 · 每日 10 次 · 周报</div></div><div class="pprice">19<small>元 / 月</small></div></button>
-        <button class="plan" data-plan="买断"><div><div class="pname">买断</div><div class="pdesc">一次付清 · 不含 AI 点数</div></div><div class="pprice">168<small>元</small></div></button>
+        <button class="plan" data-plan="免费"><div><div class="pname">免费</div><div class="pdesc">全部功能 · 无限衣橱 · 导出 · 分享卡</div></div><div class="pprice">0<small>元</small></div></button>
+        <button class="plan on" data-plan="早鸟买断"><div><div class="pname">早鸟买断</div><div class="pdesc">一次付清 · 永久 · 限 200 名</div></div><div class="pprice">39<small>元</small></div></button>
+        <button class="plan" data-plan="正式买断"><div><div class="pname">正式买断</div><div class="pdesc">早鸟满 200 名之后的价格</div></div><div class="pprice">99<small>元</small></div></button>
       </div>
       <div class="bene" style="margin-top:20px">
-        <li>每日一套，附一句为什么</li>
-        <li>衣橱周报：盘活几件、少买几件</li>
-        <li>4 套皮肤自由换（内测期全部开放）</li>
-        <li>年度回顾：一年穿过的排成一页</li>
-        <li>数据导出永远免费，不算会员权益</li>
-        <li>不做自动续费陷阱，随时可停</li>
+        <li>不做按月订阅，不做自动续费</li>
+        <li>不锁功能：不付钱也能每天用</li>
+        <li>数据导出永远免费，不算任何权益</li>
+        <li>付费只是买一句"这是我的"，和后面所有新版本</li>
+        <li>不满意随时退，不用讲理由</li>
       </div>
-      <div class="bottomdock"><button class="btn btn-primary" data-act="subscribe">选择这个方案</button></div>
+      <div class="bottomdock"><button class="btn btn-primary" data-act="subscribe">内测期先不用付</button></div>
     </section>
 
     <!-- 12 privacy -->
@@ -575,7 +577,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=13").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=14").catch(() => {}));
 }
 </script>
 </body>
