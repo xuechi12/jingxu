@@ -296,7 +296,7 @@
     authMode:'reg', authFrom:'welcome', agree:false, codeLeft:0,
     quizI:0, quizSel:null, quizScore:0, quizDone:false, quizPass:false,
     sort:'cat', setsel:'all', customs:[{id:'work', n:'上班'}],
-    build:[], cardLook:null, userLooks:[], pairOffset:0,
+    build:[], cardLook:null, userLooks:[], wears:[], pairOffset:0,
     liked:{}, bookmarked:{2:true}, notifications:[
       {type:'like', who:'南风', letter:'南', post:0, t:'2 分钟前'},
       {type:'like', who:'阿栗', letter:'栗', post:0, t:'18 分钟前'},
@@ -451,7 +451,7 @@
     if (route === 'wardrobe') renderWardrobe();
     if (route === 'mutual') renderMutual();
     if (route === 'me') renderMe();
-    if (route === 'weekly') animateBars();
+    if (route === 'weekly') renderWeekly();
     if (route === 'builder') renderBuilder();
     if (route === 'lookcard') renderLookCard();
     if (route === 'post') renderPost(state.currentPost || 0);
@@ -693,10 +693,15 @@
     const seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
     const look = LOOKS[state.look];
     const idle = personaIdle();
+    /* 先回答上回的事：她记得你答应过要处理的衣服 */
+    const cb = qwCallback();
+    if (cb) out.push(cb);
     /* 当前这套里如果有久未穿的，她一定先提这个 */
     const cold = look.pieces.map(find).filter(it => it && it.worn <= 6);
     if (cold.length) out.push(`这套里的${cold[0].short}，上一次穿是${cold[0].last}。它值得今天。`);
     out.push(personaPick(PERSONA_LINES.calm, seed));
+    const fr = qwFeels();
+    if (fr) out.push(fr);
     if (idle > 0) out.push(personaPick(PERSONA_LINES.idle, seed + 1).replace('{n}', idle));
     if (state.scene && state.scene !== '独处') out.push(personaPick(PERSONA_LINES.busy, seed + 2));
     return out.slice(0, 2);
@@ -735,6 +740,18 @@
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-pnoteclose]')) close(); });
     setTimeout(close, 5200);
   }
+  function qwMemoHTML(){
+    const m = qwMem();
+    const ps = (m.promises || []).filter(p => find(p.id));
+    const feels = (m.lastFeels || []).slice(-1)[0];
+    if (!ps.length && !feels) return '<div class="qmemo"><div class="qmemo-h">她还没记住什么</div><p>去衣橱出口标一件要处理的衣服，她就记住了。</p></div>';
+    return `<div class="qmemo">
+      <div class="qmemo-h">她记得的事</div>
+      ${ps.map(p => `<p><b>${find(p.id).short}</b> 要${QW_VERB[p.to] || '处理'} · 第 ${qwDays(p.t) + 1} 天</p>`).join('')}
+      ${feels ? `<p>上次记一笔是「${feels.f}」· ${qwDays(feels.t)} 天前</p>` : ''}
+      <button class="minilink" data-act="qwForget">让她忘掉这些</button>
+    </div>`;
+  }
   function personaSheet(){
     const lines = personaLines();
     openSheet(`
@@ -744,7 +761,8 @@
         ${lines.map((l, i) => `<p>${l}</p>`).join('')}
         <p class="psheet-sign">${PERSONA.n} 呈 · ${new Date().getMonth()+1} 月 ${new Date().getDate()} 日</p>
       </div>
-      <p class="shsub" style="margin-top:14px">她记得你每件衣服上次穿的日子，也记得你有多少件在吃灰。台词全部写在本机，不联网、不上传。</p>
+      ${qwMemoHTML()}
+      <p class="shsub" style="margin-top:14px">她记得你每件衣服上次穿的日子、你答应过要处理的衣服，也记得你有多少件在吃灰。这些全部写在本机，不联网、不上传。</p>
       <button class="btn btn-ghost" style="margin-top:14px" data-act="personaOff">以后不用她提醒</button>`);
   }
 
@@ -757,6 +775,20 @@
     const mb = $('#moodBlock');
     if (mb) mb.innerHTML = moodHTML();
     renderPersona();
+    /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
+    if (!letterTried){
+      letterTried = true;
+      if (letterDue() && (state.wears.length || Object.keys(exitMap()).length)){
+        setTimeout(() => {
+          if (state.route !== 'home' || !letterDue()) return;
+          if (document.querySelector('.sheet.on, .pnote.on')){
+            setTimeout(() => { if (state.route === 'home' && letterDue() && !document.querySelector('.sheet.on, .pnote.on')) showLetter(); }, 4200);
+            return;
+          }
+          showLetter();
+        }, 1600);
+      }
+    }
     $('#lookCard').innerHTML = `
       <div class="look-top"><span>${look.temp}</span><span>${look.pieces.length} 件 · 都在你的衣橱里</span></div>
       <div class="pieces">${pieces.join('')}</div>
@@ -1777,6 +1809,8 @@
     if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
     if (!/^\d{4}$/.test(c)){ toast('验证码是 4 位数字'); return; }
     if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
+    /* 记住"这个人已经进来过"：下次打开直接回今天，不再从欢迎页开始 */
+    try { localStorage.setItem('jx_in', '1'); } catch(e){}
     if (state.authMode === 'reg'){
       show('guide1');
       toast('已创建 · 衣橱只有你能看见');
@@ -2143,6 +2177,304 @@
         d.classList.remove('on'); setTimeout(() => d.remove(), 280);
       }
     });
+  }
+
+  /* ================= 备份码 =================
+     数据只在这台设备的 localStorage 里。换手机、清缓存、换浏览器就没了。
+     备份码是一串文字，粘进备忘录即可；不带头像照片（体积太大）。
+     刻意不做账号：注册要手机号、要服务器、要处理个人信息，这些都超出了这个站该背的东西。 */
+  const BK_PREFIX = 'JX1.';
+  const BK_SKIP = ['jx_avatar_photo'];
+  function bkSnapshot(){
+    const d = {};
+    Object.keys(localStorage).forEach(k => {
+      if (k.indexOf('jx_') !== 0 || BK_SKIP.indexOf(k) >= 0) return;
+      d[k.slice(3)] = localStorage.getItem(k);
+    });
+    return {v:1, t:Date.now(), d};
+  }
+  function bkEncode(o){
+    const json = JSON.stringify(o);
+    return BK_PREFIX + btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
+  }
+  function bkDecode(str){
+    const raw = String(str || '').trim();
+    if (raw.indexOf(BK_PREFIX) !== 0) return null;
+    try {
+      const b64 = raw.slice(BK_PREFIX.length);
+      const json = decodeURIComponent(escape(atob(b64 + '==='.slice((b64.length + 3) % 4))));
+      const o = JSON.parse(json);
+      if (!o || !o.d || typeof o.d !== 'object') return null;
+      return o;
+    } catch(e){ return null; }
+  }
+  function bkCount(o){
+    const d = o.d || {};
+    const looks = (() => { try { return JSON.parse(d.wears || '[]').length; } catch(e){ return 0; } })();
+    const exits = (() => { try { return Object.keys(JSON.parse(d.exits || '{}')).length; } catch(e){ return 0; } })();
+    return {keys: Object.keys(d).length, looks, exits};
+  }
+  function bkSheet(){
+    const o = bkSnapshot();
+    const code = bkEncode(o);
+    const c = bkCount(o);
+    openSheet(`
+      <h2>备份与恢复</h2>
+      <p class="shsub">你的衣橱只存在这台设备上：换手机、清缓存、换个浏览器，都会没有。这串字就是你的全部家当，粘进备忘录或发给自己就行。</p>
+      <div class="bkstat">
+        <div><b>${c.looks}</b><span>条穿着记录</span></div>
+        <div><b>${c.exits}</b><span>件标了出口</span></div>
+        <div><b>${code.length}</b><span>个字符</span></div>
+      </div>
+      <div class="label">你的备份码</div>
+      <textarea class="bkbox" id="bkOut" readonly>${code}</textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-act="bkCopy">复制备份码</button>
+        <button class="btn btn-ghost" data-act="bkFile">存成文件</button>
+      </div>
+      <div class="label" style="margin-top:26px">恢复</div>
+      <p class="shsub" style="margin-top:0">把备份码粘下面，或者选之前存的文件。恢复会覆盖这台设备上现有的资料。</p>
+      <textarea class="bkbox" id="bkIn" placeholder="JX1.…"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-ghost" data-act="bkRestore">从备份码恢复</button>
+        <button class="btn btn-ghost" data-act="bkPick">选文件</button>
+      </div>
+      <input type="file" id="bkFileIn" accept=".json,application/json" hidden>
+      <p class="vprivacy">备份码里没有头像照片（太大，塞不进一串字），恢复后重新传一张。码里也没有手机号、没有密码——这个站从来没有这些东西。</p>
+    `);
+    const inp = $('#bkFileIn');
+    if (inp) inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const o2 = bkDecode(String(r.result || ''));
+        if (!o2){ toast('这个文件不是镜叙的备份'); return; }
+        bkApply(o2);
+      };
+      r.readAsText(f);
+    });
+  }
+  function bkCopy(){
+    const t = $('#bkOut'); if (!t) return;
+    t.select(); t.setSelectionRange(0, 999999);
+    const done = () => toast('已复制 · 粘到备忘录里');
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t.value).then(done, () => {
+        try { document.execCommand('copy'); done(); } catch(e){ toast('长按上面的文字手动复制'); }
+      });
+    } else {
+      try { document.execCommand('copy'); done(); } catch(e){ toast('长按上面的文字手动复制'); }
+    }
+  }
+  function bkFile(){
+    const o = bkSnapshot();
+    try {
+      const blob = new Blob([JSON.stringify(o)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '镜叙-备份.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      toast('已存成文件 · 放进网盘或发给自己');
+    } catch(e){ toast('这个浏览器不支持下载'); }
+  }
+  let bkArmed = false;
+  function bkRestore(){
+    const t = $('#bkIn');
+    const o = t && bkDecode(t.value);
+    if (!o){ toast('这串码读不出来，检查有没有粘全'); return; }
+    if (!bkArmed){
+      bkArmed = true;
+      const btn = document.querySelector('[data-act="bkRestore"]');
+      if (btn) btn.textContent = `再点一次 · 覆盖现有资料`;
+      toast('再点一次就会覆盖这台设备的资料');
+      setTimeout(() => { bkArmed = false; const b = document.querySelector('[data-act="bkRestore"]'); if (b) b.textContent = '从备份码恢复'; }, 6000);
+      return;
+    }
+    bkApply(o);
+  }
+  function bkApply(o){
+    const d = o.d || {};
+    let n = 0;
+    Object.keys(d).forEach(k => {
+      if (k === 'avatar_photo') return;
+      try { localStorage.setItem('jx_' + k, d[k]); n++; } catch(e){}
+    });
+    toast(`已恢复 ${n} 项 · 正在重新载入`);
+    setTimeout(() => location.reload(), 700);
+  }
+
+  /* ================= 青梧的记性 =================
+     她记得两件事：你答应过要处理的衣服、你上次说今天感觉怎么样。
+     存在本机（jx_qw_mem），不联网。她只提，不催。 */
+  const QW_KEY = 'jx_qw_mem';
+  const QW_VERB = {donate:'捐出去', alter:'拿去改', resell:'转出去', recycle:'送去回收'};
+  function qwMem(){
+    try { return JSON.parse(localStorage.getItem(QW_KEY) || '{}') || {}; } catch(e){ return {}; }
+  }
+  function qwSave(m){ try { localStorage.setItem(QW_KEY, JSON.stringify(m)); } catch(e){} }
+  function qwDays(t){ return Math.max(0, Math.floor((Date.now() - t) / 86400000)); }
+  function qwPromise(id, to){
+    const m = qwMem();
+    m.promises = (m.promises || []).filter(p => p.id !== id);
+    if (to) m.promises.push({id, to, t: Date.now()});
+    m.promises = m.promises.slice(-12);
+    qwSave(m);
+  }
+  function qwMood(feel, mood){
+    const m = qwMem();
+    if (!feel) return;
+    const last = m.lastFeels || [];
+    const prev = last[last.length - 1];
+    m.lastFeels = last.concat([{f: feel, m: mood || '', t: Date.now()}]).slice(-8);
+    m.feelRepeat = (prev && prev.f === feel && qwDays(prev.t) >= 3) ? {f: feel, d: qwDays(prev.t)} : null;
+    qwSave(m);
+  }
+  function qwCallback(){
+    const m = qwMem();
+    const ps = (m.promises || []).filter(p => qwDays(p.t) >= 1);
+    if (!ps.length) return '';
+    ps.sort((a, b) => a.t - b.t);
+    const p = ps[0], it = find(p.id);
+    if (!it) return '';
+    const d = qwDays(p.t) + 1;
+    if (d <= 2) return `上回你说要把${it.short}${QW_VERB[p.to] || '处理掉'}，出门的时候带上它。`;
+    return `上回你说要把${it.short}${QW_VERB[p.to] || '处理掉'}，第 ${d} 天了。它还在柜子里，我不催。`;
+  }
+  function qwFeels(){
+    const m = qwMem();
+    if (m.feelRepeat && m.feelRepeat.d >= 3){
+      return `上次你也是「${m.feelRepeat.f}」。${m.feelRepeat.d} 天前的事。`;
+    }
+    return '';
+  }
+  function qwSay(text){
+    if (!personaOn()) return;
+    const d = new Date();
+    const box = document.createElement('div');
+    box.className = 'pnote';
+    box.innerHTML =
+      '<div class="pnote-card">' +
+      '<div class="pnote-from">' + PERSONA.t + ' · ' + PERSONA.n + ' 记下了</div>' +
+      '<p class="pnote-line">' + text + '</p>' +
+      '<div class="pnote-foot"><span>' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日</span><span class="pnote-seal">青</span></div>' +
+      '<button class="pnote-x" data-pnoteclose>收下</button>' +
+      '</div>';
+    document.querySelector('.phone').appendChild(box);
+    requestAnimationFrame(() => box.classList.add('on'));
+    const close = () => { box.classList.remove('on'); setTimeout(() => box.remove(), 280); };
+    box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-pnoteclose]')) close(); });
+    setTimeout(close, 4600);
+  }
+  function qwForget(){
+    try { localStorage.removeItem(QW_KEY); } catch(e){}
+    closeSheet();
+    setTimeout(() => toast('她什么都没记住 · 下次重新开始'), 120);
+  }
+
+  /* ================= 每周来信 =================
+     一周一封，打开时才出现，不推送（没有后端就没有推送）。
+     数据全部来自本机记录，没有记录就直说没记录，不编。 */
+  const LETTER_KEY = 'jx_letter';
+  let letterShown = false, letterTried = false;
+  function weekKey(d){
+    const t = new Date(d);
+    const jan1 = new Date(t.getFullYear(), 0, 1);
+    const w = Math.ceil((((t - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+    return t.getFullYear() + '-W' + w;
+  }
+  function weekRange(){
+    const d = new Date();
+    const day = (d.getDay() + 6) % 7;
+    const mon = new Date(d); mon.setDate(d.getDate() - day); mon.setHours(0,0,0,0);
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    return [mon, sun];
+  }
+  const mdOf = dt => (dt.getMonth() + 1) + '.' + String(dt.getDate()).padStart(2, '0');
+  function mdToDate(s){
+    const parts = String(s || '').split('.').map(Number);
+    if (parts.length < 2 || !parts[0] || !parts[1]) return null;
+    const now = new Date();
+    const dt = new Date(now.getFullYear(), parts[0] - 1, parts[1]);
+    if (dt - now > 86400000) dt.setFullYear(now.getFullYear() - 1);
+    return dt;
+  }
+  function weekData(){
+    const [mon, sun] = weekRange();
+    const looks = state.wears.filter(l => { const dt = mdToDate(l.d); return dt && dt >= mon && dt <= sun; });
+    const cntMap = {};
+    looks.forEach(l => (l.pieces || []).forEach(id => { cntMap[id] = (cntMap[id] || 0) + 1; }));
+    const ids = Object.keys(cntMap);
+    const top = ids.sort((a, b) => cntMap[b] - cntMap[a])[0];
+    const cats = {};
+    ids.forEach(id => { const it = find(id); if (!it) return; cats[it.cat] = (cats[it.cat] || 0) + cntMap[id]; });
+    const cost = ids.length
+      ? Math.round(ids.reduce((s, id) => s + ((find(id) || {}).price || 0) / Math.max(1, (find(id) || {}).worn || 1), 0) / ids.length)
+      : 0;
+    const idle = ITEMS.filter(it => it.worn <= 6).length;
+    const exits = Object.keys(exitMap()).length;
+    return {mon, sun, n: looks.length, ids, top, cntMap, cats, cost, idle, exits,
+      week: weekKey(new Date())};
+  }
+  function weekBars(cats){
+    const max = Math.max(1, ...Object.values(cats));
+    return Object.keys(cats).slice(0, 4).map(k =>
+      `<div class="bar"><span class="bl">${k}</span><div class="btrack"><div class="bfill" data-w="${Math.round(cats[k] / max * 100)}%"></div></div><span class="bv">${cats[k]}</span></div>`
+    ).join('');
+  }
+  function letterText(){
+    const w = weekData();
+    const L = [];
+    if (!w.n){
+      L.push('这周你没有记一笔。也许忙，也许忘了——都没关系，衣服还在。');
+      L.push(`柜子里有 ${w.idle} 件已经很久没动了。下周挑一件穿上，比买一件划算。`);
+      return {w, lines: L};
+    }
+    L.push(`这周你记了 ${w.n} 笔，动了 ${w.ids.length} 件衣服。`);
+    if (w.top) L.push(`最常穿的是${(find(w.top) || {}).n || ''}，${w.cntMap[w.top]} 次。它已经值回价钱了。`);
+    L.push(`柜子里还有 ${w.idle} 件在吃灰。它们通常不是不好看，只是没有对的场合——下周给它找一个。`);
+    if (w.exits) L.push(`另有 ${w.exits} 件你已经标了出口，出门时顺手带上，不用专门跑一趟。`);
+    return {w, lines: L};
+  }
+  function showLetter(){
+    const {w, lines} = letterText();
+    letterShown = true;
+    openSheet(`
+      <div class="letter">
+        <div class="letter-h">衣橱来信 · ${mdOf(w.mon)} – ${mdOf(w.sun)}</div>
+        ${lines.map(l => `<p>${l}</p>`).join('')}
+        <div class="letter-sign">青梧 呈</div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:16px" data-act="letterOk">收下，这周就这样</button>
+      <p class="vprivacy">一周一封，打开时才出现。没有推送，也不会在半夜响。</p>`);
+    try { localStorage.setItem(LETTER_KEY, w.week); } catch(e){}
+  }
+  function letterDue(){
+    try { return localStorage.getItem(LETTER_KEY) !== weekKey(new Date()); } catch(e){ return false; }
+  }
+  function renderWeekly(){
+    const box = $('#weeklyBody'); if (!box) return;
+    const w = weekData();
+    const {lines} = letterText();
+    const stat = [
+      [w.top ? ((find(w.top) || {}).short || '') : '—', w.top ? `最常穿 · ${w.cntMap[w.top]} 次` : '这周还没记'],
+      [String(w.idle), '仍在闲置'],
+      [w.cost ? '¥' + w.cost : '—', '平均单次成本']
+    ];
+    box.innerHTML = `
+      <div class="eyebrow" style="margin-top:18px">${mdOf(w.mon)} – ${mdOf(w.sun)}</div>
+      <h1>这周<br>动过的衣服</h1>
+      <div class="bignum">${w.ids.length}<small>件</small></div>
+      <div class="stat3">
+        ${stat.map(s => `<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}
+      </div>
+      ${w.ids.length ? `<div class="bars">${weekBars(w.cats)}</div>` : ''}
+      <div class="letter">
+        <div class="letter-h">衣橱来信</div>
+        ${lines.map(l => `<p>${l}</p>`).join('')}
+        <div class="letter-sign">青梧 呈</div>
+      </div>`;
+    animateBars();
   }
 
   function renderExit(){
@@ -3488,10 +3820,22 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
+      if (a === 'backup'){ bkSheet(); return; }
+      if (a === 'bkCopy'){ bkCopy(); return; }
+      if (a === 'bkFile'){ bkFile(); return; }
+      if (a === 'bkRestore'){ bkRestore(); return; }
+      if (a === 'letterOk'){ closeSheet(); return; }
+      if (a === 'qwForget'){ qwForget(); return; }
       if (a === 'exitMark'){
         const map = exitMap(), id = actEl.dataset.id, to = actEl.dataset.to;
-        if (map[id] === to) delete map[id]; else map[id] = to;
+        const off = map[id] === to;
+        if (off) delete map[id]; else map[id] = to;
         saveExitMap(map); renderExit();
+        qwPromise(id, off ? null : to);
+        if (!off){
+          const it = find(id);
+          if (it) setTimeout(() => qwSay(`记下了。${it.short}要${QW_VERB[to] || '处理'}，出门顺手带上，不用专门跑一趟。`), 260);
+        }
         return;
       }
       if (a === 'personaSheet'){
@@ -3954,6 +4298,12 @@
       state.worn = true;
       state.rating = state.tempRating || 4;
       state.feel = state.tempFeel || '刚刚好';
+      qwMood(state.feel, state.scene);
+      (LOOKS[state.look].pieces || []).forEach(pid => qwPromise(pid, null));
+      const now = new Date();
+      state.wears.push({d: (now.getMonth() + 1) + '.' + String(now.getDate()).padStart(2, '0'),
+        pieces: (LOOKS[state.look].pieces || []).slice(), feel: state.feel, t: Date.now()});
+      try { localStorage.setItem('jx_wears', JSON.stringify(state.wears.slice(-400))); } catch(e){}
       closeSheet();
       renderHome();
       toast(`已记下：今天这套 · ${state.feel}`);
@@ -4435,6 +4785,7 @@
     const savedName = (localStorage.getItem('jx_wardrobe_name') || '').trim();
     if (savedName) state.wardrobeName = savedName.slice(0, 12);
     const mm = JSON.parse(localStorage.getItem('jx_mymoods') || '[]');
+    try { state.wears = JSON.parse(localStorage.getItem('jx_wears') || '[]') || []; } catch(e){ state.wears = []; }
     if (Array.isArray(mm)) state.myMoods = mm.filter(x => typeof x === 'string').slice(-6);
     if (localStorage.getItem('jx_bar') === '1'){ const b = $('#betabar'); if (b) b.style.display = 'none'; }
   } catch(err){}
@@ -4443,5 +4794,7 @@
   renderWardrobe();
   renderMutual();
   renderMe();
-  show('welcome');
+  let seenIn = false;
+  try { seenIn = localStorage.getItem('jx_in') === '1'; } catch(e){}
+  show(seenIn ? 'home' : 'welcome');
 })();

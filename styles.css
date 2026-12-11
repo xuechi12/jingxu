@@ -1369,3 +1369,35 @@ html[data-skin="indigo"] .ritual{border-style:dashed}
 .exitch{display:flex;flex-direction:column;gap:12px}
 .exitch p{margin:0;font-size:11.5px;line-height:1.85;color:var(--ink2)}
 .exitch b{color:var(--ink);font-weight:500}
+
+/* ---------- 12.11p 备份码 ---------- */
+.bkstat{display:flex;gap:10px;margin:16px 0 4px}
+.bkstat>div{flex:1;text-align:center;padding:12px 6px;border:1px solid var(--line);border-radius:12px}
+.bkstat b{display:block;font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.2}
+.bkstat span{display:block;font-size:11px;color:var(--ink3);margin-top:4px}
+.bkbox{
+  width:100%;height:96px;margin-top:10px;padding:12px 14px;resize:vertical;
+  font-size:11.5px;line-height:1.7;letter-spacing:.01em;word-break:break-all;
+  color:var(--ink2);background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+.bkbox::placeholder{color:var(--ink3)}
+
+/* ---------- 12.11p 青梧的记性 ---------- */
+.qmemo{margin-top:18px;padding:14px 16px;border-left:2px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0}
+.qmemo-h{font-family:var(--serif);font-size:13px;letter-spacing:.04em;color:var(--accent);margin-bottom:8px}
+.qmemo p{font-size:13px;line-height:1.85;color:var(--ink2);margin:0 0 4px}
+.qmemo p b{font-weight:600;color:var(--ink)}
+.qmemo .minilink{margin-top:8px}
+
+/* ---------- 12.11p 衣橱来信 ---------- */
+.letter{
+  margin-top:22px;padding:22px 20px 18px;border-radius:var(--rad);
+  background:var(--surface);border:1px solid var(--line);position:relative;
+}
+.letter-h{font-family:var(--serif);font-size:12px;letter-spacing:.14em;color:var(--accent);margin-bottom:14px}
+.letter p{font-family:var(--serif);font-size:15.5px;line-height:2;color:var(--ink);margin:0 0 12px}
+.letter p:last-of-type{margin-bottom:0}
+.letter-sign{margin-top:16px;text-align:right;font-family:var(--serif);font-size:12px;color:var(--ink3);letter-spacing:.06em}
+html[data-skin="moss"] .letter{border-radius:3px}
+html[data-skin="indigo"] .letter{border-radius:6px;border-style:dashed}

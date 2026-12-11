@@ -443,6 +443,7 @@
         <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr">完整版 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
+        <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
         <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
       </div>
@@ -528,25 +529,7 @@
     <!-- 13 weekly -->
     <section class="view" id="v-weekly">
       <button class="back" data-back>‹ 返回</button>
-      <div class="eyebrow" style="margin-top:18px">11.25 – 12.01</div>
-      <h1>这周穿过的<br>六件</h1>
-      <div class="bignum">6<small>件</small></div>
-      <div class="stat3">
-        <div><b>黑西裤</b><span>最常穿 · 4 次</span></div>
-        <div><b>3</b><span>仍在闲置</span></div>
-        <div><b>¥18</b><span>平均单次成本</span></div>
-      </div>
-      <div class="bars">
-        <div class="bar"><span class="bl">上装</span><div class="btrack"><div class="bfill" data-w="66%"></div></div><span class="bv">8</span></div>
-        <div class="bar"><span class="bl">下装</span><div class="btrack"><div class="bfill" data-w="50%"></div></div><span class="bv">6</span></div>
-        <div class="bar"><span class="bl">鞋履</span><div class="btrack"><div class="bfill" data-w="33%"></div></div><span class="bv">3</span></div>
-        <div class="bar"><span class="bl">外套</span><div class="btrack"><div class="bfill" data-w="12%"></div></div><span class="bv">1</span></div>
-      </div>
-      <div class="tips">
-        <div class="tip"><i>01</i><span>驼色大衣只穿过 1 次。不是不好看，是没有合适的温度——下周有两天 12°，给它排上。</span></div>
-        <div class="tip"><i>02</i><span>三件闲置里有两条黑裤子。建议留一条，另一条挂去闲置。</span></div>
-        <div class="tip"><i>03</i><span>你今年买了 5 件灰调上装。下次想买灰的，先回来看一眼。</span></div>
-      </div>
+      <div id="weeklyBody"></div>
       <div class="bottomdock"><button class="btn btn-primary" data-act="nextWeek">排下周的五套</button></div>
     </section>
 
@@ -588,7 +571,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=20").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=21").catch(() => {}));
 }
 </script>
 </body>
