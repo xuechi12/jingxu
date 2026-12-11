@@ -686,10 +686,10 @@
   /* 身份：你先说你是谁，青梧才知道怎么称呼、怎么伺候。
      不做"AI 换皮"，只改她眼里你是谁——丫鬟对公主说话，和对公子说话，本来就不一样。 */
   const ROLES = [
-    {id:'princess', n:'公主', addr:'公主', self:'奴婢', d:'宫里的小主子。想穿得好看，也想被宠着。'},
-    {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', d:'说一不二。衣裳要压得住场，不要花哨。'},
-    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', d:'府上的姑娘。日常要体面，出门要稳妥。'},
-    {id:'young',    n:'公子', addr:'公子', self:'小的', d:'府上的少爷。少即是多，别堆。'}
+    {id:'princess', n:'公主', addr:'公主', self:'奴婢', face:'assets/qingwu/female.jpg', d:'宫里的小主子。想穿得好看，也想被宠着。'},
+    {id:'empress',  n:'女皇', addr:'陛下', self:'微臣', face:'assets/qingwu/male.jpg',   d:'说一不二。衣裳要压得住场，不要花哨。'},
+    {id:'miss',     n:'小姐', addr:'小姐', self:'奴婢', face:'assets/qingwu/female.jpg', d:'府上的姑娘。日常要体面，出门要稳妥。'},
+    {id:'young',    n:'公子', addr:'公子', self:'小的', face:'assets/qingwu/male.jpg',   d:'府上的少爷。少即是多，别堆。'}
   ];
   const roleOf = () => {
     let id = 'princess';
@@ -701,7 +701,7 @@
     try { localStorage.setItem('jx_role', id); } catch(e){}
     state.chat = [];
     closeSheet();
-    renderPersona(); renderMutual(); renderMe(); renderHome();
+    renderPersona(); renderMutual(); renderMe(); renderHome(); renderChat();
     setTimeout(() => toast(`${r.addr}，${r.self}记下了`), 160);
   }
   const DRESS_LINES = [
@@ -908,11 +908,16 @@
         chatPush('qw', `${R.addr}，今日要见谁？要是不想说，就交给${R.self}。`);
       }
     }
+    const qf = roleOf().face;
+    const meFace = state.profile.photo
+      ? `<span class="msgface" style="background-image:url('${state.profile.photo}')"></span>`
+      : avatarInline(state.profile, 'msgface');
     box.innerHTML = state.chat.map((m, i) => {
-      if (m.who === 'me') return `<div class="bub me"><p>${m.text}</p></div>`;
+      if (m.who === 'me') return `<div class="msg me">${meFace}<div class="bub me"><p>${m.text}</p></div></div>`;
       const last = i === state.chat.length - 1;
-      if (m.look && last) return `<div class="bub qw"><p>${m.text}</p>${chatLookHTML()}</div>`;
-      return `<div class="bub qw"><p>${m.text}</p></div>`;
+      const face = `<span class="msgface" style="background-image:url('${qf}')"></span>`;
+      if (m.look && last) return `<div class="msg qw">${face}<div class="bub qw"><p>${m.text}</p>${chatLookHTML()}</div></div>`;
+      return `<div class="msg qw">${face}<div class="bub qw"><p>${m.text}</p></div></div>`;
     }).join('');
     /* 只在真的滚不动、或者刚说完话时才贴底；内容只多一点点时留在顶部，
        免得把「22° · 还没说见谁」那行顶到固定标题下面去 */
@@ -923,7 +928,8 @@
       sc.scrollTop = (mine || over > 160) ? sc.scrollHeight : 0;
       /* 贴底之后，如果上一条被切掉一半贴在顶边，就往回让一点，别留半块气泡 */
       const kids = box.children;
-      const prev = kids.length > 1 ? kids[kids.length - 2] : null;
+      const lastMsg = state.chat[state.chat.length - 1] || {};
+      const prev = (kids.length > 1 && !lastMsg.look) ? kids[kids.length - 2] : null;
       if (prev){
         const r = prev.getBoundingClientRect(), sr = sc.getBoundingClientRect();
         if (r.top < sr.top - 2) sc.scrollTop += Math.round((r.top - sr.top) - 10);
@@ -3634,6 +3640,9 @@
   let toastTimer = null;
   function toast(msg){
     const t = $('#toast');
+    /* 首页底部有固定的输入条，提示不能压在快捷话上 */
+    const onHome = document.querySelector('#v-home.active');
+    t.style.bottom = onHome ? '232px' : '';
     t.textContent = msg;
     t.classList.add('on');
     clearTimeout(toastTimer);

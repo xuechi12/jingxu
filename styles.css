@@ -1623,7 +1623,6 @@ html[data-skin="moss"] .rpill{border-radius:2px}
 .homebar{
   flex:none;background:var(--paper);
   padding:8px 0 max(10px, env(safe-area-inset-bottom));
-  border-top:1px solid var(--rule);
 }
 #v-home .chatin{position:static;margin-top:8px;padding:0;background:none}
 #v-home.talking .chat{max-height:none}
@@ -1694,4 +1693,40 @@ html[data-skin="moss"] .rpill{border-radius:2px}
   -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8px,#000 26px);
   mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8px,#000 26px);
   padding-top:6px;
+}
+
+/* ---------- 12.11x 青梧有脸了：对话带头像 ---------- */
+.chat{gap:14px}
+.msg{display:flex;align-items:flex-start;gap:9px;width:100%}
+.msg.qw{justify-content:flex-start}
+.msg.me{justify-content:flex-end}
+.msg .bub{max-width:calc(100% - 46px)}
+.msgface{
+  width:34px;height:34px;border-radius:50%;flex:none;margin-top:2px;
+  background:#ECE7DC center 38%/cover no-repeat;
+  border:1px solid rgba(27,26,23,.10);display:block;
+}
+.msg.me .msgface{order:2;background-position:center 30%}
+html[data-skin="moss"] .msgface{border-radius:3px}
+html[data-skin="indigo"] .msgface{border-radius:50%;border-color:rgba(80,70,120,.35)}
+
+/* ---------- 12.11x 首屏不再挤：矮屏收标题、快捷话单行放下 ---------- */
+@media (max-height:760px){
+  .homeh1{font-size:29px;line-height:1.3;margin-top:4px}
+  #v-home.talking .homeh1{font-size:23px}
+  .homehead{padding-bottom:2px}
+}
+.homebar{position:relative}
+.homebar::before{
+  content:'';position:absolute;left:0;right:0;top:-20px;height:20px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(244,241,233,0),var(--paper) 88%);
+}
+#chatChips{gap:8px}
+#chatChips button{font-size:12.5px;padding:8px 13px;white-space:nowrap}
+
+/* 滚动内容从标题下面露出来时，上面也收一道淡出 */
+.homehead{position:relative;z-index:2}
+.homehead::after{
+  content:'';position:absolute;left:0;right:0;bottom:-30px;height:30px;pointer-events:none;
+  background:linear-gradient(to bottom,var(--paper) 42%,rgba(244,241,233,0));
 }
