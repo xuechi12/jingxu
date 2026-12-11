@@ -13,8 +13,8 @@
 <meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
 <meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=40">
-<link rel="stylesheet" href="assets.css?v=40">
+<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="assets.css?v=41">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -271,6 +271,7 @@
         </div>
         <h1 class="homeh1">今天穿什么，<br>问青梧。</h1>
         <div class="homewx" id="homeWx">22° · 多云</div>
+        <button class="guestbar" id="homeGuest" data-go="auth" hidden>游客 · 记录不保存，登录后衣橱才留得住<i class="chev"></i></button>
         <button class="tourcta" id="tourCta" data-act="tourStart" hidden>第一次来 · 30 秒认一下这五个格子<i class="chev"></i></button>
       </div>
 
@@ -693,10 +694,10 @@
 </div>
 </div>
 
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=40").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=41").catch(() => {}));
 }
 </script>
 </body>

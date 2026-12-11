@@ -1074,6 +1074,7 @@
     const dateEl = $('#homeDate');
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
     const wx = $('#homeWx'); if (wx) wx.textContent = homeSceneLine();
+    const gb = $('#homeGuest'); if (gb) gb.hidden = !isGuest();
     const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.some(m => m.who === 'me'));
     renderHomeRoles();
     renderChat();
@@ -2181,6 +2182,13 @@
   }
 
   /* ---------------- auth ---------------- */
+  /* 登录过（手机验证码）才有「上手引导」；游客进来什么都不弹 */
+  function isGuest(){
+    try { return localStorage.getItem('jx_auth') === 'guest'; } catch(e){ return false; }
+  }
+  function isMember(){
+    try { return localStorage.getItem('jx_auth') === 'member'; } catch(e){ return false; }
+  }
   let codeTimer = null;
   function renderAuth(){
     const reg = state.authMode === 'reg';
@@ -2221,7 +2229,7 @@
     if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
     if (state.authMode === 'reg' && !state.rolePicked){ toast('先选一个身份，青梧照这个称呼您'); return; }
     /* 记住"这个人已经进来过"：下次打开直接回今天，不再从欢迎页开始 */
-    try { localStorage.setItem('jx_in', '1'); } catch(e){}
+    try { localStorage.setItem('jx_in', '1'); localStorage.setItem('jx_auth', 'member'); } catch(e){}
     if (state.authMode === 'reg'){
       show('home');
       toast('已创建 · 衣橱只有你能看见');
@@ -2302,6 +2310,12 @@
     try { localStorage.setItem('jx_ob', JSON.stringify({i:ob.i, done:ob.done, finished:ob.finished})); } catch(e){}
   }
   function obOpen(i){
+    if (!isMember()){
+      ob.on = false;
+      toast('登录后带你走一遍');
+      show('auth');
+      return;
+    }
     ob.on = true;
     if (typeof i === 'number') ob.i = Math.max(0, Math.min(OB.length - 1, i));
     if (!$('#obDesc')) return;
@@ -2420,7 +2434,7 @@
   }
   function obPillPaint(){
     const p = $('#obPill'); if (!p) return;
-    const vis = ob.done.length > 0 && !ob.finished && !ob.on && !['welcome','auth','quiz'].includes(state.route);
+    const vis = isMember() && ob.done.length > 0 && !ob.finished && !ob.on && !['welcome','auth','quiz'].includes(state.route);
     p.hidden = !vis;
     if (vis){
       $('#obPillNum').textContent = '上手 ' + Math.min(ob.done.length + 1, OB.length) + '/' + OB.length;
@@ -4872,7 +4886,12 @@
       }
       if (a === 'authSubmit'){ authSubmit(); return; }
       if (a === 'authBack'){ show(state.authFrom || 'welcome'); return; }
-      if (a === 'authSkip'){ show('home'); toast('游客模式 · 这次的记录不会保存'); return; }
+      if (a === 'authSkip'){
+        try { localStorage.setItem('jx_auth', 'guest'); localStorage.removeItem('jx_in'); } catch(e){}
+        show('home'); renderHome();
+        toast('游客模式 · 记录不会保存，登录后才留得住');
+        return;
+      }
       if (a === 'obDo'){ obDoStep(); return; }
       if (a === 'obLater'){ obClose(); toast('随时点「继续上手」接着走'); return; }
       if (a === 'obSkipStep'){ if (OB[ob.i] && OB[ob.i].final){ obNext(); } else { ob.i = Math.min(ob.i + 1, OB.length - 1); obSave(); obPaint(); } return; }
@@ -5589,6 +5608,6 @@
   renderMutual();
   renderMe();
   let seenIn = false;
-  try { seenIn = localStorage.getItem('jx_in') === '1'; } catch(e){}
+  try { seenIn = localStorage.getItem('jx_in') === '1' && !isGuest(); } catch(e){}
   show(seenIn ? 'home' : 'welcome');
 })();
