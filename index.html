@@ -102,6 +102,16 @@
           <label>验证码</label>
           <div class="inputrow"><input id="authCode" inputmode="numeric" maxlength="4" placeholder="4 位数字"><button class="send" id="sendCode" data-act="sendCode">发送验证码</button></div>
         </div>
+        <div class="field" id="roleField">
+          <label>你是什么身份</label>
+          <div class="authroles" id="authRoles">
+            <button data-act="regRole" data-role="princess">公主</button>
+            <button data-act="regRole" data-role="empress">女皇</button>
+            <button data-act="regRole" data-role="miss">小姐</button>
+            <button data-act="regRole" data-role="young">公子</button>
+          </div>
+          <p class="rolehint">她会按这个身份称呼您。注册后在「我 → 我的身份」改，只能在那里改。</p>
+        </div>
         <div class="agree">
           <button class="cbox" id="agreeBox" data-act="agree" aria-label="同意社区公约"></button>
           <div>我已阅读并同意 <button class="lnk" data-sheet="rules">《社区公约》</button> 和 <button class="lnk" data-go="privacy">《隐私说明》</button></div>
@@ -166,16 +176,13 @@
       <div class="betabar" id="betabar"><span>镜叙 2.0 内测</span><span>所有预约与发布仅在本机演示</span><button class="bbx" data-act="hideBar" aria-label="关闭">×</button></div>
       <div class="eyebrow" id="homeDate">12.03 · 周四</div>
       <h1>今天，穿这一套。</h1>
-      <p class="sub" id="homeSub">深圳 · 通勤 · 想看起来松弛</p>
-      <div class="dayrow">
-        <button class="daytemp" data-sheet="weather" style="background:none;border:0"><b>22°</b><span>多云 · 湿度 61%</span></button>
-        <button class="luck" data-sheet="luck"><span class="sw"></span>今日色卡 · 雾灰 <i>›</i></button>
+      <div class="hometags">
+        <button class="htag" id="homeScene" data-sheet="sceneSheet">独处</button>
+        <button class="htag" id="homeTone" data-sheet="feelSheet">想看起来 · 松弛</button>
+        <button class="htag" id="homeWeather" data-sheet="weather">22° 多云</button>
       </div>
-      <div class="moodblock" id="moodBlock"></div>
       <div id="personaCard"></div>
-
       <div class="look" id="lookCard"></div>
-
       <div class="actions">
         <button class="btn btn-primary" id="wearBtn" data-act="wear">今天穿这套 · 记一笔</button>
         <div class="altlinks">
@@ -183,35 +190,16 @@
           <span>·</span>
           <button data-sheet="swap">换一件</button>
           <span>·</span>
-          <button data-act="shareCard">生成分享卡</button>
+          <button data-act="shareCard">存成图</button>
         </div>
       </div>
-
-      <div class="ritual" id="ritual">
-        <div class="step done" id="s1"><b>01</b><span>推荐一套</span></div>
-        <div class="step" id="s2"><b>02</b><span>穿出门</span></div>
-        <div class="step" id="s3"><b>03</b><span>回来记一笔</span></div>
-      </div>
-      <div class="ritual-line"><i><b id="ritualFill"></b></i></div>
       <div class="wearreceipt" id="wearReceipt"></div>
-
       <button class="weeklink" data-go="beauty" id="groomLink">
-        <div><b>今日打理 · 低马尾 + 通勤裸妆</b><span>按这套的圆领和材质配的。换一套，这里也会跟着换。</span></div>
+        <div><b>今日打理 · 低马尾 + 通勤裸妆</b><span>按这套的领口和材质配的。</span></div>
         <em>›</em>
       </button>
-
-      <div class="todaypage">
-        <div class="lbl">今日记录 · 037</div>
-        <p class="quote">灰色针织第 15 次出门。<br>黑西裤第 23 次。</p>
-        <div class="from">四件都来自你的衣橱 · 今天不用再想</div>
-        <div class="more">
-          <button data-act="prevPage">翻到昨天</button>
-          <button data-go="atlas">看本月图鉴</button>
-        </div>
-      </div>
-
-      <button class="weeklink" data-go="weekplan">
-        <div><b>本周还有 2 个场合没排</b><span>周五汇报 · 周六见朋友。先用衣橱里有的。</span></div>
+      <button class="askbar" data-go="mutual">
+        <div><b>不知道穿什么？</b><span>让她替您挑两套 · 下面是真人的广场</span></div>
         <em>›</em>
       </button>
     </section>
@@ -263,12 +251,12 @@
         <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
         <i id="notifyDot">3</i>
       </button>
-      <div class="eyebrow">服务与灵感</div>
-      <h1>先问人，再决定。</h1>
-      <p class="sub">需要专业帮助，或只是想听听别人的眼光。默认匿名，只公开你勾选的那几件。</p>
-      <div id="roleCard"></div>
+      <div class="eyebrow">广场 · 服务与灵感</div>
+      <h1>问她，也问人。</h1>
+      <p class="sub">上面是青梧替你挑，下面是真人在挑。匿名，只公开你勾选的那几件。</p>
+      <div id="askPanel"></div>
       <div class="seg" id="mSeg">
-        <button class="on" data-seg="square">匿名声援</button>
+        <button class="on" data-seg="square">真人广场</button>
         <button data-seg="buddy">找服务</button>
       </div>
       <div id="buddyPane" style="display:none"></div>
@@ -444,7 +432,9 @@
       <div class="rows" style="margin-top:24px">
         <button class="row" data-go="atlas"><span class="rl">图鉴</span><span class="rr"><span id="atlasMeCount">21</span> 套 <i class="chev"></i></span></button>
         <button class="row" data-go="saved"><span class="rl">我的收藏</span><span class="rr"><span id="savedCount">1</span> 套 <i class="chev"></i></span></button>
+        <button class="row" data-act="roleSheet"><span class="rl">我的身份</span><span class="rr"><span id="roleRowVal">公主</span> <i class="chev"></i></span></button>
         <button class="row" data-go="weekly"><span class="rl">衣橱周报</span><span class="rr">本周已更新 <i class="chev"></i></span></button>
+        <button class="row" data-go="weekplan"><span class="rl">本周排期</span><span class="rr">还有 2 个场合 <i class="chev"></i></span></button>
         <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr">完整版 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
@@ -498,6 +488,7 @@
       <div class="pricenote"><b>内测期 · 全功能免费</b><span>不需要付款，也不需要注册。下面几个价格是正式上线后的价，现在只是让你知道它不会变成一个按月扣钱的软件。</span></div>
       <div id="plans">
         <button class="plan" data-plan="免费"><div><div class="pname">免费</div><div class="pdesc">全部功能 · 无限衣橱 · 导出 · 分享卡</div></div><div class="pprice">0<small>元</small></div></button>
+        <button class="plan" data-plan="租用"><div><div class="pname">租用 · 一季</div><div class="pdesc">19 元 / 3 个月 · 不自动续费</div></div><div class="pprice">19<small>元</small></div></button>
         <button class="plan on" data-plan="早鸟买断"><div><div class="pname">早鸟买断</div><div class="pdesc">一次付清 · 永久 · 限 200 名</div></div><div class="pprice">39<small>元</small></div></button>
         <button class="plan" data-plan="正式买断"><div><div class="pname">正式买断</div><div class="pdesc">早鸟满 200 名之后的价格</div></div><div class="pprice">99<small>元</small></div></button>
       </div>
@@ -575,7 +566,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=22").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=24").catch(() => {}));
 }
 </script>
 </body>

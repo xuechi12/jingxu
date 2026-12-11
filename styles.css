@@ -1442,3 +1442,50 @@ html[data-skin="indigo"] .letter{border-radius:6px;border-style:dashed}
 .roleopt.on{border-color:var(--accent);background:var(--surface)}
 .roleopt.on b{color:var(--accent)}
 html[data-skin="moss"] .rolecard,html[data-skin="moss"] .roleopt{border-radius:3px}
+
+/* ---------- 12.11r 首页收拢：一行标签代替两块 chips ---------- */
+.hometags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.htag{
+  height:32px;padding:0 13px;border:1px solid var(--line);border-radius:999px;
+  font-size:12.5px;color:var(--ink2);background:transparent;
+}
+.htag:active{background:var(--surface)}
+.askbar{
+  width:100%;margin-top:14px;padding:16px 16px;border:1px dashed var(--line);
+  border-radius:var(--rad);display:flex;align-items:center;gap:12px;text-align:left;
+  background:transparent;
+}
+.askbar div{flex:1}
+.askbar b{display:block;font-family:var(--serif);font-size:15px;font-weight:500}
+.askbar span{display:block;font-size:11.5px;color:var(--ink3);margin-top:5px}
+.askbar em{font-style:normal;color:var(--ink3);font-size:16px}
+
+/* ---------- 12.11r 广场：问青梧 ---------- */
+.askcw{
+  margin:18px 0 18px;padding:18px 16px 16px;border:1px solid var(--line);
+  border-radius:var(--rad);background:var(--surface);
+}
+.askcw-h{font-family:var(--serif);font-size:18px}
+.askcw-p{font-size:12.5px;line-height:1.8;color:var(--ink2);margin:8px 0 14px}
+.askrow{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.askrow>span{flex:none;width:44px;font-size:11px;color:var(--ink3);padding-top:9px;letter-spacing:.04em}
+.chips.mini{gap:6px}
+.chips.mini .chip{height:30px;padding:0 11px;font-size:12px}
+.cwpick{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.cwpick-top{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:10px}
+.cwpick .whys{font-size:12px;line-height:1.8;color:var(--ink2);margin-top:8px}
+
+/* ---------- 12.11r 注册选身份 ---------- */
+.authroles{display:flex;gap:8px;margin-top:4px}
+.authroles button{
+  flex:1;height:38px;border:1px solid var(--line);border-radius:var(--btnr);
+  font-size:13px;color:var(--ink2);background:transparent;
+}
+.authroles button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rolehint{font-size:11px;line-height:1.7;color:var(--ink3);margin:8px 0 0}
+.pickwrap{gap:8px;margin-top:14px}
+.cwpick .pieces .tile{aspect-ratio:4/3}
+.cwpick .look-statement{font-size:19px}
+.cwpick .btn{height:40px;font-size:13px}
+.chips.mini{flex-wrap:wrap;overflow:visible}
+.chips.mini .chip{flex:none}

@@ -249,15 +249,18 @@
     {n:'见家长，不用穿成面试', d:'得体不等于紧绷。', t:'06:20', cover:'hair-25', status:'视频制作中', outline:['三个场景的边界', '颜色和露肤度', '包和鞋怎么收']},
     {n:'颜色冷暖，先看手腕', d:'不背色卡，用三条血管判断。', t:'05:40', cover:'makeup-07', status:'视频制作中', outline:['血管颜色不是唯一标准', '把颜色放在离脸近的地方', '同色系深浅怎么排']}
   ];
-  const WEEKDAYS = [
-    {d:'一', date:'11.30', scene:'在家', plan:null},
-    {d:'二', date:'12.01', scene:'通勤 · 22°', plan:0},
-    {d:'三', date:'12.02', scene:'下班见朋友', plan:2},
-    {d:'四', date:'12.03', scene:'未排', plan:null},
-    {d:'五', date:'12.04', scene:'汇报 · 19°', plan:1},
-    {d:'六', date:'12.05', scene:'未排', plan:null},
-    {d:'日', date:'12.06', scene:'未排', plan:null}
-  ];
+  // 本周日历：按今天实时算，周一开头
+  const WEEKDAYS = (() => {
+    const now = new Date();
+    const dow = (now.getDay() + 6) % 7;
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+    const plan = { 0:{scene:'通勤 · 22°', plan:0}, 2:{scene:'下班见朋友', plan:2}, 4:{scene:'汇报 · 19°', plan:1} };
+    return '一二三四五六日'.split('').map((d, i) => {
+      const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      const p = plan[i] || { scene:'未排', plan:null };
+      return { d, date:`${dt.getMonth()+1}.${String(dt.getDate()).padStart(2,'0')}`, scene:p.scene, plan:p.plan };
+    });
+  })();
 
   const AVATARS = [
     {id:'bob',     n:'短发',   src:'assets/avatars/bob.jpg'},
@@ -309,7 +312,7 @@
     skinDone:{am1:true, am3:true, pm2:false},
     bindBeauty:false, moves:3, moveType:'跳舞', moveTime:'40 分钟', courseDone:{0:true}, challengeDay:3,
     measures:{shoulder:38, waist:68, hip:92, thigh:52}, planDay:1,
-    closetOpen:true, board:{pieces:[], seed:null, no:'274', mode:null}, boardSeq:0, mentorApplied:false, buddyTime:'周三 19:00',
+    closetOpen:true, board:{pieces:[], seed:null, no:'274', mode:null}, boardSeq:0, mentorApplied:false, buddyTime:'周三 19:00', cw:[],
     comments:{0:[{who:'南风',letter:'南',t:'2 小时前',text:'灰针织配西裤真的稳。鞋换成乐福，开会也能穿。'}],1:[{who:'阿栗',letter:'栗',t:'5 分钟前',text:'这套颜色很干净，平底鞋走一天也不累。'}]},
     reqComments:{1:[{who:'阿栗',letter:'栗',t:'1 小时前',text:'风衣可以换成短一点的，不然会压个子。'},{who:'南风',letter:'南',t:'18 分钟前',text:'丝巾和裙子同色，已经很温柔了，不用再加耳环。'}]},
     hairPick:null, makeupPick:null, skinPhoto:null, skinChecked:false, addPhoto:null,
@@ -697,7 +700,7 @@
     const r = ROLES.find(x => x.id === id); if (!r) return;
     try { localStorage.setItem('jx_role', id); } catch(e){}
     closeSheet();
-    renderPersona(); renderMutual();
+    renderPersona(); renderMutual(); renderMe(); renderHome();
     setTimeout(() => toast(`${r.addr}，${r.self}记下了`), 160);
   }
   const DRESS_LINES = [
@@ -716,7 +719,7 @@
     const cur = roleOf();
     openSheet(`
       <h2>你是什么身份</h2>
-      <p class="shsub">选一个，青梧就按这个身份称呼您、伺候您。改一次，说话方式全跟着改。</p>
+      <p class="shsub">选一个，青梧就按这个身份称呼您。以后只在这里改，不会每天变。</p>
       <div class="rolelist">
         ${ROLES.map(r => `<button class="roleopt ${r.id === cur.id ? 'on' : ''}" data-act="pickRole" data-role="${r.id}">
           <b>${r.n}</b><span>${r.d}</span><em>${r.self} · 称「${r.addr}」</em>
@@ -810,20 +813,43 @@
       </div>
       ${qwMemoHTML()}
       <p class="shsub" style="margin-top:14px">她记得你每件衣服上次穿的日子、你答应过要处理的衣服，也记得你有多少件在吃灰。这些全部写在本机，不联网、不上传。</p>
-      <div class="btn-row" style="margin-top:14px">
-        <button class="btn btn-ghost" data-act="roleSheet">换个身份</button>
-        <button class="btn btn-ghost" data-act="personaOff">以后不用她提醒</button>
-      </div>`);
+      <button class="btn btn-ghost" style="margin-top:14px" data-act="personaOff">以后不用她提醒</button>
+      <p class="vprivacy">身份在「我 → 我的身份」改，别处不改。她不会因为你今天心情变了就换个称呼。</p>`);
   }
 
+  function sheetScene(){
+    openSheet(`
+      <h2>今天要面对谁</h2>
+      <p class="shsub">选一个，整套的颜色和厚度就按这个来。再点一次取消。</p>
+      <div class="chips pickwrap">
+        ${SCENES.map(s => `<button class="chip${s === state.scene ? ' on' : ''}" data-scene="${s}">${s}</button>`).join('')}
+      </div>`);
+  }
+  function sheetFeel(){
+    const mine = (state.myMoods || []).filter(m => !MOOD_BASE.includes(m));
+    const all = MOOD_BASE.concat(mine);
+    openSheet(`
+      <h2>想看起来怎么样</h2>
+      <p class="shsub">不是评价你，是选一套衣服该有的劲。</p>
+      <div class="chips pickwrap">
+        ${all.map(m => `<button class="chip${m === state.tone ? ' on' : ''}" data-mood="${m}">${m}</button>`).join('')}
+        <button class="chip chip-more" data-act="moodOther">都不是</button>
+      </div>
+      <div class="moodinput" id="moodInput" style="margin-top:14px">
+        <input id="moodCustom" maxlength="8" placeholder="写一个自己的词，8 字以内">
+        <button class="btn btn-primary" data-act="saveMood">用这个词</button>
+      </div>`);
+  }
   function renderHome(){
     const look = LOOKS[state.look];
     const pieces = look.pieces.map(id => tile(find(id)));
     const d = new Date();
     const dateEl = $('#homeDate');
-    if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]}`;
-    const mb = $('#moodBlock');
-    if (mb) mb.innerHTML = moodHTML();
+    if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
+    const hs = $('#homeScene'), ht = $('#homeTone'), hw = $('#homeWeather');
+    if (hs) hs.textContent = state.scene ? '见' + state.scene : '今天见谁？';
+    if (ht) ht.textContent = '想看起来 · ' + state.tone;
+    if (hw) hw.textContent = (((LOOKS[state.look] || {}).temp || '22° ·').split('·')[0].trim()) + ' · 多云';
     renderPersona();
     /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
     if (!letterTried){
@@ -847,14 +873,16 @@
       ${state.scene ? `<div class="look-scene">${sceneNote(state.scene)}</div>` : ''}
       <div class="look-note">${look.note}</div>`;
     const where = state.scene === '独处' ? '只有自己' : (state.scene ? `今天见${state.scene}` : '通勤');
-    $('#homeSub').textContent = `${state.profile.city} · ${where}`;
+    const subEl = $('#homeSub');
+    if (subEl) subEl.textContent = `${state.profile.city} · ${where}`;
     const hm = HAIR_MATCH[state.look], mk = MAKEUP_MATCH[state.look], hair = HAIR[hm.i], groom = $('#groomLink');
     if (groom) groom.innerHTML = `<div><b>今日打理 · ${hair.n} + ${mk.title}</b><span>按这套的领口和材质配的。换一套，这里也会跟着换。</span></div><em>›</em>`;
     const btn = $('#wearBtn');
     btn.textContent = state.worn ? '今天已定 · 再记一笔' : '今天穿这套 · 记一笔';
-    $('#s2').classList.toggle('done', state.worn);
-    $('#s3').classList.toggle('done', state.rating > 0);
-    $('#ritualFill').style.width = state.worn ? '100%' : '33%';
+    const s2 = $('#s2'), s3 = $('#s3'), rf = $('#ritualFill');
+    if (s2) s2.classList.toggle('done', state.worn);
+    if (s3) s3.classList.toggle('done', state.rating > 0);
+    if (rf) rf.style.width = state.worn ? '100%' : '33%';
     const receipt = $('#wearReceipt');
     if (receipt){
       receipt.innerHTML = state.worn
@@ -1491,6 +1519,10 @@
       <p class="vprivacy">课程不卖课、不导流老师。学的是一套能自己复用的判断方法。</p>`;
   }
 
+  function tripDate(){
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    return `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')}`;
+  }
   function renderWeekplan(){
     const box = $('#weekplanBody'); if (!box) return;
     const idx = state.planDay;
@@ -1505,7 +1537,7 @@
       </div>
       <div class="rows" style="margin-top:14px">
         <button class="row" data-sheet="addPlan"><span class="rl">加一个场合</span><span class="rr">见朋友 / 面试 / 旅行 <i class="chev"></i></span></button>
-        <button class="row" data-sheet="packing"><span class="rl">旅行打包</span><span class="rr">12.12 · 深圳 3 天 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="packing"><span class="rl">旅行打包</span><span class="rr">${tripDate()} · 深圳 3 天 <i class="chev"></i></span></button>
       </div>
       <p class="vprivacy">日历只排用衣橱里已有的搭配。没有的场合，会先告诉你缺哪一件，再决定要不要买。</p>`;
   }
@@ -1704,27 +1736,64 @@
     return `<span class="ava">${letter}</span>`;
   }
 
-  function renderRoleCard(){
-    const box = $('#roleCard'); if (!box) return;
-    const cur = roleOf();
+  /* 让她挑两套：不是随机，是按"今天见谁 + 想什么劲"给每套打分。
+     分数只来自衣服的类别和件数——她能判断的只有这些，不多假装。 */
+  function scoreLook(look, i){
+    const ps = (look.pieces || []).map(id => find(id)).filter(Boolean);
+    const cat = c => ps.filter(x => x.cat === c).length;
+    let s = 0;
+    if (state.scene === '客户' || state.scene === '老板') s += cat('外套') * 3 + cat('下装') * 2;
+    if (state.scene === '约会') s += cat('连衣裙') * 4 + cat('配饰') * 2;
+    if (state.scene === '朋友') s += cat('包袋') * 2 + cat('上装');
+    if (state.scene === '独处') s += cat('上装') * 2 - cat('外套');
+    if (state.scene === '同事') s += cat('下装') + cat('鞋履');
+    if (state.tone === '利落') s += cat('下装') * 2 + cat('外套');
+    if (state.tone === '温柔') s += cat('连衣裙') * 3 + cat('配饰');
+    if (state.tone === '松弛') s += cat('上装') * 2 - cat('鞋履') * 0 + cat('针织') * 0;
+    if (state.tone === '有精神') s += cat('外套') * 2;
+    if (i === state.look) s -= 100;
+    return s;
+  }
+  function cwPick(){
+    const rank = LOOKS.map((l, i) => [i, scoreLook(l, i)])
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    state.cw = rank.slice(0, 2).map(x => x[0]);
+    renderAskPanel();
+    const box = $('#cwResult');
+    if (box) box.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  function renderAskPanel(){
+    const box = $('#askPanel'); if (!box) return;
+    const R = roleOf();
+    const picks = (state.cw || []).filter(i => LOOKS[i]);
     box.innerHTML = `
-      <div class="rolecard">
-        <div class="rolecard-top"><span>你的身份</span><b>${cur.n}</b></div>
-        <p class="rolecard-p">${cur.self}会称您「${cur.addr}」。换一个身份，她说话的口气跟着换。</p>
-        <div class="rolechips">
-          ${ROLES.map(r => `<button class="${r.id === cur.id ? 'on' : ''}" data-act="pickRole" data-role="${r.id}">${r.n}</button>`).join('')}
+      <div class="askcw">
+        <div class="askcw-h">不知道穿什么，就说一声</div>
+        <p class="askcw-p">${R.self}按「今天见谁」和「想什么劲」挑两套，都从你柜子里出。挑完直接穿。</p>
+        <div class="askrow"><span>见谁</span>
+          <div class="chips mini">${SCENES.map(s => `<button class="chip${s === state.scene ? ' on' : ''}" data-scene="${s}">${s}</button>`).join('')}</div>
         </div>
-        <button class="btn btn-ghost" style="margin-top:12px" data-act="roleDress">让她替您挑一套</button>
+        <div class="askrow"><span>什么劲</span>
+          <div class="chips mini">${MOOD_BASE.concat((state.myMoods || []).filter(m => !MOOD_BASE.includes(m))).map(m => `<button class="chip${m === state.tone ? ' on' : ''}" data-mood="${m}">${m}</button>`).join('')}</div>
+        </div>
+        <button class="btn btn-primary" data-act="cwPick">让她挑两套</button>
+        <div id="cwResult">${picks.map((i, k) => {
+          const l = LOOKS[i];
+          return `<div class="cwpick">
+            <div class="cwpick-top"><span>第 ${k + 1} 套</span><span>${(l.pieces || []).length} 件 · 你的衣橱</span></div>
+            <div class="pieces">${(l.pieces || []).map(id => tile(find(id))).join('')}</div>
+            <p class="look-statement" style="font-size:20px">${statement(l)}</p>
+            <div class="whys">${(l.whys || []).join(' · ')}</div>
+            <button class="btn btn-ghost" style="margin-top:10px" data-act="cwWear" data-i="${i}">${R.addr}，就穿这套</button>
+          </div>`;
+        }).join('')}</div>
       </div>`;
   }
   function renderMutual(){
-    renderRoleCard();
+    renderAskPanel();
     const dot = $('#notifyDot');
     if (dot) dot.textContent = String(state.notifications.length);
     const avas = arr => `<span class="avastack">${arr.map(l => `<span class="ava">${l}</span>`).join('')}</span>`;
-    const mh = $('#v-mutual h1'), msub = $('#v-mutual .sub');
-    if (mh) mh.textContent = state.seg === 'buddy' ? '把专业的人，放到你的衣橱旁边。' : '先问人，再决定。';
-    if (msub) msub.textContent = state.seg === 'buddy' ? '搭配、收纳、妆发、改衣、洗护。价格、档期和服务方式都写在卡片里。' : '默认匿名。只公开你勾选的那几件，24 小时自动收回；只收藏，不排名。';
     if (!['ask','look'].includes(state.sqCat)) state.sqCat = 'ask';
     const reqs = REQUESTS.map(r => `
       <button class="reqcard ${r.open ? '' : 'muted'}" data-go="request" data-id="${r.id}">
@@ -1791,7 +1860,7 @@
       <button class="feedmore" style="width:100%;margin-top:14px;background:transparent" data-act="moreFeed">今天先看这几套 · 内测期每天更新 6 套 ›</button>`;
 
     $('#squarePane').innerHTML = `
-      <div class="squarehead" style="margin-top:12px"><span class="sl">灵感墙 · 匿名内测</span><button class="pubbtn" data-sheet="compose">＋ 发布</button></div>
+      <div class="squarehead" style="margin-top:12px"><span class="sl">匿名 · 只聊衣服</span><button class="pubbtn" data-sheet="compose">＋ 发布</button></div>
       <div class="sqcats">
         <button class="${state.sqCat === 'ask' ? 'on' : ''}" data-sqcat="ask">匿名声援</button>
         <button class="${state.sqCat === 'look' ? 'on' : ''}" data-sqcat="look">搭配灵感</button>
@@ -1844,6 +1913,10 @@
   let codeTimer = null;
   function renderAuth(){
     const reg = state.authMode === 'reg';
+    const rf = $('#roleField');
+    if (rf) rf.style.display = reg ? 'block' : 'none';
+    const curRole = roleOf().id;
+    $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === curRole));
     const t = $('#authTitle'), sub = $('#authSub'), btn = $('#authSubmit');
     if (t) t.textContent = reg ? '先认识一下' : '欢迎回来';
     if (sub) sub.textContent = reg ? '只用来找回你的衣橱。手机号不会出现在社区里。' : '登录后，你的衣橱还在这里。';
@@ -1927,6 +2000,8 @@
 
   /* ---------------- me ---------------- */
   function renderMe(){
+    const rv = $('#roleRowVal');
+    if (rv) rv.textContent = roleOf().n;
     const p = state.profile;
     $('#memberBadge').textContent = '内测版 · 功能预览 · 仅本机';
     const av = $('#meAvatar');
@@ -3562,6 +3637,8 @@
     if (sheetEl){
       const s = sheetEl.dataset.sheet;
       if (s === 'look') sheetLook();
+      if (s === 'sceneSheet') sheetScene();
+      if (s === 'feelSheet') sheetFeel();
       if (s === 'swap') sheetSwap();
       if (s === 'add') sheetAdd();
       if (s === 'filter') sheetFilter();
@@ -3611,6 +3688,7 @@
       state.toneOpen = false;
       state.look = TONE2LOOK[state.tone] !== undefined ? TONE2LOOK[state.tone] : state.look;
       renderHome();
+      if (mood.closest('#sheetBody')) closeSheet();
       return;
     }
 
@@ -3619,6 +3697,7 @@
       const s = scEl.dataset.scene;
       state.scene = state.scene === s ? '' : s;
       renderHome();
+      if (scEl.closest('#sheetBody')) closeSheet();
       return;
     }
 
@@ -3887,6 +3966,19 @@
       }
       if (a === 'exitCard'){ openExitCard(); return; }
       if (a === 'roleSheet'){ roleSheet(); return; }
+      if (a === 'cwPick'){ cwPick(); return; }
+      if (a === 'cwWear'){
+        state.look = Number(actEl.dataset.i);
+        show('home');
+        setTimeout(() => toast(`${roleOf().addr}，这套穿出去就行`), 260);
+        return;
+      }
+      if (a === 'regRole'){
+        const id = actEl.dataset.role;
+        try { localStorage.setItem('jx_role', id); } catch(e){}
+        $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === id));
+        return;
+      }
       if (a === 'pickRole'){ setRole(actEl.dataset.role); return; }
       if (a === 'roleDress'){
         const n = (state.look + 1 + Math.floor(Math.random() * (LOOKS.length - 1))) % LOOKS.length;
