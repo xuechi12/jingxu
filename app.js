@@ -949,6 +949,27 @@
       ${mem}
     </div>`;
   }
+  function renderHomeAside(){
+    const box = $('#homeAside'); if (!box) return;
+    const now = new Date();
+    const pool = ITEMS.filter(it => it.last);
+    let line = '';
+    if (pool.length){
+      const it = pool.slice().sort((a, b) => {
+        const da = mdToDate(a.last), db = mdToDate(b.last);
+        return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+      })[0];
+      const dt = mdToDate(it.last);
+      const days = dt ? Math.max(0, Math.round((now - dt) / 86400000)) : 0;
+      if (it && days >= 7) line = `${it.short}已经 ${days} 天没穿了。要穿、要放走，都随你。`;
+    }
+    const rows = [];
+    if (line) rows.push(line);
+    const n = state.wears.length;
+    if (n) rows.push(`这一周记了 ${state.wears.filter(w => { const dt = mdToDate(w.d); if (!dt) return false; const back = Math.floor((now - dt) / 86400000); return back >= 0 && back < 7; }).length} 天，一共 ${n} 天。`);
+    if (!rows.length) rows.push('衣橱里的每一件，她都替你记着穿了几次。');
+    box.innerHTML = `<div class="aside">${rows.map(r => `<p>${r}</p>`).join('')}</div>`;
+  }
   function renderHome(){
     const d = new Date();
     const dateEl = $('#homeDate');
@@ -958,6 +979,7 @@
     renderChat();
     renderChatChips();
     renderHomeToday();
+    renderHomeAside();
     /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
     if (!letterTried){
       letterTried = true;

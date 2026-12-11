@@ -1587,3 +1587,8 @@ html[data-skin="indigo"] .bub.qw{border-style:dashed}
 .tc-foot .minilink{margin-left:auto}
 .tc-mem{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--rule);font-family:var(--serif);font-size:13px;line-height:1.8;color:var(--ink2)}
 html[data-skin="moss"] .tc{border-radius:2px}
+
+/* 首页底部一行小字：不催、不推，只是记着 */
+.aside{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.aside p{margin:0 0 6px;font-size:12.5px;line-height:1.95;color:var(--ink3)}
+.aside p:last-child{margin-bottom:0}
