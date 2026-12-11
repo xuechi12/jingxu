@@ -699,6 +699,7 @@
   function setRole(id){
     const r = ROLES.find(x => x.id === id); if (!r) return;
     try { localStorage.setItem('jx_role', id); } catch(e){}
+    state.chat = [];
     closeSheet();
     renderPersona(); renderMutual(); renderMe(); renderHome();
     setTimeout(() => toast(`${r.addr}，${r.self}记下了`), 160);
@@ -896,7 +897,16 @@
     const box = $('#chat'); if (!box) return;
     if (!state.chat.length){
       const R = roleOf();
-      chatPush('qw', `${R.addr}，今日要见谁？要是不想说，就交给${R.self}。`);
+      const key = new Date().getFullYear() + '-' + mdOf(new Date());
+      let first = true;
+      try { first = localStorage.getItem('jx_qw_hi') !== key; } catch(e){}
+      if (first){
+        chatPush('qw', `我是青梧，替${R.addr}管衣橱。只用你已经有的，不劝你买新的。`);
+        chatPush('qw', `今日要见谁？要是不想说，就交给${R.self}。`);
+        try { localStorage.setItem('jx_qw_hi', key); } catch(e){}
+      } else {
+        chatPush('qw', `${R.addr}，今日要见谁？要是不想说，就交给${R.self}。`);
+      }
     }
     box.innerHTML = state.chat.map((m, i) => {
       if (m.who === 'me') return `<div class="bub me"><p>${m.text}</p></div>`;
@@ -904,7 +914,8 @@
       if (m.look && last) return `<div class="bub qw"><p>${m.text}</p>${chatLookHTML()}</div>`;
       return `<div class="bub qw"><p>${m.text}</p></div>`;
     }).join('');
-    box.scrollTop = box.scrollHeight;
+    const sc = $('#homeScroll');
+    if (sc) sc.scrollTop = sc.scrollHeight;
   }
   function chatLookHTML(){
     const look = LOOKS[state.look];
@@ -924,6 +935,11 @@
     const box = $('#chatChips'); if (!box) return;
     const qs = ['今天穿什么', '要见客户', '约了朋友', '有点冷', '穿完了'];
     box.innerHTML = qs.map(q => `<button data-act="chatPick" data-q="${q}">${q}</button>`).join('');
+  }
+  function renderHomeRoles(){
+    const box = $('#homeRoles'); if (!box) return;
+    const cur = roleOf().id;
+    box.innerHTML = ROLES.map(r => `<button class="rpill${r.id === cur ? ' on' : ''}" data-act="homeRole" data-role="${r.id}">${r.n}</button>`).join('');
   }
   function renderHomeToday(){
     const box = $('#homeToday'); if (!box) return;
@@ -976,6 +992,7 @@
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
     const wx = $('#homeWx'); if (wx) wx.textContent = homeSceneLine();
     const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.length > 1);
+    renderHomeRoles();
     renderChat();
     renderChatChips();
     renderHomeToday();
@@ -4069,6 +4086,7 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
+      if (a === 'homeRole'){ setRole(actEl.dataset.role); return; }
       if (a === 'openRecord'){ sheetRecord(); return; }
       if (a === 'chatSend'){
         const inp = $('#chatInput');

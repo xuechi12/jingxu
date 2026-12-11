@@ -1592,3 +1592,40 @@ html[data-skin="moss"] .tc{border-radius:2px}
 .aside{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
 .aside p{margin:0 0 6px;font-size:12.5px;line-height:1.95;color:var(--ink3)}
 .aside p:last-child{margin-bottom:0}
+
+/* ---------- 12.11u 首页：右上角身份 + 输入框固定在底部 ---------- */
+.hometop{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.hometop .eyebrow{flex:0 0 auto;margin:0}
+.rolepills{display:flex;gap:5px;margin-left:auto;flex:0 0 auto}
+.rpill{
+  font-size:11px;letter-spacing:.02em;padding:5px 9px;border-radius:999px;
+  border:1px solid var(--line);background:transparent;color:var(--ink3);white-space:nowrap;
+}
+.rpill.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.chatin{
+  position:sticky;bottom:0;z-index:6;margin-top:10px;
+  padding:10px 0 12px;
+  background:linear-gradient(to bottom, rgba(0,0,0,0) 0%, var(--paper) 22%, var(--paper) 100%);
+}
+html[data-skin="moss"] .rpill{border-radius:2px}
+
+/* ---------- 12.11u 首页改成三段式：头部固定 / 中间滚动 / 输入固定 ---------- */
+#v-home.homeflex{
+  display:flex;flex-direction:column;overflow:hidden;
+  padding-bottom:0;
+}
+.homehead{flex:none}
+#v-home .homescroll{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+#v-home .homescroll::-webkit-scrollbar{display:none}
+#v-home .chat{max-height:none;overflow:visible}
+.homebar{
+  flex:none;background:var(--paper);
+  padding:8px 0 max(10px, env(safe-area-inset-bottom));
+  border-top:1px solid var(--rule);
+}
+#v-home .chatin{position:static;margin-top:8px;padding:0;background:none}
+#v-home.talking .chat{max-height:none}

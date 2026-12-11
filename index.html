@@ -172,23 +172,31 @@
     </section>
 
     <!-- 04 home -->
-    <section class="view with-tab" id="v-home">
+    <section class="view with-tab homeflex" id="v-home">
       <div class="betabar" id="betabar"><span>镜叙 2.0 内测</span><span>所有预约与发布仅在本机演示</span><button class="bbx" data-act="hideBar" aria-label="关闭">×</button></div>
 
-      <div class="eyebrow" id="homeDate">12.11 · 周五 · 深圳</div>
-      <h1 class="homeh1">今天穿什么，<br>问她。</h1>
-      <div class="homewx" id="homeWx">22° · 多云</div>
-
-      <div class="chat" id="chat"></div>
-
-      <div class="chips" id="chatChips"></div>
-      <div class="chatin">
-        <input id="chatInput" placeholder="跟她说：要见客户 / 有点冷 / 穿完了" autocomplete="off">
-        <button id="chatSend" data-act="chatSend">说</button>
+      <div class="homehead">
+        <div class="hometop">
+          <span class="eyebrow" id="homeDate">12.11 · 周五 · 深圳</span>
+          <div class="rolepills" id="homeRoles"></div>
+        </div>
+        <h1 class="homeh1">今天穿什么，<br>问她。</h1>
+        <div class="homewx" id="homeWx">22° · 多云</div>
       </div>
 
-      <div id="homeToday"></div>
-      <div id="homeAside"></div>
+      <div class="homescroll" id="homeScroll">
+        <div class="chat" id="chat"></div>
+        <div id="homeToday"></div>
+        <div id="homeAside"></div>
+      </div>
+
+      <div class="homebar">
+        <div class="chips" id="chatChips"></div>
+        <div class="chatin" id="chatBar">
+          <input id="chatInput" placeholder="跟她说：要见客户 / 有点冷 / 穿完了" autocomplete="off">
+          <button id="chatSend" data-act="chatSend">说</button>
+        </div>
+      </div>
     </section>
 
     <!-- 05 wardrobe -->
@@ -552,7 +560,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=29").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=30").catch(() => {}));
 }
 </script>
 </body>
