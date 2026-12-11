@@ -1489,3 +1489,4 @@ html[data-skin="moss"] .rolecard,html[data-skin="moss"] .roleopt{border-radius:3
 .cwpick .btn{height:40px;font-size:13px}
 .chips.mini{flex-wrap:wrap;overflow:visible}
 .chips.mini .chip{flex:none}
+.chips.mini{border-bottom:0}
