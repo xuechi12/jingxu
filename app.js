@@ -469,6 +469,7 @@
     if (route === 'academy') renderAcademy();
     if (route === 'weekplan') renderWeekplan();
     healImages();
+    try { obPillPaint(); } catch(e){}
   }
 
   /* 静态托管边缘偶尔抽风，底图会 503 一次；这里静默重试，成功后写回元素 */

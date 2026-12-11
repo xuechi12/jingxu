@@ -1805,6 +1805,7 @@ html[data-skin="indigo"] .msgface{border-radius:50%;border-color:rgba(80,70,120,
 }
 .obpill b{font-weight:500;font-family:var(--serif);letter-spacing:.06em}
 .obpill span{color:var(--ink3)}
+.obpill[hidden]{display:none}
 @media (max-height:700px){
   .obcard{max-height:92%;padding:14px 20px calc(16px + env(safe-area-inset-bottom))}
   .obcard h2{font-size:21px}
