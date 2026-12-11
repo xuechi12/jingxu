@@ -260,14 +260,9 @@
   ];
 
   const AVATARS = [
-    {id:'hanger', n:'衣架', bg:'#E7DED2', fg:'#4A443A', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M12 4.2a2 2 0 1 1 2 1.8c-1 0-2 .7-2 1.8"/><path d="M12 7.8 4 13.4h16L12 7.8"/><path d="M4 13.4v3h16v-3"/></svg>`},
-    {id:'button', n:'纽扣', bg:'#DDE3DC', fg:'#3F4A41', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="9.6" cy="9.6" r=".9"/><circle cx="14.4" cy="9.6" r=".9"/><circle cx="9.6" cy="14.4" r=".9"/><circle cx="14.4" cy="14.4" r=".9"/><path d="M12 5v-.8M12 19v.8"/></svg>`},
-    {id:'moon', n:'月亮', bg:'#E4E0EC', fg:'#484154', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M15.8 4.5a7.6 7.6 0 1 0 3.7 12.6A6.2 6.2 0 0 1 15.8 4.5Z"/><path d="M18.8 5.2l.3 1 .9.3-.9.3-.3 1-.3-1-.9-.3.9-.3Z"/></svg>`},
-    {id:'cat', n:'猫', bg:'#EFE0D8', fg:'#5A4038', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 9l1-4.6 4.2 2.4c1.2-.4 2.4-.4 3.6 0L18 4.4l1 4.6v4.6a6.8 6.8 0 0 1-14 0V9Z"/><circle cx="9.3" cy="11" r=".6"/><circle cx="14.7" cy="11" r=".6"/><path d="M10.4 14c1 .7 2.2 .7 3.2 0"/><path d="M8 12.5h-2.5M16 12.5H18.5"/></svg>`},
-    {id:'tulip', n:'郁金香', bg:'#F0DEDA', fg:'#5E3A39', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 5c0 3.2 1.5 5.4 4 5.4s4-2.2 4-5.4c-1.8 1-2.6 1.4-4 1.4s-2.2-.4-4-1.4Z"/><path d="M12 10.4v9"/><path d="M8 15.4c2-1 3-1 4 0 1-1 2-1 4 0"/></svg>`},
-    {id:'book', n:'旧书', bg:'#E6E1D3', fg:'#4C4538', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M8 20a3 3 0 0 1 0-6h10"/><path d="M9 8h5"/></svg>`},
-    {id:'cup', n:'咖啡', bg:'#E2DED4', fg:'#4B4339', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8Z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2"/></svg>`},
-    {id:'umbrella', n:'雨伞', bg:'#DCE3E6', fg:'#3F484C', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 16 0H4Z"/><path d="M12 12v6a2 2 0 0 0 4 0"/><path d="M12 4v-1"/></svg>`}
+    {id:'bob',  n:'短发',   src:'assets/avatars/bob.jpg'},
+    {id:'long', n:'长发',   src:'assets/avatars/long.jpg'},
+    {id:'bun',  n:'丸子头', src:'assets/avatars/bun.jpg'}
   ];
 
   ITEMS.forEach(it => { it.pub = false; it.sets = []; it.links = []; });
@@ -275,7 +270,7 @@
 
   const state = {
     route:'welcome', ret:'', nav:[], wardrobeName:'我的衣橱', tone:'松弛', look:0, worn:false, rating:0,
-    scene:'', moodOpen:false, toneOpen:false, myMoods:[],
+    scene:'', moodOpen:false, toneOpen:false, myMoods:[], skin:'paper',
     feel:'刚刚好', tempFeel:null,
     filter:'all', cat:'all', sub:'all', color:'all', seg:'square', sqCat:'ask', buddyCat:'all', hairCat:'recommend', makeupCat:'all', plan:'完整版', added:0, collected:{}, joined:false, copied:{},
     total:12, currentRequest:1, reqItems:[], tempRating:0, submitted:false,
@@ -288,7 +283,7 @@
       {type:'like', who:'阿栗', letter:'栗', post:0, t:'18 分钟前'},
       {type:'copy', who:'Momo', letter:'M', post:0, t:'1 小时前'}
     ],
-    profile:{name:'林漾', city:'深圳', age:'27', height:'163cm', weight:'52kg', showHeight:true, avatar:'hanger', avatarMonth:'', tags:'通勤、松弛、怕冷'},
+    profile:{name:'林漾', city:'深圳', age:'27', height:'163cm', weight:'52kg', showHeight:true, avatar:'bob', photo:'', tags:'通勤、松弛、怕冷'},
     pubChoice:0,
     imageTab:'archive', beautyTab:'hair',
     archive:{season:'偏暖', colors:['墨黑','棕','白','雾灰'], shoulder:'自然肩', waist:'高腰', length:'及踝', useAI:true},
@@ -311,8 +306,42 @@
   ];
 
   const find = id => ITEMS.find(x => x.id === id);
+  /* 皮肤：只改纸张底色 + 强调色，卡片保持米白，避免深色主题出现脏灰 */
+  const SKINS = [
+    {id:'paper', n:'纸白', d:'默认。像一张没晒过的纸。', bg:'#F4F1E9', card:'#FAF8F2', ink:'#1B1A17', accent:'#7B3B33', soft:'#EFE3DC'},
+    {id:'sand',  n:'暖砂', d:'偏黄一点，适合晚上看。',     bg:'#EFE6D6', card:'#F9F4E9', ink:'#221E17', accent:'#8A5A2B', soft:'#F0E0C9'},
+    {id:'moss',  n:'苔绿', d:'很淡的绿，眼睛不累。',       bg:'#E6EAE0', card:'#F6F8F1', ink:'#1C231D', accent:'#435C4A', soft:'#DCE5D8'},
+    {id:'dusk',  n:'暮粉', d:'灰粉，不甜。',               bg:'#F0E4E1', card:'#FAF3F1', ink:'#241C1B', accent:'#8C4A47', soft:'#F2DEDA'}
+  ];
+  function applySkin(id){
+    const k = SKINS.find(x => x.id === id) || SKINS[0];
+    state.skin = k.id;
+    const r = document.documentElement;
+    r.setAttribute('data-skin', k.id);
+    r.style.setProperty('--paper', k.bg);
+    r.style.setProperty('--surface', k.card);
+    r.style.setProperty('--ink', k.ink);
+    r.style.setProperty('--accent', k.accent);
+    r.style.setProperty('--accent-soft', k.soft);
+  }
+
   const avatarDef = p => AVATARS.find(a => a.id === (p && p.avatar)) || AVATARS[0];
-  const avatarMark = p => avatarDef(p).icon;
+  const avatarImg = p => (p && p.photo) ? p.photo : avatarDef(p).src;
+  const avatarMark = p => '';
+  /* 头像渲染：上传照片优先，否则用插画。照片只在本机，不上传、不分析、不参与推荐。 */
+  function paintAvatar(el, p){
+    if (!el) return;
+    el.innerHTML = '';
+    const src = avatarImg(p);
+    el.style.background = `#ECE7DC url("${src}") center/cover no-repeat`;
+    el.style.backgroundImage = `url("${src}")`;
+    el.style.backgroundSize = 'cover';
+    el.style.backgroundPosition = 'center';
+  }
+  function avatarInline(p, cls, style){
+    const src = avatarImg(p);
+    return `<span class="${cls}" style="background:#ECE7DC url('${src}') center/cover no-repeat;${style||''}"></span>`;
+  }
   const bg = it => `background-image:var(--t-${it.imgId || it.id})`;
   const cg = it => `background-image:var(--c-${it.imgId || it.id})`;
   const hairImg = i => 'hair-' + String(Number(i) + 1).padStart(2, '0');
@@ -365,6 +394,7 @@
     if (route === 'notify') renderNotify();
     if (route === 'profile') renderProfile();
     if (route === 'avatar') renderAvatar();
+    if (route === 'skin') renderSkin();
     if (route === 'image') renderImage();
     if (route === 'board') renderBoard();
     if (route === 'outfit') renderOutfit();
@@ -1484,12 +1514,9 @@
     const p = state.profile;
     $('#memberBadge').textContent = '内测版 · 功能预览 · 仅本机';
     const av = $('#meAvatar');
-    const curAva = avatarDef(p);
-    if (av){
-      av.innerHTML = curAva.icon;
-      av.style.background = curAva.bg;
-      av.style.color = curAva.fg;
-    }
+    paintAvatar(av, p);
+    const skv = $('#skinRowVal');
+    if (skv) skv.innerHTML = `${(SKINS.find(k => k.id === state.skin) || SKINS[0]).n} <i class="chev"></i>`;
     const nm = $('#meName'); if (nm) nm.textContent = p.name;
     const meta = $('#meMeta');
     if (meta) meta.textContent = `${p.age} · ${p.city} · 衣橱 ${ITEMS.length} 件 · 加入 12 天`;
@@ -1607,51 +1634,86 @@
   function renderAvatar(){
     const p = state.profile;
     const cur = avatarDef(p);
-    const now = new Date();
-    const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
-    const nextLabel = `${next.getFullYear()}.${String(next.getMonth()+1).padStart(2,'0')}.01`;
-    const locked = p.avatarMonth === monthKey;
+    const isPhoto = Boolean(p.photo);
     $('#avatarBody').innerHTML = `
       <div class="profilehero" style="margin-top:16px">
-        <div class="avatarLg" style="background:${cur.bg};color:${cur.fg}">${cur.icon}</div>
+        ${avatarInline(p, 'avatarLg', 'width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden')}
         <div style="flex:1">
           <div class="label" style="margin:0">当前头像</div>
-          <div style="font-family:var(--serif);font-size:18px;margin-top:6px">${cur.n}</div>
-          <div class="avatarrule ${locked ? 'locked' : ''}" style="margin:6px 0 0">${locked ? `本月已换过 · ${nextLabel} 才能再换` : '每月只能换 1 次 · 本月还可换 1 次'}</div>
+          <div style="font-family:var(--serif);font-size:18px;margin-top:6px">${isPhoto ? '你自己的照片' : cur.n}</div>
+          <div class="avatarrule" style="margin:6px 0 0">只存在这台设备 · 换手机就没了</div>
         </div>
       </div>
-      <div class="label">选一个</div>
-      <div class="avatarpick">${AVATARS.map(a => `<button class="apick ${a.id === p.avatar ? 'on' : ''} ${locked ? 'locked' : ''}" data-act="pickAva" data-a="${a.id}"><span class="apic" style="background:${a.bg};color:${a.fg}">${a.icon}</span><b>${a.n}</b></button>`).join('')}</div>
-      <div class="avatarroad">
-        <div><b>12.15 · 冬夜主题</b><span>每月 1 套，会员提前 3 天。系统头像会持续更新。</span></div>
-        <em>即将上新</em>
+
+      <button class="btn btn-primary" style="margin-top:18px" data-act="uploadAva">上传一张照片</button>
+      <input type="file" id="avaFile" accept="image/*" style="display:none">
+      <p class="vprivacy" style="margin-top:10px">照片会缩成 320px 方图存在本机浏览器里，不上传服务器、不做任何识别，也不进入推荐。想撤回，点下面的插画就能换回来。</p>
+
+      <div class="label">默认插画</div>
+      <div class="avatarpick">
+        ${AVATARS.map(a => `<button class="apick ${!isPhoto && a.id === p.avatar ? 'on' : ''}" data-act="pickAva" data-a="${a.id}">
+          <span class="apic" style="background:url('${a.src}') center/cover no-repeat"></span><b>${a.n}</b></button>`).join('')}
       </div>
-      <div class="label">规则</div>
-      <p class="sub" style="margin-top:0;line-height:1.9">头像每月只能换 1 次，资料可以随时改。头像是手绘小物，不需要上传真人照片，也不会出现在广场以外的页面。</p>
-      <p class="vprivacy">未来会按季节、联名和会员主题更新。新主题会陆续加进头像馆。</p>`;
+      <p class="sub" style="margin-top:10px;line-height:1.9">不想露脸就用插画。三套插画会跟着季节换配色，不用你手动改。</p>
+
+      ${isPhoto ? `<button class="btn btn-ghost" style="margin-top:6px" data-act="clearPhoto">换回默认插画</button>` : ''}
+
+      <div class="label">会出现在哪</div>
+      <p class="sub" style="margin-top:0;line-height:1.9">只有广场卡片和评论里会显示头像和昵称。衣橱、身材数据、体重永远不公开。</p>`;
+  }
+
+  function exportYearData(){
+    const head = ['日期','场合','件数','单品','穿着感受','来源'];
+    const rows = [head];
+    rows.push(['11.30','通勤','4','灰针织、黑西裤、乐福鞋、托特包','刚刚好','今日搭配']);
+    rows.push(['11.24','见朋友','4','白衬衫、黑西裤、平底鞋、托特包','有点冷','今日搭配']);
+    rows.push(['11.18','一个人逛展','4','黑针织裙、驼色大衣、短靴','很舒服','今日搭配']);
+    state.userLooks.forEach(l => {
+      rows.push([l.date, '自己搭', String(l.pieces.length),
+        l.pieces.map(id => (find(id) || {}).n || '').join('、'), '', '搭配卡片']);
+    });
+    const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    try {
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '镜叙-年度穿搭数据.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      toast('已导出 CSV · 用 Excel 或表格 App 打开');
+    } catch(err){ toast('这个浏览器不支持下载'); }
+  }
+
+  function renderSkin(){
+    const box = $('#skinBody'); if (!box) return;
+    box.innerHTML = `
+      <div class="skinpick">
+        ${SKINS.map(k => `<button class="skincard ${state.skin === k.id ? 'on' : ''}" data-act="pickSkin" data-s="${k.id}">
+          <span class="skinswatch"><i style="background:${k.bg}"></i><i style="background:${k.card}"></i><i style="background:${k.accent}"></i></span>
+          <b>${k.n}</b><em>${k.d}</em>
+        </button>`).join('')}
+      </div>
+      <div class="label">说明</div>
+      <p class="sub" style="margin-top:0;line-height:1.9">皮肤只改纸张底色和强调色，衣橱里的衣服、图片和水印都不变。会员权益里包含皮肤，内测期间全部开放，不用付费。</p>
+      <p class="vprivacy">换皮肤不会上传任何东西，选择存在这台设备上。</p>`;
   }
 
   function renderProfile(){
     const p = state.profile;
     const cur = avatarDef(p);
-    const now = new Date();
-    const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
-    const nextLabel = `${next.getFullYear()}.${String(next.getMonth()+1).padStart(2,'0')}.01`;
-    const locked = p.avatarMonth === monthKey;
     $('#profileBody').innerHTML = `
       <div class="profilehero">
-        <div class="avatarLg" style="background:${cur.bg};color:${cur.fg}">${cur.icon}</div>
+        ${avatarInline(p, 'avatarLg', 'width:58px;height:58px;border-radius:50%;overflow:hidden')}
         <div style="flex:1">
           <div class="label" style="margin:0">当前头像</div>
-          <div style="font-family:var(--serif);font-size:17px;margin-top:6px">${cur.n}</div>
-          <p class="shsub" style="margin:6px 0 0">都是手绘小物，不露脸，也不用上传自己的照片。</p>
+          <div style="font-family:var(--serif);font-size:17px;margin-top:6px">${p.photo ? '你自己的照片' : cur.n}</div>
+          <p class="shsub" style="margin:6px 0 0">可以上传自己的照片，也可以用插画。都存在这台设备。</p>
         </div>
-        <button class="minilink" style="margin-left:auto" data-go="avatar">头像馆</button>
+        <button class="minilink" style="margin-left:auto" data-go="avatar">换头像</button>
       </div>
       <div class="rows" style="margin-top:0">
-        <button class="row" data-go="avatar"><span class="rl">头像</span><span class="rr">${locked ? `本月已换 · ${nextLabel} 再换` : '本月还可换 1 次'} <i class="chev"></i></span></button>
+        <button class="row" data-go="avatar"><span class="rl">头像</span><span class="rr">照片或插画 <i class="chev"></i></span></button>
+        <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr">${SKINS.find(k => k.id === state.skin)?.n || '纸白'} <i class="chev"></i></span></button>
       </div>
       <div class="profileform">
         <div class="formfield"><label>昵称</label><input id="pfName" value="${p.name}" maxlength="12"></div>
@@ -2835,7 +2897,7 @@
         const p = state.profile;
         const f = {
           id: Math.max(0, ...FEED.map(x => x.id)) + 1,
-          who: p.name, letter: p.avatar || p.name.slice(0,1), city: p.city,
+          who: p.name, letter: p.name.slice(0,1), city: p.city,
           h: p.height, showH: p.showHeight, t: '刚刚', pieces: o.pieces.slice(),
           why: cap || '今天这套，直接从衣橱穿出门。', save: 0, copy: 0, mine: true
         };
@@ -2848,21 +2910,39 @@
       }
       if (a === 'pickAva'){
         const p = state.profile;
-        const now = new Date();
-        const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-        const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
-        const nextLabel = `${next.getFullYear()}.${String(next.getMonth()+1).padStart(2,'0')}.01`;
-        if (p.avatarMonth === monthKey){
-          toast(`本月已经换过 · ${nextLabel} 再来`);
-          return;
-        }
         p.avatar = actEl.dataset.a;
-        p.avatarMonth = monthKey;
-        try { localStorage.setItem('jx_avatar', JSON.stringify({id:p.avatar, month:p.avatarMonth})); } catch(err){}
-        FEED.filter(f => f.mine).forEach(f => { f.letter = p.name.slice(0,1); });
+        p.photo = '';
+        try {
+          localStorage.setItem('jx_avatar', JSON.stringify({id:p.avatar}));
+          localStorage.removeItem('jx_avatar_photo');
+        } catch(err){}
         if (state.route === 'avatar') renderAvatar(); else renderProfile();
-        renderMe(); renderMutual();
-        toast(`头像已换 · 下次可换是 ${nextLabel}`);
+        renderMe();
+        toast(`头像已换成「${avatarDef(p).n}」`);
+        return;
+      }
+      if (a === 'uploadAva'){
+        const inp = $('#avaFile');
+        if (!inp){ toast('这个浏览器暂时选不了图片'); return; }
+        inp.click();
+        return;
+      }
+      if (a === 'clearPhoto'){
+        state.profile.photo = '';
+        try { localStorage.removeItem('jx_avatar_photo'); } catch(err){}
+        renderAvatar(); renderMe();
+        toast('已换回默认插画');
+        return;
+      }
+      if (a === 'pickSkin'){
+        applySkin(actEl.dataset.s);
+        try { localStorage.setItem('jx_skin', state.skin); } catch(err){}
+        renderSkin(); renderProfile();
+        toast(`换成「${SKINS.find(k => k.id === state.skin).n}」`);
+        return;
+      }
+      if (a === 'exportYear'){
+        exportYearData();
         return;
       }
       if (a === 'showHeight'){
@@ -3592,7 +3672,9 @@
     }
 
     if (a === 'reset'){
-      try { localStorage.removeItem('jx_avatar'); } catch(err){}
+      try {
+        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar'].forEach(k => localStorage.removeItem(k));
+      } catch(err){}
       location.reload();
       return;
     }
@@ -3712,11 +3794,43 @@
 
   $('#wSearch').addEventListener('input', renderWardrobe);
 
+  /* ---------------- 头像上传（只在本机裁剪，不上传） ---------------- */
+  document.addEventListener('change', e => {
+    const inp = e.target.closest && e.target.closest('#avaFile');
+    if (!inp || !inp.files || !inp.files[0]) return;
+    const f = inp.files[0];
+    if (!/^image\//.test(f.type)){ toast('选一张图片'); return; }
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const S = 320;
+      const c = document.createElement('canvas'); c.width = S; c.height = S;
+      const g = c.getContext('2d');
+      const side = Math.min(img.width, img.height);
+      g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+      let data = '';
+      try { data = c.toDataURL('image/jpeg', 0.82); } catch(err){}
+      URL.revokeObjectURL(url);
+      if (!data){ toast('这张图读不出来，换一张'); return; }
+      state.profile.photo = data;
+      try { localStorage.setItem('jx_avatar_photo', data); }
+      catch(err){ toast('照片存不下，换张小一点的'); }
+      renderAvatar(); renderMe();
+      toast('头像已换成你的照片 · 只在这台手机');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('这张图读不出来，换一张'); };
+    img.src = url;
+  });
+
   /* ---------------- boot ---------------- */
   $('#slots').innerHTML = Array.from({length:10}, () => `<div class="slot">＋</div>`).join('');
   try {
+    const savedSkin = localStorage.getItem('jx_skin');
+    if (savedSkin) applySkin(savedSkin);
+    const savedPhoto = localStorage.getItem('jx_avatar_photo');
+    if (savedPhoto) state.profile.photo = savedPhoto;
     const savedAva = JSON.parse(localStorage.getItem('jx_avatar') || 'null');
-    if (savedAva && savedAva.id){ state.profile.avatar = savedAva.id; state.profile.avatarMonth = savedAva.month || ''; }
+    if (savedAva && savedAva.id && AVATARS.some(a => a.id === savedAva.id)){ state.profile.avatar = savedAva.id; }
     const savedName = (localStorage.getItem('jx_wardrobe_name') || '').trim();
     if (savedName) state.wardrobeName = savedName.slice(0, 12);
     const mm = JSON.parse(localStorage.getItem('jx_mymoods') || '[]');
