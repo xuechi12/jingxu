@@ -1756,7 +1756,7 @@
     box.innerHTML = `
       <div class="skinpick">
         ${SKINS.map(k => `<button class="skincard ${state.skin === k.id ? 'on' : ''}" data-act="pickSkin" data-s="${k.id}">
-          <span class="skprev" style="background-color:${k.bg};background-image:${k.tex};background-size:${k.texSize || 'auto'}">
+          <span class="skprev skprev-${k.id}" style="background-color:${k.bg}">
             <span class="skprev-card" style="background:${k.card};border-radius:${k.rad}">
               <i style="background:${k.deco}"></i>
               <b style="font-family:${k.head[0]};font-weight:${k.head[1]};letter-spacing:${k.head[2]}">今日</b>

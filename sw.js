@@ -1,7 +1,7 @@
 /* 镜叙 2.0 · service worker
    策略：页面与样式走 network-first（保证更新能生效），失败回退缓存；
    图标等静态资源 cache-first。 */
-const CACHE = 'jingxu-v12-20261211g';
+const CACHE = 'jingxu-v13-20261211h';
 const CORE = ['./', './index.html', './styles.css', './assets.css', './app.js', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/apple-touch-icon.png'];
 
