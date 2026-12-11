@@ -133,7 +133,7 @@
 
     <!-- 01 guide 1 -->
     <section class="view" id="v-guide1">
-      <div class="eyebrow">01 / 04 · 新手指引</div>
+      <div class="eyebrow">01 / 05 · 新手指引</div>
       <h1>先说<br>这里不做什么</h1>
       <p class="sub">四句话讲完。看懂了再用，比什么都会用更重要。</p>
       <div style="margin-top:22px">
@@ -150,7 +150,7 @@
 
     <!-- 02 guide 2 -->
     <section class="view" id="v-guide2">
-      <div class="eyebrow">02 / 04 · 五个格子</div>
+      <div class="eyebrow">02 / 05 · 五个格子</div>
       <h1>整个软件<br>就这五格</h1>
       <p class="sub">一个功能只有一个入口。你在哪一格，就只做那一格的事。</p>
       <div class="rows" style="margin-top:22px">
@@ -169,7 +169,7 @@
 
     <!-- 03 guide 3 -->
     <section class="view" id="v-guide3">
-      <div class="eyebrow">03 / 04 · 怎么开口</div>
+      <div class="eyebrow">03 / 05 · 怎么开口</div>
       <h1>说一句<br>就够了</h1>
       <p class="sub">不用挑衣服，也不用选风格。把今天的场合说给她。</p>
       <div style="margin-top:22px">
@@ -186,7 +186,7 @@
 
     <!-- 03b guide 4 -->
     <section class="view" id="v-guide4">
-      <div class="eyebrow">04 / 04 · 东西是你的</div>
+      <div class="eyebrow">04 / 05 · 东西是你的</div>
       <h1>数据在你手上</h1>
       <p class="sub">四件事，写在前面，不是等你用久了才说。</p>
       <div style="margin-top:22px">
@@ -196,6 +196,25 @@
         <div class="rule"><b>04</b><h3>衣服可以放走</h3><p>「我 → 衣橱出口」标记捐 / 改 / 转 / 收。我们不代收，也不问你捐给了谁。</p></div>
       </div>
       <div class="bottomdock">
+        <button class="btn btn-primary" data-go="guide5">下一步</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
+      </div>
+    </section>
+
+    <!-- 03c guide 5 · 为什么长这样 -->
+    <section class="view" id="v-guide5">
+      <div class="eyebrow">05 / 05 · 为什么长这样</div>
+      <h1>六件事<br>是故意的</h1>
+      <p class="sub">这些话只在这里说一次，不写在界面里。</p>
+      <div style="margin-top:22px">
+        <div class="rule"><b>01</b><h3>首页只有「今天」，没有广场</h3><p>广场在「服务」里，只有一个。首页用来决定今天穿什么，不是用来刷的。</p></div>
+        <div class="rule"><b>02</b><h3>没有排行榜，也不公开</h3><p>穿搭一旦比分，就会开始比人。所以这里只有你自己看得见的记录。</p></div>
+        <div class="rule"><b>03</b><h3>不推荐你买，也不推新品</h3><p>没有商品链接，也没有「限时」。她只从你已经有的里面挑。</p></div>
+        <div class="rule"><b>04</b><h3>输入框钉在最下面</h3><p>你随时能开口，不用先滑回顶部找按钮。</p></div>
+        <div class="rule"><b>05</b><h3>五个格子，一个功能一个口</h3><p>同一个功能不会在三个地方都能点进去。找不到就是没有，不会藏。</p></div>
+        <div class="rule"><b>06</b><h3>数据在你手机上，不在我们这</h3><p>没有账号也能用，没有云端备份，所以要你自己留好备份码。</p></div>
+      </div>
+      <div class="bottomdock">
         <button class="btn btn-primary" data-act="tourStart">带我走一遍（30 秒）</button>
         <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">我直接开始</button>
       </div>
@@ -203,8 +222,6 @@
 
     <!-- 04 home -->
     <section class="view with-tab homeflex" id="v-home">
-      <div class="betabar" id="betabar"><span>镜叙 2.0 内测</span><span>所有预约与发布仅在本机演示</span><button class="bbx" data-act="hideBar" aria-label="关闭">×</button></div>
-
       <div class="homehead">
         <div class="hometop">
           <span class="eyebrow" id="homeDate">12.11 · 周五 · 深圳</span>
@@ -273,13 +290,15 @@
 
     <!-- 07 mutual -->
     <section class="view with-tab" id="v-mutual">
-      <button class="notifybtn" data-go="notify" aria-label="互动消息">
-        <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
-        <i id="notifyDot">3</i>
-      </button>
-      <div class="eyebrow">广场 · 真人</div>
+      <div class="wtop">
+        <div class="eyebrow" style="margin-top:0">广场 · 真人</div>
+        <button class="notifybtn" data-go="notify" aria-label="互动消息">
+          <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+          <i id="notifyDot">3</i>
+        </button>
+      </div>
       <h1>看别人<br>怎么穿。</h1>
-      <p class="sub">帖子都是真人写的，匿名；只公开你勾选的那几件。想让青梧替你挑，回「今天」跟她说一句。</p>
+      <p class="sub">匿名发帖，只聊衣服。想让青梧替你挑，回「今天」说一句。</p>
       <div class="seg" id="mSeg">
         <button class="on" data-seg="square">真人广场</button>
         <button data-seg="buddy">找服务</button>
@@ -396,7 +415,7 @@
 
     <section class="view" id="v-outfit">
       <button class="back" data-back>‹ 打理</button>
-      <div class="eyebrow" style="margin-top:18px">01 / 04 · 穿搭</div>
+      <div class="eyebrow" style="margin-top:18px">01 / 05 · 穿搭</div>
       <h1>穿过的，<br>都算数。</h1>
       <p class="sub">徽章来自你在这款软件里真实穿过的搭配。没有购买记录，也没有打卡惩罚。</p>
       <div id="outfitBody"></div>
@@ -412,7 +431,7 @@
 
     <section class="view" id="v-beauty">
       <button class="back" data-back>‹ 打理</button>
-      <div class="eyebrow" style="margin-top:18px">02 / 04 · 妆发护理</div>
+      <div class="eyebrow" style="margin-top:18px">02 / 05 · 妆发护理</div>
       <h1>头发和妆面，按这套来。</h1>
       <p class="sub">按领口、肩线和材质选，不按脸型打分。</p>
       <div id="beautyBody"></div>
@@ -420,7 +439,7 @@
 
     <section class="view" id="v-body">
       <button class="back" data-back>‹ 打理</button>
-      <div class="eyebrow" style="margin-top:18px">03 / 04 · 身材管理</div>
+      <div class="eyebrow" style="margin-top:18px">03 / 05 · 身材管理</div>
       <h1>数据是<br>用来选版型的</h1>
       <p class="sub">围度、运动和体态都记在这里。没有体重排名，也没有卡路里惩罚。</p>
       <div id="bodyBody"></div>
@@ -428,7 +447,7 @@
 
     <section class="view" id="v-academy">
       <button class="back" data-back>‹ 打理</button>
-      <div class="eyebrow" style="margin-top:18px">04 / 04 · 审美学院</div>
+      <div class="eyebrow" style="margin-top:18px">04 / 05 · 审美学院</div>
       <h1>自己会看<br>才不用一直问</h1>
       <p class="sub">短课、拆解和挑战。学的是判断，不是背几个流行词。</p>
       <div id="academyBody"></div>
@@ -452,20 +471,25 @@
         </div>
         <button class="minilink" data-go="profile">编辑资料</button>
       </div>
-      <button class="badge" id="memberBadge">内测版 · 功能预览 · 仅本机</button>
+      <button class="badge" id="memberBadge">内测版 · 预览</button>
 
-      <div class="rows" style="margin-top:24px">
+      <div class="label" style="margin-top:22px">记录</div>
+      <div class="rows">
         <button class="row" data-go="atlas"><span class="rl">图鉴</span><span class="rr"><span id="atlasMeCount">21</span> 套 <i class="chev"></i></span></button>
         <button class="row" data-go="saved"><span class="rl">我的收藏</span><span class="rr"><span id="savedCount">1</span> 套 <i class="chev"></i></span></button>
-        <button class="row" data-act="roleSheet"><span class="rl">我的身份</span><span class="rr"><span id="roleRowVal">公主</span> <i class="chev"></i></span></button>
         <button class="row" data-go="weekly"><span class="rl">衣橱周报</span><span class="rr">本周已更新 <i class="chev"></i></span></button>
         <button class="row" data-go="weekplan"><span class="rl">本周排期</span><span class="rr">还有 2 个场合 <i class="chev"></i></span></button>
+      </div>
+
+      <div class="label">设置</div>
+      <div class="rows">
+        <button class="row" data-act="roleSheet"><span class="rl">我的身份</span><span class="rr"><span id="roleRowVal">公主</span> <i class="chev"></i></span></button>
         <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr" id="memberRowVal">免费可用 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
-        <button class="row" data-go="guide1"><span class="rl">新手指引</span><span class="rr">4 步 · 这里不做什么 <i class="chev"></i></span></button>
+        <button class="row" data-go="guide1"><span class="rl">新手指引</span><span class="rr">5 页 · 约 2 分钟 <i class="chev"></i></span></button>
         <button class="row" data-act="tourStart"><span class="rl">功能导览</span><span class="rr">5 格 · 30 秒 <i class="chev"></i></span></button>
         <button class="row" data-act="openLogin"><span class="rl">账号与登录</span><span class="rr">手机号 · 林漾 <i class="chev"></i></span></button>
       </div>
@@ -474,7 +498,7 @@
       <div class="rows">
         <button class="row" data-go="quiz"><span class="rl">社区公约</span><span class="rr" id="rulesState">3 题 · 约 1 分钟 <i class="chev"></i></span></button>
         <button class="row" data-sheet="mentor"><span class="rl">申请成为服务者</span><span class="rr" id="mentorState">审核制 <i class="chev"></i></span></button>
-        <button class="row" data-act="about"><span class="rl">产品模块与内测说明</span><span class="rr">7 个模块 <i class="chev"></i></span></button>
+        <button class="row" data-act="about"><span class="rl">产品模块与内测说明</span><span class="rr">5 个格子 · 收费口径 <i class="chev"></i></span></button>
       </div>
 
       <div class="label">设置</div>
@@ -607,7 +631,7 @@
 <script src="app.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=34").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=35").catch(() => {}));
 }
 </script>
 </body>

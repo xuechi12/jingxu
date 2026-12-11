@@ -1670,3 +1670,28 @@ html[data-skin="moss"] .rpill{border-radius:2px}
 .tourcta[hidden]{display:none}
 .tourcta .chev{width:9px;height:9px}
 .tour-btns .btn-text{text-decoration:none}
+
+/* 12.11x · 去堆叠：铃铛回到标题行、底部留白、徽章降级 */
+.view{padding-bottom:64px}
+.view.with-tab{padding-bottom:112px}
+.homescroll{padding-bottom:22px}
+.notifybtn{
+  position:static;width:34px;height:34px;flex:none;
+  background:transparent;border:1px solid var(--line);
+}
+.notifybtn i{top:-4px;right:-4px}
+#v-mutual .wtop{align-items:center;margin-top:14px}
+.badge{
+  border:0;background:none;padding:0;margin-top:11px;border-radius:0;
+  font-size:10.5px;letter-spacing:.14em;color:var(--ink3);
+}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink3);opacity:.55}
+.notifybtn{position:relative;top:auto;right:auto}
+/* 衣橱分类横滑：右侧留出余量，别把最后一个分类切一半 */
+#wCats{padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%)}
+/* 对话滚动区顶边：内容滚出去时淡出，不要切一半贴在标题下面 */
+.homescroll{
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8px,#000 26px);
+  mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 8px,#000 26px);
+  padding-top:6px;
+}

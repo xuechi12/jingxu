@@ -921,6 +921,13 @@
       const over = sc.scrollHeight - sc.clientHeight;
       const mine = state.chat.length && state.chat[state.chat.length - 1].who === 'me';
       sc.scrollTop = (mine || over > 160) ? sc.scrollHeight : 0;
+      /* 贴底之后，如果上一条被切掉一半贴在顶边，就往回让一点，别留半块气泡 */
+      const kids = box.children;
+      const prev = kids.length > 1 ? kids[kids.length - 2] : null;
+      if (prev){
+        const r = prev.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+        if (r.top < sr.top - 2) sc.scrollTop += Math.round((r.top - sr.top) - 10);
+      }
     }
   }
   function chatLookHTML(){
@@ -939,7 +946,7 @@
   }
   function renderChatChips(){
     const box = $('#chatChips'); if (!box) return;
-    const qs = ['今天穿什么', '要见客户', '约了朋友', '有点冷', '穿完了'];
+    const qs = ['今天穿什么', '要见客户', '有点冷', '穿完了'];
     box.innerHTML = qs.map(q => `<button data-act="chatPick" data-q="${q}">${q}</button>`).join('');
   }
   function renderHomeRoles(){
@@ -958,7 +965,7 @@
       box.innerHTML = `<div class="tc tc-quiet">
         <div class="tc-t">今天还没记</div>
         <p class="tc-p">穿完回来说一声「穿完了」，${roleOf().self}用这笔记下今天。</p>
-        <div class="tc-foot"><span>${n ? '一共记了 ' + n + ' 天' : '从今天开始记'}</span><span>不排名 · 不公开</span></div>
+        <div class="tc-foot"><span>${n ? '一共记了 ' + n + ' 天' : '从今天开始记'}</span></div>
         ${mem}
       </div>`;
       return;
@@ -1040,12 +1047,12 @@
     box.innerHTML = `
       <div class="mirrorbook">
         <button class="mirrorcover" data-go="archive">
-          <div class="mc-top"><span>模拟档案 · 仅自己可见</span><span>${state.profile.height}</span></div>
+          <div class="mc-top"><span>版型档案</span><span>${state.profile.height}</span></div>
           <div class="mc-title">${state.profile.name}的<br>版型与颜色方向</div>
           <div class="mc-sub">肩线 · 腰线 · 长度 · 常穿色，按档案生成</div>
           <div class="mc-bottom">
             <span class="mc-dots"><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i></span>
-            <span class="mc-link">看模拟档案 ›</span>
+            <span class="mc-link">看档案 ›</span>
           </div>
         </button>
         <button class="mirrorrow" data-go="outfit">
@@ -1063,7 +1070,7 @@
         <button class="mirrorrow" data-go="body">
           <span class="mno">03</span>
           <span class="mbody"><b>身材与版型</b><span>围度默认收起 · 只给版型建议</span></span>
-          <span class="mmeta">仅自己可见</span><i class="chev"></i>
+          <i class="chev"></i>
         </button>
         <button class="mirrorrow" data-go="academy">
           <span class="mno">04</span>
@@ -1072,7 +1079,7 @@
         </button>
       </div>
       <button class="mirrorfoot" data-go="archive"><span>尺码与颜色档案</span><span>${filled} / 5 已填 · 常穿色与版型 ›</span></button>
-      <p class="boardhint" style="margin-top:10px">不用每天打卡。先穿好今天这套，下面四项按需要打开。</p>`;
+`;
   }
 
   const OUTFIT_BADGES = [
@@ -1998,13 +2005,13 @@
       <button class="feedmore" style="width:100%;margin-top:14px;background:transparent" data-act="moreFeed">今天先看这几套 · 内测期每天更新 6 套 ›</button>`;
 
     $('#squarePane').innerHTML = `
-      <div class="squarehead" style="margin-top:12px"><span class="sl">匿名 · 只聊衣服</span><button class="pubbtn" data-sheet="compose">＋ 发布</button></div>
+      <div class="squarehead" style="margin-top:12px"><span class="sl">最新</span><button class="pubbtn" data-sheet="compose">＋ 发布</button></div>
       <div class="sqcats">
         <button class="${state.sqCat === 'ask' ? 'on' : ''}" data-sqcat="ask">匿名声援</button>
         <button class="${state.sqCat === 'look' ? 'on' : ''}" data-sqcat="look">搭配灵感</button>
       </div>
       ${state.sqCat === 'ask' ? askView : lookView}
-      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11.5px">广场不做打分，也没有排行榜。只展示搭配思路；评论也只聊衣服，不评价身材。</p>`;
+      <p class="sub" style="margin-top:14px;color:var(--ink3);font-size:11.5px">看搭配思路，不看分数。评论只聊衣服。</p>`;
 
     ['buddy','square'].forEach(k => {
       const p = $('#' + k + 'Pane');
@@ -2197,7 +2204,7 @@
     const rv = $('#roleRowVal');
     if (rv) rv.textContent = roleOf().n;
     const p = state.profile;
-    $('#memberBadge').textContent = '内测版 · 功能预览 · 仅本机';
+    $('#memberBadge').textContent = '内测版 · 预览';
     const av = $('#meAvatar');
     paintAvatar(av, p);
     const skv = $('#skinRowVal');
@@ -3444,7 +3451,7 @@
       <div class="bottomdock" style="margin-top:20px">
         <button class="btn btn-primary" data-act="saveRecord">记下今天这套</button>
       </div>
-      <p class="vprivacy">只用来调整推荐和统计“穿回本”，不排名、不公开、不提醒你买新衣服。</p>
+      <p class="vprivacy">只影响下一次推荐。不公开，也不会提醒你买新衣服。</p>
     `);
     paintStars();
   }
