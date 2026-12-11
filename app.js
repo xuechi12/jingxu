@@ -2320,7 +2320,17 @@
     const p = $('#obPill'); if (!p) return;
     const vis = ob.done.length > 0 && !ob.finished && !ob.on && !['welcome','auth','quiz'].includes(state.route);
     p.hidden = !vis;
-    if (vis) $('#obPillNum').textContent = '上手 ' + Math.min(ob.done.length + 1, OB.length) + '/' + OB.length;
+    if (vis){
+      $('#obPillNum').textContent = '上手 ' + Math.min(ob.done.length + 1, OB.length) + '/' + OB.length;
+      /* 首页底部有输入条，药丸要抬到输入条上方，别压住「跟青梧说」 */
+      const hb = $('#v-home .homebar');
+      if (state.route === 'home' && hb && hb.offsetHeight){
+        const top = hb.getBoundingClientRect().top;
+        p.style.bottom = Math.max(96, Math.round(window.innerHeight - top + 10)) + 'px';
+      } else {
+        p.style.bottom = '';
+      }
+    }
   }
   function obStart(){
     ob.finished = false;
