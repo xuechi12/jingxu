@@ -325,14 +325,48 @@
   ];
 
   const find = id => ITEMS.find(x => x.id === id);
-  /* 皮肤：只改纸张底色 + 强调色，卡片保持米白，避免深色主题出现脏灰 */
+  /* 皮肤：一整套视觉语言 —— 纸纹、卡片形状、字体、分隔线、按钮形状都跟着变，
+     不只是换颜色。tex 是底色上的纹样，rad/btnr 是卡片和按钮的圆角，head 是标题的字体/字重/字距 */
   const SKINS = [
-    {id:'paper', n:'纸白', d:'默认。像一张没晒过的纸。', bg:'#F4F1E9', card:'#FAF8F2', ink:'#1B1A17', accent:'#7B3B33', soft:'#EFE3DC'},
-    {id:'sand',  n:'暖砂', d:'偏黄一点，适合晚上看。',     bg:'#EFE6D6', card:'#F9F4E9', ink:'#221E17', accent:'#8A5A2B', soft:'#F0E0C9'},
-    {id:'moss',  n:'苔绿', d:'很淡的绿，眼睛不累。',       bg:'#E6EAE0', card:'#F6F8F1', ink:'#1C231D', accent:'#435C4A', soft:'#DCE5D8'},
-    {id:'dusk',  n:'暮粉', d:'灰粉，不甜。',               bg:'#F0E4E1', card:'#FAF3F1', ink:'#241C1B', accent:'#8C4A47', soft:'#F2DEDA'}
+    {id:'paper', n:'素笺', d:'宣纸的细颗粒，双线的框，宋体标题。',
+     bg:'#F4F1E9', card:'#FAF8F2', ink:'#1B1A17', accent:'#7B3B33', soft:'#EFE3DC',
+     tex:'radial-gradient(rgba(27,26,23,.035) .55px, transparent .55px)', texSize:'3px 3px',
+     rad:'18px', btnr:'14px', head:['var(--serif)','400','.02em'], deco:'#7B3B33', rule:'rgba(27,26,23,.13)', bar:'rgba(244,241,233,.94)', tile:'#F2ECE1'},
+
+    {id:'sand',  n:'暖砂', d:'黄昏的光晕，大圆角，点线的分隔。',
+     bg:'#EFE6D6', card:'#FBF6EA', ink:'#221E17', accent:'#8A5A2B', soft:'#F0E0C9',
+     tex:'radial-gradient(130% 70% at 15% -10%, rgba(255,246,222,.95) 0%, rgba(255,246,222,0) 55%), radial-gradient(90% 60% at 100% 105%, rgba(196,160,110,.28) 0%, rgba(196,160,110,0) 60%)', texSize:'auto',
+     rad:'26px', btnr:'999px', head:['var(--sans)','600','-.02em'], deco:'#8A5A2B', bar:'rgba(239,230,214,.94)', tile:'#F5EBD8',
+     rule:'repeating-linear-gradient(90deg,rgba(34,30,23,.22) 0 3px,transparent 3px 7px)'},
+
+    {id:'moss',  n:'苔庭', d:'竖细纹，直角的方卡，字距拉开。',
+     bg:'#E6EAE0', card:'#F4F7EF', ink:'#1C231D', accent:'#3E5A46', soft:'#DAE3D6',
+     tex:'repeating-linear-gradient(90deg,rgba(40,60,45,.055) 0 1px,transparent 1px 9px)', texSize:'auto',
+     rad:'3px', btnr:'3px', head:['var(--serif)','400','.11em'], deco:'#3E5A46', rule:'rgba(28,35,29,.16)', bar:'rgba(230,234,224,.94)', tile:'#EDF1E7'},
+
+    {id:'dusk',  n:'暮粉', d:'磨砂玻璃的卡，金线的分隔，雾面。',
+     bg:'#F0E4E1', card:'#FBF3F1', ink:'#241C1B', accent:'#8C4A47', soft:'#F2DEDA',
+     tex:'linear-gradient(168deg,#FCF3F1 0%,#F3E3E4 46%,#EDDCE4 100%)', texSize:'auto',
+     rad:'24px', btnr:'20px', head:['var(--serif)','400','.03em'], deco:'#B08A4F', bar:'rgba(240,228,225,.92)', tile:'#F7E9E7',
+     rule:'linear-gradient(90deg,rgba(176,138,79,.55),rgba(176,138,79,.12))'},
+
+    {id:'indigo',n:'靛青', d:'横格纸，票据的虚线边，等宽的数字。',
+     bg:'#E9EBEF', card:'#F7F8FA', ink:'#1A2233', accent:'#2F4A6B', soft:'#DEE5EE',
+     tex:'repeating-linear-gradient(0deg,rgba(47,74,107,.07) 0 1px,transparent 1px 26px)', texSize:'auto',
+     rad:'8px', btnr:'6px', head:['var(--serif)','400','.01em'], deco:'#2F4A6B', rule:'rgba(26,34,51,.2)', bar:'rgba(233,235,239,.94)', tile:'#ECF0F6'}
   ];
-  function applySkin(id){
+  /* 换肤过场：一块和皮肤同色的幕，写上名字落下来再化开，算一点点仪式感 */
+  function skinCurtain(k){
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const d = document.createElement('div');
+    d.className = 'skveil';
+    d.style.backgroundColor = k.bg;
+    d.innerHTML = `<div><em>${k.n}</em><span>${k.d}</span></div>`;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+    setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 620); }, 820);
+  }
+  function applySkin(id, quiet){
     const k = SKINS.find(x => x.id === id) || SKINS[0];
     state.skin = k.id;
     const r = document.documentElement;
@@ -342,6 +376,18 @@
     r.style.setProperty('--ink', k.ink);
     r.style.setProperty('--accent', k.accent);
     r.style.setProperty('--accent-soft', k.soft);
+    r.style.setProperty('--tex', k.tex);
+    r.style.setProperty('--tex-size', k.texSize || 'auto');
+    r.style.setProperty('--rad', k.rad);
+    r.style.setProperty('--btnr', k.btnr);
+    r.style.setProperty('--head-font', k.head[0]);
+    r.style.setProperty('--head-w', k.head[1]);
+    r.style.setProperty('--head-ls', k.head[2]);
+    r.style.setProperty('--deco', k.deco);
+    r.style.setProperty('--rule', k.rule);
+    r.style.setProperty('--bar', k.bar);
+    r.style.setProperty('--tilebg', k.tile);
+    if (!quiet) skinCurtain(k);
   }
 
   const avatarDef = p => AVATARS.find(a => a.id === (p && p.avatar)) || AVATARS[0];
@@ -1703,17 +1749,30 @@
     } catch(err){ toast('这个浏览器不支持下载'); }
   }
 
+  /* 皮肤页：每套给一个真的小样 —— 纸纹、卡角、标题字体、按钮形状都是那套自己的，
+     不是一块色卡。点一下就换，换的时候有一次过场 */
   function renderSkin(){
     const box = $('#skinBody'); if (!box) return;
     box.innerHTML = `
       <div class="skinpick">
         ${SKINS.map(k => `<button class="skincard ${state.skin === k.id ? 'on' : ''}" data-act="pickSkin" data-s="${k.id}">
-          <span class="skinswatch"><i style="background:${k.bg}"></i><i style="background:${k.card}"></i><i style="background:${k.accent}"></i></span>
-          <b>${k.n}</b><em>${k.d}</em>
+          <span class="skprev" style="background-color:${k.bg};background-image:${k.tex};background-size:${k.texSize || 'auto'}">
+            <span class="skprev-card" style="background:${k.card};border-radius:${k.rad}">
+              <i style="background:${k.deco}"></i>
+              <b style="font-family:${k.head[0]};font-weight:${k.head[1]};letter-spacing:${k.head[2]}">今日</b>
+              <u style="background:${k.rule}"></u>
+              <u style="background:${k.rule};width:62%"></u>
+            </span>
+            <span class="skprev-btn" style="background:${k.ink};border-radius:${k.btnr}"></span>
+          </span>
+          <span class="skmeta">
+            <b>${k.n}</b><em>${k.d}</em>
+            ${state.skin === k.id ? '<span class="skon">正在用</span>' : ''}
+          </span>
         </button>`).join('')}
       </div>
       <div class="label">说明</div>
-      <p class="sub" style="margin-top:0;line-height:1.9">皮肤只改纸张底色和强调色，衣橱里的衣服、图片和水印都不变。会员权益里包含皮肤，内测期间全部开放，不用付费。</p>
+      <p class="sub" style="margin-top:0;line-height:1.9">皮肤换的不只是颜色：纸纹、卡片圆角、标题字体、分隔线的样子都跟着变。衣橱里的衣服照片、水印和你的数据一律不动。会员权益里包含皮肤，内测期间全部开放，不用付费。</p>
       <p class="vprivacy">换皮肤不会上传任何东西，选择存在这台设备上。</p>`;
   }
 
@@ -2984,7 +3043,6 @@
         applySkin(actEl.dataset.s);
         try { localStorage.setItem('jx_skin', state.skin); } catch(err){}
         renderSkin(); renderProfile();
-        toast(`换成「${SKINS.find(k => k.id === state.skin).n}」`);
         return;
       }
       if (a === 'exportYear'){
@@ -3900,7 +3958,7 @@
     const savedBirth = localStorage.getItem('jx_birth');
     if (savedBirth){ state.profile.birth = savedBirth; state.profile.age = ageFrom(savedBirth) || state.profile.age; }
     const savedSkin = localStorage.getItem('jx_skin');
-    if (savedSkin) applySkin(savedSkin);
+    applySkin(savedSkin || state.skin, true);
     const savedPhoto = localStorage.getItem('jx_avatar_photo');
     if (savedPhoto) state.profile.photo = savedPhoto;
     const savedAva = JSON.parse(localStorage.getItem('jx_avatar') || 'null');
