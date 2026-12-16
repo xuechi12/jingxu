@@ -2099,3 +2099,100 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 .mc-dots{gap:12px}
 /* 猫的墨迹比字轻，往左挪一点点，视觉上才和正文对齐 */
 .vipwall-head .pet{margin-left:-6px}
+/* ===== 12.16z12 · 狸奴会动了：会饿、会跟着你变好看 ===== */
+.pet{position:relative;display:inline-flex}
+.pet[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pet.big{width:96px;height:96px}
+.pet[role="button"]:active svg{transform:scale(.94)}
+.pet svg{transform-origin:50% 96%;transition:transform .18s var(--ease)}
+
+/* 尾巴：慢慢摆，饿的时候垂下去 */
+.ptail,.ptail2{transform-box:view-box;animation:ptail 5.2s ease-in-out infinite}
+.ptail{transform-origin:70px 92px}
+.ptail2{transform-origin:86px 96px;animation-duration:6.4s}
+@keyframes ptail{
+  0%,100%{transform:rotate(-3.5deg)}
+  50%{transform:rotate(4.5deg)}
+}
+/* 耳朵：隔一阵抖一下，别一直动 */
+.pear{transform-box:view-box;animation:pear 9.5s ease-in-out infinite}
+.pear:nth-of-type(2){animation-delay:-4.2s}
+.pear{transform-origin:53px 40px}
+@keyframes pear{
+  0%,92%,100%{transform:rotate(0)}
+  94%{transform:rotate(-5deg)}
+  96%{transform:rotate(3deg)}
+  98%{transform:rotate(0)}
+}
+/* 眼睛：默认闭着（安分），被摸 / 喂过才睁开一会儿 */
+.peyeo{opacity:0;transition:opacity .16s linear}
+.peyec{opacity:1;transition:opacity .16s linear}
+.pet.happy .peyeo{opacity:1}
+.pet.happy .peyec{opacity:0}
+.pet.happy .ptail{animation-duration:1.6s}
+.pet.happy svg{animation:ppop .48s var(--ease)}
+@keyframes ppop{
+  0%{transform:scale(1)}
+  38%{transform:scale(1.07) translateY(-3px)}
+  70%{transform:scale(.98)}
+  100%{transform:scale(1)}
+}
+/* 饿：身体收一点，尾巴垂下来，胡须也淡 */
+.pet.hungry .pbody{transform-box:view-box;transform-origin:53px 104px;transform:scale(.955,.975)}
+.pet.hungry .ptail{transform:rotate(9deg);animation-duration:8s}
+.pet.hungry .pwhisk{opacity:.5}
+.pet.hungry .pearin{opacity:.5}
+.pbadge{position:absolute;right:-2px;top:0;font-size:9px;font-style:normal;line-height:1;
+  padding:3px 5px;border-radius:999px;background:var(--accent);color:#fff;letter-spacing:.08em}
+/* 层级的装饰 */
+.pcushion{fill:var(--paper2);stroke:var(--line2)}
+.ptip{stroke:var(--paper);stroke-width:2.6;opacity:0}
+.pfelt .ptip{opacity:.9}
+.pfelt .pearin{fill:rgba(123,59,51,.10);stroke:none}
+.pbell{transform-box:view-box;transform-origin:53px 66px;animation:pbell 5.2s ease-in-out infinite}
+@keyframes pbell{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+
+/* 首页脚边：一个可点的按钮 + 一句提示，不弹窗 */
+.homefoot{align-items:flex-end;gap:8px;justify-content:flex-end;min-height:52px;padding:10px 2px 2px}
+.homefoot .pet{opacity:.46;transition:opacity .2s var(--ease)}
+.homefoot:active .pet,.homefoot:hover .pet{opacity:.9}
+.pfhint{font-size:11px;color:var(--ink3);letter-spacing:.04em;padding-bottom:6px}
+
+/* 我页那行：猫 + 状态，整行可点 */
+.mefoot{background:none;border:0;width:100%;color:var(--ink3);gap:4px}
+.mefoot em{font-style:normal;font-size:11px;color:var(--accent);letter-spacing:.04em}
+.mefoot .pet{opacity:.6}
+
+/* 狸奴的弹层 */
+.petsh{display:flex;gap:16px;align-items:center;margin-top:6px}
+.petsh .pet{color:var(--ink);opacity:.95;flex:none}
+.petsh-t h2{font-family:var(--serif);font-size:24px;margin:4px 0 2px;font-weight:400;letter-spacing:.06em}
+.petsh-t p{font-size:11.5px;line-height:1.7;color:var(--ink3);margin:0}
+.petnums{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 16px}
+.petnums span{background:var(--surface);padding:12px 12px;font-size:11px;color:var(--ink3);display:flex;align-items:baseline;gap:5px}
+.petnums b{font-family:var(--serif);font-size:17px;color:var(--ink);font-weight:400}
+.petbtns{display:flex;flex-direction:column;gap:8px}
+.petbtns button{padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);
+  font-family:var(--serif);font-size:14.5px;letter-spacing:.04em;color:var(--ink);transition:transform .12s var(--ease)}
+.petbtns button:first-child{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.petbtns button:active{transform:scale(.985)}
+.petbtns button[disabled]{color:var(--ink3);background:var(--bg2);border-color:var(--line);opacity:.7}
+@media (prefers-reduced-motion: reduce){
+  .ptail,.ptail2,.pear,.pbell{animation:none!important}
+}
+/* 四宫格改成“小标签在上、数在下”，比「24 亲近」好读 */
+.petnums span{display:block;padding:11px 13px}
+.petnums i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.04em;color:var(--ink3)}
+.petnums b{display:block;margin-top:3px;font-size:18px;line-height:1.2}
+.petbtns button[disabled]{border-color:var(--line2);background:var(--bg2);color:var(--ink3);opacity:1}
+/* 饿的时候整只猫淡下去、缩一点，缩略尺寸也分得出 */
+.pet.hungry{color:var(--ink3)}
+.pet.hungry .pbody{transform:scale(.93,.95) translateY(1px)}
+.homefoot .pet.hungry{opacity:.34}
+.pfhint{background:none;border:0;font-size:11px;color:var(--ink3);letter-spacing:.03em;
+  padding:6px 4px;border-bottom:1px solid var(--line2)}
+.pfhint:active{color:var(--accent)}
+.pcushion{fill:var(--paper2,#EFEAE0);stroke:var(--line2,#D8D2C4)}
+/* 用过的按钮：虚线框，不用靠“没边”来表达“不可用” */
+.petbtns button[disabled]{background:var(--surface);border:1px dashed var(--line2);color:var(--ink3)}
+.pbadge{right:-6px;top:-4px}

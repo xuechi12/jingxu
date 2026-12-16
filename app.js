@@ -34,41 +34,136 @@
     }
   } catch(e){}
 
-  /* ---------------- 狸奴 · 品牌里那只猫 ----------------
-     线描，只有一条酒红项圈。会呼吸、会眨眼，不卖萌、不弹窗。
-     位置：封面插画、空态、付费墙、会员页、手册页脚。 */
-  const PET_SIT = `
-    <path d="M70 104c16 0 25-9 25-20 0-7-4.5-11-10-11" stroke-width="2.6"/>
-    <path d="M43 68c-8 9-12 20-12 31 0 4 3 5 22 5s22-1 22-5c0-11-4-22-12-31" fill="var(--pet-fill,#F4F1E9)"/>
-    <circle cx="53" cy="45" r="20" fill="var(--pet-fill,#F4F1E9)"/>
-    <path d="M39.5 31.5 35 18l13.6 7.2"/>
-    <path d="M66.5 31.5 71 18 57.4 25.2"/>
-    <path class="peye" d="M45.6 45c1.3 1.7 3.5 1.7 4.8 0"/>
-    <path class="peye" d="M55.6 45c1.3 1.7 3.5 1.7 4.8 0"/>
-    <path d="M51.6 51.4l1.5 1.6 1.5-1.6"/>
-    <path d="M53.1 53v1.8c-.9 1.2-2.4 1.5-3.6.9M53.1 54.8c.9 1.2 2.4 1.5 3.6.9"/>
-    <path d="M31 48.5h-6.5M31.5 52.5l-6 2.4M75 48.5h6.5M74.5 52.5l6 2.4" stroke-opacity=".4"/>
-    <path d="M41.5 61.5c7.5 2.6 16 2.6 23.5 0" stroke="#7B3B33" stroke-width="1.8"/>
-    <circle cx="53.2" cy="64.6" r="1.9" fill="#7B3B33" stroke="none"/>`;
-  const PET_SLEEP = `
+  /* ---------------- 狸奴 · 会饿、也会跟着你变好看的那只猫 ----------------
+     线描，一条酒红项圈。五层模样由"你穿得怎么样"决定，饿不饿由"多久没照看"决定。
+     不推送、不催命：你不来，它只是缩在角落。 */
+  const PET_KEY = 'jx_pet';
+  const PET_TIERS = [
+    {n:'素猫', need:0,  d:'一条素项圈。什么都没添。'},
+    {n:'系铃', need:4,  d:'项圈上添了一颗小铃，走起来有声音。'},
+    {n:'点朱', need:10, d:'额上一点朱砂，是被人认真梳过毛的样子。'},
+    {n:'卷尾', need:20, d:'尾巴卷成一个钩，坐得比从前稳。'},
+    {n:'矜贵', need:36, d:'它有了自己的一块小垫子。'}
+  ];
+
+  function dayIdx(ts){
+    const d = new Date(ts); d.setHours(0,0,0,0);
+    return Math.round(d.getTime() / 86400000);
+  }
+  function petState(){
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(PET_KEY) || 'null'); } catch(e){}
+    if (!p || !p.born){ p = {born: Date.now(), fed: 0, comb: 0, last: Date.now(), care: 0}; savePet(p); }
+    if (!p.care) p.care = 0;
+    return p;
+  }
+  function savePet(p){ try { localStorage.setItem(PET_KEY, JSON.stringify(p)); } catch(e){} }
+
+  /* 连续记了几天：图鉴里最近一段没断的日子 */
+  function streakDays(){
+    const days = [...new Set(state.wears.map(w => w.d))].map(mdToDate).filter(Boolean)
+      .map(d => dayIdx(d.getTime())).sort((a,b) => b-a);
+    if (!days.length) return 0;
+    const today = dayIdx(Date.now());
+    let n = 0, cur = (days[0] === today || days[0] === today - 1) ? days[0] : null;
+    if (cur === null) return 0;
+    for (const d of days){ if (d === cur){ n++; cur--; } else if (d < cur) break; }
+    return n;
+  }
+  /* 模样：只看你打扮得怎么样。记的套数 + 连续天数加成 */
+  function petTier(){
+    const sets = state.wears.length;
+    const streak = streakDays();
+    const score = sets + Math.max(0, streak - 1) * 2;
+    let i = 0;
+    PET_TIERS.forEach((t, k) => { if (score >= t.need) i = k; });
+    return {i, score, sets, streak, n: PET_TIERS[i].n, d: PET_TIERS[i].d,
+            next: PET_TIERS[i + 1] || null};
+  }
+  /* 饿：按"上次喂"到今天的天数算。0 饱，1 还行，2–3 有点饿，4–6 饿，7+ 缩着 */
+  function petHunger(){
+    const p = petState();
+    const base = p.fed || dayIdx(p.born);
+    const days = Math.max(0, dayIdx(Date.now()) - base);
+    const careDays = Math.max(1, dayIdx(Date.now()) - dayIdx(p.born) + 1);
+    let mood = 'sat', line = '', hint = '';
+    if (days <= 0){ line = '今天吃过了，正趴着消食。'; }
+    else if (days === 1){ line = '昨天的饭，还没到点。'; }
+    else if (days <= 3){ mood = 'hungry'; line = `已经 ${days} 天没喂了，它蹲在碗边看你。`; hint = '它有点饿了'; }
+    else if (days <= 6){ mood = 'hungry'; line = `饿了 ${days} 天，叫声都轻了。`; hint = '它饿了'; }
+    else { mood = 'hungry'; line = `饿了 ${days} 天，缩在角落里，尾巴收着。`; hint = '饿了很久'; }
+    return {days, mood, line, hint, careDays};
+  }
+  function petAff(){ const p = petState(); return Math.min(100, Math.round(p.care * 4)); }
+  function petDays(){ const p = petState(); return Math.max(1, dayIdx(Date.now()) - dayIdx(p.born) + 1); }
+
+  /* 两只姿态的零件，装饰按层级往上叠 */
+  const PET_TAIL_LOW = `<path d="M70 104c16 0 25-9 25-20 0-7-4.5-11-10-11" stroke-width="2.6"/>`;
+  const PET_TAIL_CURL = `<path d="M70 104c17 1 27-6 27-17 0-8-6-13-13-12-5 .7-7.5 4-6.5 7.5" stroke-width="2.6"/>
+      <path d="M77.5 82.5c-1.5 2.6-.6 5.6 2 6.8" stroke-width="2.2"/>`;
+  const PET_SIT_BASE = `
+    <g class="ptail">__TAIL__</g>
+    <g class="pbody">
+      <path d="M43 68c-8 9-12 20-12 31 0 4 3 5 22 5s22-1 22-5c0-11-4-22-12-31" fill="var(--pet-fill,#F4F1E9)"/>
+      <g class="pear"><path d="M39.5 31.5 35 18l13.6 7.2" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M41 30 38.4 21.6l8 4.3"/></g>
+      <g class="pear"><path d="M66.5 31.5 71 18 57.4 25.2" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M65 30 67.6 21.6l-8 4.3"/></g>
+      <circle class="phead" cx="53" cy="45" r="20" fill="var(--pet-fill,#F4F1E9)"/>
+      <g class="peyec"><path d="M45.6 45c1.3 1.7 3.5 1.7 4.8 0"/><path d="M55.6 45c1.3 1.7 3.5 1.7 4.8 0"/></g>
+      <g class="peyeo"><ellipse cx="48" cy="45" rx="2.5" ry="3.1" fill="currentColor" stroke="none"/><ellipse cx="58" cy="45" rx="2.5" ry="3.1" fill="currentColor" stroke="none"/><circle cx="48.9" cy="43.9" r=".9" fill="var(--pet-fill,#F4F1E9)" stroke="none"/><circle cx="58.9" cy="43.9" r=".9" fill="var(--pet-fill,#F4F1E9)" stroke="none"/></g>
+      <path d="M51.6 51.4l1.5 1.6 1.5-1.6"/>
+      <path d="M53.1 53v1.8c-.9 1.2-2.4 1.5-3.6.9M53.1 54.8c.9 1.2 2.4 1.5 3.6.9"/>
+      <g class="pwhisk"><path d="M31 48.5h-6.5M31.5 52.5l-6 2.4M75 48.5h6.5M74.5 52.5l6 2.4" stroke-opacity=".4"/></g>
+      <path d="M41.5 61.5c7.5 2.6 16 2.6 23.5 0" stroke="#7B3B33" stroke-width="1.8"/>
+    </g>`;
+  const PET_SLEEP_BASE = `
     <ellipse cx="64" cy="84" rx="29" ry="20" fill="var(--pet-fill,#F4F1E9)"/>
-    <circle cx="38" cy="72" r="16" fill="var(--pet-fill,#F4F1E9)"/>
-    <path d="M26.5 61.5 23.5 49l11.5 6"/>
-    <path d="M48 61 51 49l-11 6"/>
-    <path class="peye" d="M32.5 71.5c1.2 1.6 3.2 1.6 4.4 0"/>
-    <path class="peye" d="M41.5 71.5c1.2 1.6 3.2 1.6 4.4 0"/>
-    <path d="M37 77.5l1.4 1.4 1.4-1.4"/>
-    <path d="M29 84c5.4 2.2 11 2.2 16 0" stroke="#7B3B33" stroke-width="1.7"/>
-    <path d="M86 96c8-2 13-7 12-13" stroke-width="2.6"/>`;
+    <g class="phead2">
+      <circle cx="38" cy="72" r="16" fill="var(--pet-fill,#F4F1E9)"/>
+      <path d="M26.5 61.5 23.5 49l11.5 6"/>
+      <path d="M48 61 51 49l-11 6"/>
+      <path d="M32.5 71.5c1.2 1.6 3.2 1.6 4.4 0"/>
+      <path d="M41.5 71.5c1.2 1.6 3.2 1.6 4.4 0"/>
+      <path d="M37 77.5l1.4 1.4 1.4-1.4"/>
+      <path d="M29 84c5.4 2.2 11 2.2 16 0" stroke="#7B3B33" stroke-width="1.7"/>
+    </g>
+    <path class="ptail2" d="M86 96c8-2 13-7 12-13" stroke-width="2.6"/>`;
+
+  /* 装饰：铃 → 朱砂 → 踏雪 → 垫子 */
+  function petDeco(tier){
+    const d = [];
+    if (tier >= 1) d.push(`<circle class="pbell" cx="53.2" cy="68" r="3.1" fill="#7B3B33" stroke="none"/><path d="M53.2 66.8v1.2" stroke="#F4F1E9" stroke-width=".8"/>`);
+    if (tier >= 2) d.push(`<circle class="pdot" cx="53" cy="33" r="2.2" fill="#7B3B33" stroke="none"/>`);
+    return d.join('');
+  }
+
+  function petInner(mood, tier){
+    if (mood === 'sleep'){
+      return `${tier >= 4 ? `<rect class="pcushion" x="22" y="94" width="80" height="14" rx="7"/>` : ''}${PET_SLEEP_BASE}` +
+        `${tier >= 1 ? `<circle class="pbell" cx="37" cy="86.4" r="2.4" fill="#7B3B33" stroke="none"/>` : ''}`;
+    }
+    const sit = PET_SIT_BASE.replace('__TAIL__', tier >= 3 ? PET_TAIL_CURL : PET_TAIL_LOW);
+    return `${tier >= 4 ? `<rect class="pcushion" x="20" y="97" width="68" height="15" rx="7.5"/>` : ''}${sit}${petDeco(tier)}`;
+  }
+
+  function petSvg(mood, cls, opt){
+    const o = opt || {};
+    const tier = (o.tier == null) ? petTier().i : o.tier;
+    const sleepy = mood === 'sleep';
+    const hungry = mood === 'hungry' && !sleepy;
+    const extra = (tier >= 3) ? ' pfelt' : '';
+    const svg = petInner(sleepy ? 'sleep' : 'sit', tier);
+    const k = ['pet', cls || '', sleepy ? 'asleep' : '', hungry ? 'hungry' : '', extra].filter(Boolean).join(' ');
+    return `<span class="${k}"${o.tap ? ' data-act="petSheet" role="button" tabindex="0" aria-label="狸奴"' : ' aria-hidden="true"'}>` +
+      `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>` +
+      (hungry && o.badge ? `<i class="pbadge">饿</i>` : '') + `</span>`;
+  }
+
   /* 页面里写死的 <svg data-pet="sit|sleep"> 占位，进站时统一填成狸奴 */
   function paintPets(root){
     (root || document).querySelectorAll('[data-pet]').forEach(svg => {
       if (svg.innerHTML.trim()) return;
-      svg.innerHTML = (svg.dataset.pet === 'sleep') ? PET_SLEEP : PET_SIT;
+      svg.innerHTML = petInner(svg.dataset.pet === 'sleep' ? 'sleep' : 'sit', petTier().i);
     });
-  }
-  function petSvg(mood, cls){
-    return `<span class="pet ${cls||''}" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${mood === 'sleep' ? PET_SLEEP : PET_SIT}</svg></span>`;
   }
 
   const LOOKS = [
@@ -1069,6 +1164,22 @@
     const qs = ['今天穿什么', '要见客户', '有点冷', '穿完了'];
     box.innerHTML = qs.map(q => `<button data-act="chatPick" data-q="${q}">${q}</button>`).join('');
   }
+  /* 脚边那只猫：饿不饿、好不好看，都在这一个按钮里 */
+  function renderPetHome(){
+    const box = $('#homeFoot');
+    const h = petHunger(), t = petTier();
+    if (box){
+      box.innerHTML = petSvg(h.mood, 'md', {tap: true, tier: t.i}) +
+        (h.hint ? `<button class="pfhint" data-act="petSheet">${h.hint}</button>` : '');
+    }
+    const me = $('#mePet');
+    if (me){
+      me.innerHTML = petSvg(h.mood === 'hungry' ? 'hungry' : 'sleep', 'sm', {tier: t.i}) +
+        `<b>狸奴</b><span>${t.n} · 亲近 ${petAff()} · 第 ${petDays()} 天</span>` +
+        (h.hint ? `<em>${h.hint}</em>` : '');
+    }
+  }
+
   function renderHomeRoles(){
     const box = $('#homeRoles'); if (!box) return;
     const cur = roleOf();
@@ -1131,6 +1242,7 @@
     const gb = $('#homeGuest'); if (gb) gb.hidden = !isGuest();
     const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.some(m => m.who === 'me'));
     renderHomeRoles();
+    renderPetHome();
     renderChat();
     renderChatChips();
     renderHomeToday();
@@ -2818,6 +2930,7 @@
   }
 
   function renderMe(){
+    renderPetHome();
     const rv = $('#roleRowVal');
     if (rv) rv.textContent = roleOf().n;
     const p = state.profile;
@@ -3960,6 +4073,57 @@
   function closeSheet(){
     sheet.classList.remove('on');
     scrim.classList.remove('on');
+  }
+
+  /* ---------------- 狸奴的日常：一天一次，够了 ----------------
+     没有推送、没有掉血、没有「再不回来它就死」。饿只是它缩着。 */
+  function petSheet(){
+    const h = petHunger(), t = petTier(), p = petState();
+    const today = dayIdx(Date.now());
+    const fedToday = (p.fed || 0) >= today;
+    const combedToday = (p.comb || 0) >= today;
+    const satToday = (p.sat || 0) >= today;
+    openSheet(`
+      <div class="petsh">
+        ${petSvg(h.mood === 'hungry' ? 'hungry' : 'sit', 'big', {tier: t.i, badge: true})}
+        <div class="petsh-t">
+          <div class="eyebrow" style="margin:0">狸奴</div>
+          <h2>${t.n}</h2>
+          <p>${t.d}</p>
+        </div>
+      </div>
+      <p class="sub" style="margin-top:14px">${h.line}</p>
+      <div class="petnums">
+        <span><i>亲近</i><b>${petAff()}</b></span>
+        <span><i>陪你</i><b>${petDays()} 天</b></span>
+        <span><i>你记的</i><b>${t.sets} 套</b></span>
+        ${t.next ? `<span><i>再到「${t.next.n}」</i><b>差 ${Math.max(0, t.next.need - t.score)}</b></span>` : `<span><i>下一级</i><b>没有了</b></span>`}
+      </div>
+      <div class="petbtns">
+        <button data-act="petFeed"${fedToday ? ' disabled' : ''}>${fedToday ? '今天喂过了' : '喂一条小鱼干'}</button>
+        <button data-act="petComb"${combedToday ? ' disabled' : ''}>${combedToday ? '今天梳过了' : '梳一次毛'}</button>
+        <button data-act="petSat"${satToday ? ' disabled' : ''}>${satToday ? '今天陪过了' : '陪它坐一会'}</button>
+      </div>
+      <p class="vprivacy">一天一次就够。它不会饿死，也不会催你——你久不来，它只是缩在角落。<br>它好不好看，看的是你有没有在穿、有没有记：套数和连续天数，就这些。</p>
+    `);
+  }
+  function petDo(kind){
+    const p = petState();
+    const today = dayIdx(Date.now());
+    const key = kind === 'feed' ? 'fed' : kind === 'comb' ? 'comb' : 'sat';
+    if ((p[key] || 0) >= today){ toast('今天已经做过了'); return; }
+    p[key] = today; p.care = (p.care || 0) + 1; p.last = Date.now();
+    savePet(p);
+    const said = kind === 'feed' ? '吃完了。它舔了舔爪子，把下巴搁在你手背上。'
+      : kind === 'comb' ? '梳下来一小团毛。它尾巴翘起来，绕着你转半圈。'
+      : '它靠着你坐了一会，没出声。';
+    /* 先重画（弹层会被整段替换），再让猫睁眼、再提示，顺序反了就都看不见 */
+    renderPetHome(); renderMe(); petSheet();
+    document.querySelectorAll('.pet').forEach(el => {
+      el.classList.add('happy');
+      setTimeout(() => el.classList.remove('happy'), 2600);
+    });
+    toast(said);
   }
 
   function sheetLook(){
@@ -5881,9 +6045,14 @@
       return;
     }
 
+    if (a === 'petSheet'){ petSheet(); return; }
+    if (a === 'petFeed'){ petDo('feed'); return; }
+    if (a === 'petComb'){ petDo('comb'); return; }
+    if (a === 'petSat'){ petDo('sat'); return; }
+
     if (a === 'reset'){
       try {
-        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar','jx_city','jx_birth'].forEach(k => localStorage.removeItem(k));
+        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar','jx_city','jx_birth','jx_pet','jx_items','jx_wears'].forEach(k => localStorage.removeItem(k));
       } catch(err){}
       location.reload();
       return;

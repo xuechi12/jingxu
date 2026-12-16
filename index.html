@@ -15,8 +15,8 @@
 <meta property="og:type" content="website">
 <!-- 首屏先把底色和状态栏钉住：网慢时不会白闪一下，也不会让图标先变大再缩回去 -->
 <style>html,body{background:#F4F1E9;margin:0}.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.statusbar .right{display:flex;align-items:center;gap:5px}.sbi{width:16px;height:11px;display:block}</style>
-<link rel="stylesheet" href="styles.css?v=48">
-<link rel="stylesheet" href="assets.css?v=48">
+<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="assets.css?v=49">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -303,7 +303,7 @@
         <div class="chat" id="chat"></div>
         <div id="homeToday"></div>
         <div id="homeAside"></div>
-        <div class="homefoot" id="homeFoot"><span class="pet sm" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sit"></svg></span></div>
+        <div class="homefoot" id="homeFoot"></div>
       </div>
 
       <div class="homebar">
@@ -578,11 +578,7 @@
       </div>
       <button class="btn-text" style="margin:26px auto 8px;display:block" data-act="reset">重置内测数据</button>
 
-      <div class="mefoot">
-        <span class="pet sm" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sleep"></svg></span>
-        <b>狸奴</b>
-        <span>镜叙里那只猫 · 资料只在这台设备</span>
-      </div>
+      <button class="mefoot" id="mePet" data-act="petSheet"></button>
     </section>
 
     <!-- 10 atlas -->
@@ -730,10 +726,10 @@
 </div>
 </div>
 
-<script src="app.js?v=48"></script>
+<script src="app.js?v=49"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=48").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=49").catch(() => {}));
 }
 </script>
 </body>
