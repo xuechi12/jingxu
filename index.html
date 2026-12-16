@@ -13,8 +13,8 @@
 <meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
 <meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=44">
-<link rel="stylesheet" href="assets.css?v=44">
+<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="assets.css?v=45">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -140,7 +140,7 @@
         <div class="rule"><b>02</b><h3>不评价长相和身材</h3><p>没有打分，不说「你不适合」。只谈今天这一身、这个场合，以及它为什么合适。</p></div>
         <div class="rule"><b>03</b><h3>不排名，不公开</h3><p>衣橱只有你能看。广场发帖默认匿名，没有榜、没有热门、没有「谁穿得更好」。</p></div>
         <div class="rule"><b>04</b><h3>不催你记</h3><p>没有连续天数，没有断签提醒，也不会在半夜推「你今天还没打开」。想起来再记，记一天也算。</p></div>
-        <div class="rule"><b>05</b><h3>不变现你的数据</h3><p>没有广告定向，不把衣橱卖给品牌，不要求注册才能用。全部功能免费，收费只和「想不想拥有它」有关。</p></div>
+        <div class="rule"><b>05</b><h3>不变现你的数据</h3><p>没有广告定向，不把衣橱卖给品牌，不要求注册才能用。免费版能一直用，会员是给「装不下、想翻回去」的人。</p></div>
       </div>
       <div class="bottomdock">
         <button class="btn btn-primary" data-go="guide2">下一步</button>
@@ -212,7 +212,7 @@
       <div style="margin-top:18px">
         <div class="rule"><b>01</b><h3>只存在这台手机</h3><p>衣橱、照片、记录都在本机浏览器里，我们看不到。不登录也能先逛，登录只是把记录认下来、把引导接着走完。换手机、清缓存，就一起没了。</p></div>
         <div class="rule"><b>02</b><h3>换手机用备份码</h3><p>「我 → 备份与恢复」生成一串 JX1. 开头的字，复制到新手机粘贴即可。它是编码，不是加密，别发到公开地方。恢复会覆盖当前数据。</p></div>
-        <div class="rule"><b>03</b><h3>导出永远免费</h3><p>图鉴、年度穿搭 CSV、分享卡、衣橱出口年度图，都不收费、不锁功能，也不需要会员。</p></div>
+        <div class="rule"><b>03</b><h3>备份码永远免费</h3><p>把数据搬走是你的权利，不收钱：备份码随时生成、随时恢复。要 CSV / JSON 文件是会员，但离开这栋房子的路一直是通的。</p></div>
         <div class="rule"><b>04</b><h3>衣服可以放走</h3><p>「我 → 衣橱出口」标记捐 / 改 / 转 / 收。这里只记一笔，去哪、给谁，都由你定；不问地址，也不代收。</p></div>
         <div class="rule"><b>05</b><h3>想全删，就全删</h3><p>清掉浏览器数据，等于把这个衣橱整个删掉。没有「注销账号」这一步——因为本来就没有账号。</p></div>
       </div>
@@ -515,7 +515,7 @@
         </div>
         <button class="minilink" data-go="profile">编辑资料</button>
       </div>
-      <button class="badge" id="memberBadge">内测版 · 预览</button>
+      <button class="badge" id="memberBadge">免费版</button>
 
       <div class="label" style="margin-top:22px">记录</div>
       <div class="rows">
@@ -528,9 +528,9 @@
       <div class="label">设置</div>
       <div class="rows">
         <button class="row" data-act="roleSheet"><span class="rl">我的身份</span><span class="rr"><span id="roleRowVal">公主</span> <i class="chev"></i></span></button>
-        <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr" id="memberRowVal">免费可用 <i class="chev"></i></span></button>
+        <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr" id="memberRowVal">免费版 · 30 件 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
-        <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 免费 <i class="chev"></i></span></button>
+        <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 会员 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
       </div>
@@ -569,23 +569,37 @@
     <section class="view" id="v-member">
       <button class="back" data-back>‹ 返回</button>
       <div class="eyebrow" style="margin-top:18px">会员</div>
-      <h1>工具免费<br>付费是自愿的</h1>
-      <p class="sub">建衣橱、每天一套、换皮肤、导出数据、生成分享卡，全部免费，不锁功能。收费只有一个理由：你想让这个是你的。</p>
-      <div class="pricenote"><b>内测期 · 全功能免费</b><span>不需要付款，也不需要注册。下面的标价是正式上线后的价格，现在一律不收，也不自动续费。</span></div>
-      <div id="plans">
-        <button class="plan" data-plan="免费"><div><div class="pname">免费</div><div class="pdesc">全部功能 · 无限衣橱 · 导出 · 分享卡</div></div><div class="pprice">0<small>元</small></div></button>
-        <button class="plan" data-plan="租用"><div><div class="pname">租用 · 一季</div><div class="pdesc">19 元 / 3 个月 · 不自动续费</div></div><div class="pprice">19<small>元</small></div></button>
-        <button class="plan on" data-plan="早鸟买断"><div><div class="pname">早鸟买断</div><div class="pdesc">一次付清 · 永久 · 内测期不收款</div></div><div class="pprice">39<small>元</small></div></button>
-        <button class="plan" data-plan="正式买断"><div><div class="pname">正式买断</div><div class="pdesc">正式上线后的价格</div></div><div class="pprice">99<small>元</small></div></button>
+      <h1>¥99 一年<br>不自动续费</h1>
+      <p class="sub">免费版可以一直用：每天记一套、衣橱装 30 件、看近 30 天的图鉴。会员解决的是装不下和翻不回去。</p>
+      <div id="vipStatus"></div>
+
+      <div class="label">会员里有什么</div>
+      <div class="viplist" id="vipBene">
+        <li>衣橱不限件数<em>免费 30 件</em></li>
+        <li>图鉴看全部历史<em>免费只看近 30 天</em></li>
+        <li>你这一年：记了多少套、最常穿哪几件、闲置共值多少</li>
+        <li>8 枚徽章全开<em>免费 4 枚</em></li>
+        <li>导出 CSV / JSON<em>备份码永远免费</em></li>
       </div>
+
+      <div class="label">你这一年</div>
+      <div id="vipReport"></div>
+
+      <div class="label">有码了，在这里输</div>
+      <div class="vipcode">
+        <input id="vipCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="JX-XXXX-XXXX" aria-label="会员解锁码">
+        <button class="btn btn-primary" data-act="unlockVip">解锁</button>
+      </div>
+      <p class="sub" style="font-size:11.5px;color:var(--ink3);margin-top:8px">付款后你会拿到一串 JX 开头的码。输进去就开通一年，只在这台设备上生效，换手机请先用备份码搬数据。</p>
+
       <div class="bene" style="margin-top:20px">
-        <li>不做按月订阅，不做自动续费</li>
-        <li>不锁功能：不付钱也能每天用</li>
-        <li>数据导出永远免费，不算任何权益</li>
-        <li>付费只是买一句"这是我的"，和后面所有新版本</li>
+        <li>按年卖，不按月，不自动续费，不会哪天悄悄扣钱</li>
+        <li>不付钱也能用：衣橱装 30 件，每天都能量、能记</li>
+        <li>备份码永远免费——数据搬走是你本来就该有的权利</li>
+        <li>这段期间的钱只用来把这套东西做下去</li>
         <li>不满意随时退，不用讲理由</li>
       </div>
-      <div class="bottomdock"><button class="btn btn-primary" data-act="subscribe">内测期先不用付</button></div>
+      <div class="bottomdock"><button class="btn btn-primary" data-act="buyVip">¥99 / 年 · 怎么买</button></div>
     </section>
 
     <!-- 12 privacy -->
@@ -685,10 +699,10 @@
 </div>
 </div>
 
-<script src="app.js?v=44"></script>
+<script src="app.js?v=45"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=44").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=45").catch(() => {}));
 }
 </script>
 </body>

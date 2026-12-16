@@ -22,6 +22,18 @@
     {id:'hat',n:'黑色羊毛贝雷帽',short:'黑贝雷',cat:'帽子',slot:'hat',worn:2,last:'11.20',price:260,sub:'贝雷帽',color:'黑',tag:'闲置',img:'g2',cell:[2,0]}
   ];
 
+  /* 衣橱存本机：第一次进来看到的是示例，之后以你自己的为准 */
+  function saveItems(){
+    try { localStorage.setItem('jx_items', JSON.stringify(ITEMS)); } catch(e){}
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem('jx_items') || 'null');
+    if (Array.isArray(saved) && saved.length){
+      ITEMS.length = 0;
+      saved.forEach(x => ITEMS.push(x));
+    }
+  } catch(e){}
+
   const LOOKS = [
     {id:'A',no:'271',temp:'22° · 通勤',pieces:['knit','trousers','flats','bag'],
      whys:['一件针织够暖','灰和棕不打架','不用熨'],
@@ -403,13 +415,14 @@
     const src = avatarImg(p);
     return `<span class="${cls}" style="background:#ECE7DC url('${src}') center/cover no-repeat;${style||''}"></span>`;
   }
-  const bg = it => `background-image:var(--t-${it.imgId || it.id})`;
-  const cg = it => `background-image:var(--c-${it.imgId || it.id})`;
+  const bg = it => it ? `background-image:var(--t-${it.imgId || it.id})` : '';
+  const cg = it => it ? `background-image:var(--c-${it.imgId || it.id})` : '';
   const hairImg = i => 'hair-' + String(Number(i) + 1).padStart(2, '0');
   const makeupImg = i => Number(i) < 3 ? 'mk' + (Number(i) + 1) : 'makeup-' + String(Number(i) + 1).padStart(2, '0');
 
   function tile(it, cls, cut){
-    const image = cut ? `background-image:var(--c-${it.imgId || it.id})` : bg(it);
+    if (!it) return `<div class="tile ${cls||''}" style="background:var(--bg2)"></div>`;
+    const image = cut ? cg(it) : bg(it);
     return `<div class="tile ${cls||''} ${cut?'cut':''}" style="${image}"></div>`;
   }
 
@@ -447,6 +460,7 @@
     if (route === 'wardrobe') renderWardrobe();
     if (route === 'mutual') renderMutual();
     if (route === 'me') renderMe();
+    if (route === 'member') renderMember();
     if (route === 'weekly') renderWeekly();
     if (route === 'builder') renderBuilder();
     if (route === 'lookcard') renderLookCard();
@@ -1212,8 +1226,8 @@
     clay:   {ring:['#EFD3B6','#C08B5F','#8E5F3B'], face:['#FBF2E7','#EBDBc9'], ink:'#7A4E30', rib:['#EFE1D3','#D9C3AC'], line:'#8E5F3B'},
     locked: {ring:['#E3E1DA','#BDbab2','#939087'], face:['#F4F3EE','#E7E5DE'], ink:'#8C8880', rib:['#EDEBE5','#DFDDD6'], line:'#B4B1A8'}
   };
-  function badgeSVG(b, i){
-    const t = BTONE[b.done ? (b.tone || 'brass') : 'locked'];
+  function badgeSVG(b, i, forceLock){
+    const t = BTONE[(b.done && !forceLock) ? (b.tone || 'brass') : 'locked'];
     const id = 'bd' + i;
     let ticks = '';
     for (let k = 0; k < 60; k++){
@@ -1270,15 +1284,18 @@
         <div><b>0</b><span>件新买</span></div>
       </div>
       <div class="honorgrid">
-        ${badges.map((b, i) => `
-          <div class="honorcard ${b.done ? '' : 'locked'}">
-            ${b.done ? '' : '<span class="hlock">未解锁</span>'}
-            <button class="medalbtn" data-act="badgeSheet" data-i="${i}" aria-label="${b.n}">${badgeSVG(b, i)}</button>
+        ${badges.map((b, i) => {
+          const vipLocked = !isVip() && i >= 4;
+          return `
+          <div class="honorcard ${(b.done && !vipLocked) ? '' : 'locked'} ${vipLocked ? 'vipwall' : ''}">
+            ${vipLocked ? '<span class="hlock vip">会员</span>' : (b.done ? '' : '<span class="hlock">未解锁</span>')}
+            <button class="medalbtn" data-act="badgeSheet" data-i="${i}" aria-label="${b.n}">${badgeSVG(b, i, vipLocked)}</button>
             <b class="hname">${b.n}</b>
-            <span class="hnote">${b.note}</span>
-          </div>`).join('')}
+            <span class="hnote">${vipLocked ? '会员可见' : b.note}</span>
+          </div>`;
+        }).join('')}
       </div>
-      <p class="honornote">徽章只来自你穿过的搭配，不来自购买、打卡或连续登录。没有新衣服，也能把已有的穿出很多套。</p>`;
+      <p class="honornote">徽章只来自你穿过的搭配，不来自购买、打卡或连续登录。没有新衣服，也能把已有的穿出很多套。${isVip() ? '' : '免费版开 4 枚，其余在会员里。'}</p>`;
   }
 
   const BOARD_MAX = 6;
@@ -2051,8 +2068,8 @@
 
   function feedCover(f){
     if (!f.pieces) return `<div class="feedimg" style="background-image:var(--i${f.look})"></div>`;
-    const ids = feedPieces(f).slice(0,4);
-    const extra = feedPieces(f).length - ids.length;
+    const ids = feedPieces(f).filter(id => find(id)).slice(0,4);
+    const extra = feedPieces(f).filter(id => find(id)).length - ids.length;
     return `<div class="feedgallery">${ids.map((id, i) => `<div class="fg ${ids.length === 3 && i === 2 ? 'wide' : ''}" style="${bg(find(id))}"></div>`).join('')}${extra > 0 ? `<span class="fgcount">+${extra}</span>` : ''}</div>`;
   }
 
@@ -2250,6 +2267,48 @@
   }
   function isMember(){
     try { return localStorage.getItem('jx_auth') === 'member'; } catch(e){ return false; }
+  }
+
+  /* ---------------- 会员 · 本地解锁码 ----------------
+     没有后端、没有支付通道，只能靠一次性解锁码：
+     码里自带校验位，随手乱敲过不了；但截给别人用是防不住的，这点别对用户吹。
+     JX + 4 位序号 + 4 位校验（序号与校验都由同一套 FNV-1a 算出） */
+  const FREE_LIMIT = 30;
+  const VIP_YEAR = 365 * 86400000;
+  function jxHash(s){
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function jxCheck(serial){
+    const h = jxHash('jingxu-2026-' + serial).toString(36).toUpperCase();
+    return h.slice(-4).padStart(4, '0');
+  }
+  function jxVerify(code){
+    const c = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!/^JX[0-9A-Z]{8}$/.test(c)) return false;
+    return jxCheck(c.slice(2, 6)) === c.slice(6);
+  }
+  function vipState(){
+    try {
+      const s = JSON.parse(localStorage.getItem('jx_vip') || 'null');
+      if (!s || !s.ok) return null;
+      if (s.until && Date.now() > s.until) return null;
+      return s;
+    } catch(e){ return null; }
+  }
+  function isVip(){ return !!vipState(); }
+  function vipUntilText(){
+    const s = vipState();
+    if (!s || !s.until) return '';
+    const d = new Date(s.until);
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function unlockVip(raw){
+    if (!jxVerify(raw)) return false;
+    const code = String(raw).toUpperCase().replace(/[^0-9A-Z]/g, '');
+    try { localStorage.setItem('jx_vip', JSON.stringify({ ok:true, code, until: Date.now() + VIP_YEAR })); } catch(e){}
+    return true;
   }
   let codeTimer = null;
   function renderAuth(){
@@ -2652,11 +2711,53 @@
   }
 
   /* ---------------- me ---------------- */
+  /* ---------------- member ---------------- */
+  function memberReport(){
+    const ws = Array.isArray(state.wears) ? state.wears : [];
+    const per = {};
+    ws.forEach(w => (w.pieces || []).forEach(id => { per[id] = (per[id] || 0) + 1; }));
+    const top = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
+    const topItem = top ? find(top[0]) : null;
+    const idle = ITEMS.filter(it => it.tag === '闲置');
+    return {
+      sets: ws.length + (state.userLooks || []).length,
+      days: new Set(ws.map(w => w.d)).size,
+      used: Object.keys(per).length,
+      wardrobe: ITEMS.length,
+      topName: topItem ? topItem.n : '',
+      topN: top ? top[1] : 0,
+      idleN: idle.length,
+      idleVal: idle.reduce((n, it) => n + (Number(it.price) || 0), 0)
+    };
+  }
+
+  function renderMember(){
+    const vip = isVip();
+    const st = $('#vipStatus');
+    if (st) st.innerHTML = vip
+      ? `<div class="vipon"><b>已开通</b><span>有效期到 ${vipUntilText()}</span></div>`
+      : `<div class="vipoff"><b>未开通</b><span>免费版：衣橱 30 件 · 图鉴近 30 天 · 4 枚徽章</span></div>`;
+    const r = memberReport();
+    const box = $('#vipReport');
+    if (box){
+      const cell = (v, k) => `<div class="vrrow"><b>${vip ? v : '—'}</b><span>${k}</span></div>`;
+      const cells = cell(r.sets, '套记录') + cell(r.days, '天记过')
+        + cell(`${r.used} / ${r.wardrobe}`, '件上过身') + cell(r.idleN, '件闲置');
+      const line = vip
+        ? (r.topName ? `最常穿的还是 ${r.topName}，一年上身 ${r.topN} 次。闲置的 ${r.idleN} 件，当初一共花了 ¥${r.idleVal}。` : '还没有穿过的记录，记一套就能算了。')
+        : '最常穿的是哪一件、闲置那几件值多少钱——会员里才显示。';
+      box.innerHTML = `<div class="vipreport grid2">${cells}</div>
+        <p class="vpline">${line}</p>
+        <p class="sub" style="font-size:11px;color:var(--ink3)">${vip ? '全部由本机记录现算，没有估算，也没有编造。' : '这四个数一直存在你手机上。输入解锁码后立刻显示，不用重新录。'}</p>`;
+    }
+  }
+
   function renderMe(){
     const rv = $('#roleRowVal');
     if (rv) rv.textContent = roleOf().n;
     const p = state.profile;
-    $('#memberBadge').textContent = '内测版 · 预览';
+    if ($('#memberBadge')) $('#memberBadge').textContent = isVip() ? '会员' : '免费版';
+    if ($('#memberRowVal')) $('#memberRowVal').innerHTML = (isVip() ? `会员 · 到 ${vipUntilText()}` : '免费版 · 30 件') + ' <i class="chev"></i>';
     const av = $('#meAvatar');
     paintAvatar(av, p);
     const skv = $('#skinRowVal');
@@ -2836,6 +2937,7 @@
   /* 导出只导真实存在的东西：本机记过的每一套 + 自己的单品表。
      没有记录就导出空表，不塞三条示例冒充历史。 */
   function exportYearData(){
+    if (!isVip()){ sheetVip('导出是会员权益'); return; }
     const rows = [['日期','件数','单品','穿着感受','来源']];
     (state.wears || []).forEach(w => {
       rows.push([w.d, String((w.pieces || []).length),
@@ -2852,6 +2954,7 @@
   }
 
   function exportAllData(){
+    if (!isVip()){ sheetVip('导出是会员权益'); return; }
     const items = [['名称','类别','颜色','穿着次数','最近一次','状态']].concat(
       ITEMS.map(it => [it.n, it.cat, it.color, String(it.worn), it.last, it.tag])
     );
@@ -3017,7 +3120,8 @@
      备份码是一串文字，粘进备忘录即可；不带头像照片（体积太大）。
      刻意不做账号：注册要手机号、要服务器、要处理个人信息，这些都超出了这个站该背的东西。 */
   const BK_PREFIX = 'JX1.';
-  const BK_SKIP = ['jx_avatar_photo'];
+  /* 备份码不带会员状态：码是发给人、不发给整台手机的 */
+  const BK_SKIP = ['jx_avatar_photo', 'jx_vip'];
   function bkSnapshot(){
     const d = {};
     Object.keys(localStorage).forEach(k => {
@@ -3380,7 +3484,7 @@
         </button>`).join('')}
       </div>
       <div class="label">说明</div>
-      <p class="sub" style="margin-top:0;line-height:1.9">皮肤换的不只是颜色：纸纹、卡片圆角、标题字体、分隔线的样子都跟着变。衣橱里的衣服照片、水印和你的数据一律不动。会员权益里包含皮肤，内测期间全部开放，不用付费。</p>
+      <p class="sub" style="margin-top:0;line-height:1.9">皮肤换的不只是颜色：纸纹、卡片圆角、标题字体、分隔线的样子都跟着变。衣橱里的衣服照片、水印和你的数据一律不动。皮肤一直免费，不进会员。</p>
       <p class="vprivacy">换皮肤不会上传任何东西，选择存在这台设备上。</p>`;
   }
 
@@ -3496,14 +3600,28 @@
       date: w.d, pieces: w.pieces || [], own: false
     }))).sort((a, b) => (mdToDate(b.date) || 0) - (mdToDate(a.date) || 0));
 
+    /* 免费版只看近 30 天：数据不删，只是不给你翻更早的 */
+    const cutoff = Date.now() - 30 * 86400000;
+    const shown = isVip() ? looks : looks.filter(l => {
+      const d = mdToDate(l.date);
+      return d && d.getTime() >= cutoff;
+    });
+    const hiddenN = looks.length - shown.length;
+
     if (!looks.length){
       grid.innerHTML = `
         <div class="acard" style="grid-column:1 / -1;border:1px dashed var(--line);border-radius:16px;padding:22px 18px;aspect-ratio:auto">
           <div style="font-family:var(--serif);font-size:18px">还没有记过一套</div>
           <div style="font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.8">今天穿了什么，在首页点「就这套」记一下，它就会出现在这里。记录只留在这台手机。</div>
         </div>`;
+    } else if (!shown.length){
+      grid.innerHTML = `
+        <div class="acard" style="grid-column:1 / -1;border:1px dashed var(--line);border-radius:16px;padding:22px 18px;aspect-ratio:auto">
+          <div style="font-family:var(--serif);font-size:18px">近 30 天还没记过</div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.8">更早的 ${hiddenN} 套还在，会员可以往下翻。今天穿的那套，记一笔就会出现在这里。</div>
+        </div>`;
     } else {
-      grid.innerHTML = looks.slice(0, 12).map(l => {
+      grid.innerHTML = shown.slice(0, 12).map(l => {
         const first = find(l.pieces[0]);
         const names = l.pieces.map(id => (find(id) || {}).short).filter(Boolean).join('，');
         return `<div class="acard">
@@ -3516,9 +3634,18 @@
 
     const earlier = $('#atlasEarlier');
     if (earlier){
-      earlier.innerHTML = looks.length > 12
-        ? `<div class="label">更早</div><p class="sub" style="color:var(--ink3);font-size:11.5px">还有 ${looks.length - 12} 套，按时间往下排。</p>`
-        : '';
+      if (!isVip() && hiddenN > 0){
+        earlier.innerHTML = `
+          <div class="vipwall-card">
+            <div class="vt">还有 ${hiddenN} 套在 30 天之前</div>
+            <div class="vd">记录一条都没删，一直在你手机上。会员能把整年翻完，也能看哪几件一直没上身。</div>
+            <button class="btn btn-ghost" data-go="member">¥99 / 年 · 输入解锁码</button>
+          </div>`;
+      } else {
+        earlier.innerHTML = shown.length > 12
+          ? `<div class="label">更早</div><p class="sub" style="color:var(--ink3);font-size:11.5px">还有 ${shown.length - 12} 套，按时间往下排。</p>`
+          : '';
+      }
     }
   }
 
@@ -3904,7 +4031,28 @@
     `);
   }
 
+  function sheetVip(reason){
+    openSheet(`
+      <div class="eyebrow">会员</div>
+      <h2>${reason || '这一步要会员'}</h2>
+      <p class="shsub">¥99 / 年，一次付清，不自动续费。免费版可以一直用：每天记一套、看近 30 天的图鉴。</p>
+      <div class="viplist">
+        <li>衣橱不限件数<em>免费版 30 件</em></li>
+        <li>图鉴看全部历史<em>免费版只看近 30 天</em></li>
+        <li>你这一年：记了多少套、最常穿哪几件、闲置共值多少</li>
+        <li>8 枚徽章全开<em>免费版 4 枚</em></li>
+        <li>导出 CSV / JSON<em>备份码永远免费</em></li>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px" data-go="member">看会员 · 输入解锁码</button>
+      <button class="btn btn-text" style="margin:10px auto 0;display:block" data-close>先这样</button>
+    `);
+  }
+
   function sheetAdd(){
+    if (!isVip() && ITEMS.length >= FREE_LIMIT){
+      sheetVip(`免费衣橱装 30 件，已经满了`);
+      return;
+    }
     openSheet(`
       <h2>添加衣物</h2>
       <p class="shsub">拍一张，系统自动去背景、拉平褶皱、补光。确认后再入库，不满意可以重拍。</p>
@@ -5082,6 +5230,7 @@
         const i = Number(actEl.dataset.i) || 0;
         const b = outfitBadges()[i];
         if (!b) return;
+        if (!isVip() && i >= 4){ sheetVip('这一枚在会员里'); return; }
         openSheet(`
           <div class="badgeshow">${badgeSVG(b, i)}</div>
           <h2 style="text-align:center">${b.n}</h2>
@@ -5441,9 +5590,14 @@
         {id:'new2', n:'新拍白帆布', short:'新白帆布', cat:'鞋履', sub:'帆布鞋', color:'白', slot:'shoes', worn:0, last:'—', price:320, tag:'新入库', imgId:'sneakers'},
         {id:'new3', n:'新拍灰针织', short:'新灰针织', cat:'上装', sub:'针织衫', color:'灰', slot:'top', worn:0, last:'—', price:520, tag:'新入库', imgId:'knit'}
       ];
+      const fresh = picks.filter(p => !find(p.id)).length;
+      if (!isVip() && ITEMS.length + fresh > FREE_LIMIT){
+        sheetVip(`免费衣橱装 30 件，放不下了`);
+        return;
+      }
       picks.forEach(p => { if (!find(p.id)) ITEMS.push(p); });
-      state.added += 3;
-      closeSheet();
+      saveItems();
+      state.added += 3;      closeSheet();
       renderWardrobe();
       toast('3 件已入库 · 已去背景，自动归到上装 2、鞋履 1');
       obMark('cloth');
@@ -5542,12 +5696,40 @@
       return;
     }
 
+    if (a === 'unlockVip'){
+      const el = $('#vipCode');
+      const raw = el ? el.value : '';
+      if (!raw.trim()){ toast('先把解锁码填进来'); return; }
+      if (unlockVip(raw)){
+        closeSheet();
+        toast('已开通，这一年都算你的');
+        renderMember();
+        renderMe();
+        try { renderWardrobe(); renderAtlas(); } catch(e){}
+      } else {
+        toast('这串码不对，检查一下有没有漏抄');
+      }
+      return;
+    }
+
+    if (a === 'buyVip'){
+      openSheet(`
+        <div class="eyebrow">怎么买</div>
+        <h2>¥99 / 年</h2>
+        <p class="shsub">内测期没有接支付，走人工发码：转账后我把一串 JX 开头的码发你，你在「会员」页输入就开通，有效期一年，不自动续费。</p>
+        <div class="viplist">
+          <li>在哪里找我<em>小红书私信，备注「镜叙会员」</em></li>
+          <li>多久发码<em>当天，最迟 24 小时</em></li>
+          <li>码丢了<em>凭转账记录重发，不收第二次钱</em></li>
+        </div>
+        <p class="vprivacy">内测期的钱只用来把这套东西做下去。你的衣橱和记录不会上传，也不会有第二个人看到。</p>
+        <button class="btn btn-primary" style="margin-top:14px" data-close>知道了</button>
+      `);
+      return;
+    }
+
     if (a === 'subscribe'){
-      state.member = state.plan;
-      const badge = $('#memberBadge');
-      badge.textContent = state.plan === '买断' ? '买断 · 永久有效' : `${state.plan} · 2027.03 到期`;
-      closeSheet();
-      toast(`已选择 ${state.plan} · 内测演示，不进入支付`);
+      show('member');
       return;
     }
 
@@ -5586,7 +5768,7 @@
       <div class="rows" style="margin-top:14px">
         <div class="row"><span class="rl">版本</span><span class="rr">2.0 · 第 ${dayN} 天</span></div>
         <div class="row"><span class="rl">数据</span><span class="rr">只在这台手机</span></div>
-        <div class="row"><span class="rl">收费</span><span class="rr">内测期全功能免费</span></div>
+        <div class="row"><span class="rl">收费</span><span class="rr">免费用，会员 ¥99 / 年</span></div>
       </div>
       <p class="vprivacy">用法在「新手指引」，约定在「社区公约」。两处都能从「我」进。</p>`);
       return;
