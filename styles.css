@@ -2154,7 +2154,7 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 
 /* 首页脚边：一个可点的按钮 + 一句提示，不弹窗 */
 .homefoot{align-items:flex-end;gap:8px;justify-content:flex-end;min-height:52px;padding:10px 2px 2px}
-.homefoot .pet{opacity:.46;transition:opacity .2s var(--ease)}
+.homefoot .pet{opacity:.4;transition:opacity .2s var(--ease)}
 .homefoot:active .pet,.homefoot:hover .pet{opacity:.9}
 .pfhint{font-size:11px;color:var(--ink3);letter-spacing:.04em;padding-bottom:6px}
 
@@ -2188,7 +2188,8 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 /* 饿的时候整只猫淡下去、缩一点，缩略尺寸也分得出 */
 .pet.hungry{color:var(--ink3)}
 .pet.hungry .pbody{transform:scale(.93,.95) translateY(1px)}
-.homefoot .pet.hungry{opacity:.34}
+.homefoot .pet.hungry{opacity:.56}
+.homefoot .pet.hungry + .pfhint{color:var(--accent);border-bottom-color:var(--accent)}
 .pfhint{background:none;border:0;font-size:11px;color:var(--ink3);letter-spacing:.03em;
   padding:6px 4px;border-bottom:1px solid var(--line2)}
 .pfhint:active{color:var(--accent)}
@@ -2196,3 +2197,7 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 /* 用过的按钮：虚线框，不用靠“没边”来表达“不可用” */
 .petbtns button[disabled]{background:var(--surface);border:1px dashed var(--line2);color:var(--ink3)}
 .pbadge{right:-6px;top:-4px}
+/* 12.16z13 · 喂完那句话，写在弹层里而不是浮在上面 */
+.petsaid{margin:8px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink2);font-style:italic;
+  max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease,opacity .3s ease}
+.petsaid.on{max-height:60px;opacity:1}

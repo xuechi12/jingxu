@@ -1169,8 +1169,10 @@
     const box = $('#homeFoot');
     const h = petHunger(), t = petTier();
     if (box){
+      const p0 = petState();
+      const hint = h.hint || (p0.seen ? '' : '点它，狸奴');
       box.innerHTML = petSvg(h.mood, 'md', {tap: true, tier: t.i}) +
-        (h.hint ? `<button class="pfhint" data-act="petSheet">${h.hint}</button>` : '');
+        (hint ? `<button class="pfhint" data-act="petSheet">${hint}</button>` : '');
     }
     const me = $('#mePet');
     if (me){
@@ -4092,7 +4094,8 @@
           <p>${t.d}</p>
         </div>
       </div>
-      <p class="sub" style="margin-top:14px">${h.line}</p>
+      <p class="sub petsline" style="margin-top:14px">${h.line}</p>
+      <p class="petsaid" id="petsaid"></p>
       <div class="petnums">
         <span><i>亲近</i><b>${petAff()}</b></span>
         <span><i>陪你</i><b>${petDays()} 天</b></span>
@@ -4106,6 +4109,15 @@
       </div>
       <p class="vprivacy">一天一次就够。它不会饿死，也不会催你——你久不来，它只是缩在角落。<br>它好不好看，看的是你有没有在穿、有没有记：套数和连续天数，就这些。</p>
     `);
+  }
+  /* 第一次打开：先说清它是什么，再进常规状态页 */
+  function petSheetIntro(){
+    if (!$('#petsaid')) return;
+    const ln = $('#petsaid');
+    if (petState().care) return;
+    ln.textContent = '它叫狸奴，住在这台手机里。喂它、梳毛、陪它坐，一天一次就够；你记的套数越多，它越好看。';
+    requestAnimationFrame(() => ln.classList.add('on'));
+    setTimeout(() => ln.classList.remove('on'), 6000);
   }
   function petDo(kind){
     const p = petState();
@@ -4123,7 +4135,9 @@
       el.classList.add('happy');
       setTimeout(() => el.classList.remove('happy'), 2600);
     });
-    toast(said);
+    const ln = $('#petsaid');
+    if (ln){ ln.textContent = said; requestAnimationFrame(() => ln.classList.add('on')); setTimeout(() => ln.classList.remove('on'), 4200); }
+    else toast(said);
   }
 
   function sheetLook(){
@@ -6045,7 +6059,11 @@
       return;
     }
 
-    if (a === 'petSheet'){ petSheet(); return; }
+    if (a === 'petSheet'){
+      const sp = petState();
+      if (!sp.seen){ sp.seen = 1; savePet(sp); renderPetHome(); }
+      petSheet(); petSheetIntro(); return;
+    }
     if (a === 'petFeed'){ petDo('feed'); return; }
     if (a === 'petComb'){ petDo('comb'); return; }
     if (a === 'petSat'){ petDo('sat'); return; }
