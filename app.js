@@ -34,6 +34,43 @@
     }
   } catch(e){}
 
+  /* ---------------- 狸奴 · 品牌里那只猫 ----------------
+     线描，只有一条酒红项圈。会呼吸、会眨眼，不卖萌、不弹窗。
+     位置：封面插画、空态、付费墙、会员页、手册页脚。 */
+  const PET_SIT = `
+    <path d="M70 104c16 0 25-9 25-20 0-7-4.5-11-10-11" stroke-width="2.6"/>
+    <path d="M43 68c-8 9-12 20-12 31 0 4 3 5 22 5s22-1 22-5c0-11-4-22-12-31" fill="var(--pet-fill,#F4F1E9)"/>
+    <circle cx="53" cy="45" r="20" fill="var(--pet-fill,#F4F1E9)"/>
+    <path d="M39.5 31.5 35 18l13.6 7.2"/>
+    <path d="M66.5 31.5 71 18 57.4 25.2"/>
+    <path class="peye" d="M45.6 45c1.3 1.7 3.5 1.7 4.8 0"/>
+    <path class="peye" d="M55.6 45c1.3 1.7 3.5 1.7 4.8 0"/>
+    <path d="M51.6 51.4l1.5 1.6 1.5-1.6"/>
+    <path d="M53.1 53v1.8c-.9 1.2-2.4 1.5-3.6.9M53.1 54.8c.9 1.2 2.4 1.5 3.6.9"/>
+    <path d="M31 48.5h-6.5M31.5 52.5l-6 2.4M75 48.5h6.5M74.5 52.5l6 2.4" stroke-opacity=".4"/>
+    <path d="M41.5 61.5c7.5 2.6 16 2.6 23.5 0" stroke="#7B3B33" stroke-width="1.8"/>
+    <circle cx="53.2" cy="64.6" r="1.9" fill="#7B3B33" stroke="none"/>`;
+  const PET_SLEEP = `
+    <ellipse cx="64" cy="84" rx="29" ry="20" fill="var(--pet-fill,#F4F1E9)"/>
+    <circle cx="38" cy="72" r="16" fill="var(--pet-fill,#F4F1E9)"/>
+    <path d="M26.5 61.5 23.5 49l11.5 6"/>
+    <path d="M48 61 51 49l-11 6"/>
+    <path class="peye" d="M32.5 71.5c1.2 1.6 3.2 1.6 4.4 0"/>
+    <path class="peye" d="M41.5 71.5c1.2 1.6 3.2 1.6 4.4 0"/>
+    <path d="M37 77.5l1.4 1.4 1.4-1.4"/>
+    <path d="M29 84c5.4 2.2 11 2.2 16 0" stroke="#7B3B33" stroke-width="1.7"/>
+    <path d="M86 96c8-2 13-7 12-13" stroke-width="2.6"/>`;
+  /* 页面里写死的 <svg data-pet="sit|sleep"> 占位，进站时统一填成狸奴 */
+  function paintPets(root){
+    (root || document).querySelectorAll('[data-pet]').forEach(svg => {
+      if (svg.innerHTML.trim()) return;
+      svg.innerHTML = (svg.dataset.pet === 'sleep') ? PET_SLEEP : PET_SIT;
+    });
+  }
+  function petSvg(mood, cls){
+    return `<span class="pet ${cls||''}" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${mood === 'sleep' ? PET_SLEEP : PET_SIT}</svg></span>`;
+  }
+
   const LOOKS = [
     {id:'A',no:'271',temp:'22° · 通勤',pieces:['knit','trousers','flats','bag'],
      whys:['一件针织够暖','灰和棕不打架','不用熨'],
@@ -1048,7 +1085,7 @@
       box.innerHTML = `<div class="tc tc-quiet">
         <div class="tc-t">今天还没记</div>
         <p class="tc-p">穿完回来说一声「穿完了」，${roleOf().self}用这笔记下今天。</p>
-        <div class="tc-foot"><span>${n ? '一共记了 ' + n + ' 天' : '从今天开始记'}</span></div>
+        <div class="tc-foot"><span>${n ? `这周 ${weekN()} 天 · 一共 ${n} 天` : '从今天开始记'}</span></div>
         ${mem}
       </div>`;
       return;
@@ -1060,6 +1097,14 @@
       <div class="tc-foot"><span>${pieces.length ? pieces.length + ' 件 · 都在你衣橱里' : '今天这身'}</span><button class="minilink" data-act="openRecord">改一笔</button></div>
       ${mem}
     </div>`;
+  }
+  function weekN(){
+    const now = new Date();
+    return state.wears.filter(w => {
+      const dt = mdToDate(w.d); if (!dt) return false;
+      const back = Math.floor((now - dt) / 86400000);
+      return back >= 0 && back < 7;
+    }).length;
   }
   function renderHomeAside(){
     const box = $('#homeAside'); if (!box) return;
@@ -1075,12 +1120,8 @@
       const days = dt ? Math.max(0, Math.round((now - dt) / 86400000)) : 0;
       if (it && days >= 7) line = `${it.short}已经 ${days} 天没穿了。要穿、要放走，都随您。`;
     }
-    const rows = [];
-    if (line) rows.push(line);
-    const n = state.wears.length;
-    if (n) rows.push(`这一周记了 ${state.wears.filter(w => { const dt = mdToDate(w.d); if (!dt) return false; const back = Math.floor((now - dt) / 86400000); return back >= 0 && back < 7; }).length} 天，一共 ${n} 天。`);
-    if (!rows.length) rows.push('衣橱里的每一件，青梧都替您记着穿了几次。');
-    box.innerHTML = `<div class="aside">${rows.map(r => `<p>${r}</p>`).join('')}</div>`;
+    if (!line) line = '衣橱里的每一件，青梧都替您记着穿了几次。';
+    box.innerHTML = `<div class="aside"><p>${line}</p></div>`;
   }
   function renderHome(){
     const d = new Date();
@@ -1121,6 +1162,19 @@
 
 
   /* ---------------- image platform ---------------- */
+  /* 封面那三个色块：从衣橱里数出来，带色名，不做假渐变 */
+  function topColors(){
+    const alias = {'黑':'墨黑','灰':'雾灰','白':'白','棕':'棕','米':'米','驼':'驼','浅蓝':'浅蓝','灰绿':'灰绿','燕麦':'燕麦'};
+    const cnt = {};
+    (typeof ITEMS !== 'undefined' ? ITEMS : []).forEach(it => { if (it.color) cnt[it.color] = (cnt[it.color] || 0) + 1; });
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
+    if (!top.length) return '<i class="mc-col"><em style="background:#B7A78F"></em><span>未填</span></i>';
+    return top.map(n => {
+      const hex = (ARCHIVE_COLORS.find(c => c.n === (alias[n] || n)) || {}).hex || '#B7A78F';
+      return `<i class="mc-col"><em style="background:${hex}"></em><span>${n}</span></i>`;
+    }).join('');
+  }
+
   function renderImage(){
     const a = state.archive;
     const box = $('#imageBody'); if (!box) return;
@@ -1131,17 +1185,17 @@
     box.innerHTML = `
       <div class="mirrorbook">
         <button class="mirrorcover" data-go="archive">
-          <div class="mc-top"><span>版型档案</span><span>${state.profile.height}</span></div>
+          <div class="mc-top"><span>版型档案</span><span>${state.profile.showHeight === false ? '身高未填' : '身高 ' + state.profile.height}</span></div>
           <div class="mc-title">${state.profile.name}的<br>版型与颜色方向</div>
           <div class="mc-sub">肩线 · 腰线 · 长度 · 常穿色</div>
           <div class="mc-bottom">
-            <span class="mc-dots"><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i><i class="mc-thumb simthumb"></i></span>
+            <span class="mc-dots">${topColors()}</span>
             <span class="mc-link">看档案 ›</span>
           </div>
         </button>
         <button class="mirrorrow" data-go="outfit">
           <span class="mno">01</span>
-          <span class="mbody"><b>穿搭</b><span>${outfitBadges().filter(x => x.done).length} 枚已获得 · 本月 ${wearStats().monthCount} 套 · 零新买</span>
+          <span class="mbody"><b>穿搭</b><span>${outfitBadges().filter(x => x.done).length} / ${outfitBadges().length} 枚徽章 · 本月 ${wearStats().monthCount} 套</span>
             <span class="mbadges"><i>穿回本 7 件</i><i>零新买</i></span>
           </span>
           <span class="mmeta">${outfitBadges().length} 枚</span><i class="chev"></i>
@@ -1981,7 +2035,15 @@
       else if (state.cat === 'all' && g.items.length) h = head(g.c, g.items.length, String(gi + 1).padStart(2, '0'), g.c);
       else if (state.cat !== 'all' && g.items.length) h = head(g.c, g.items.length, '01', g.c);
       return h + g.items.map(card).join('');
-    }).join('') || `<div class="wempty">${state.setsel !== 'all' ? '这个分类里还没有衣服。<br>在单件详情里把它加进来。' : '没有同时符合这些条件的衣服。<br>少选一两条，或者换一个颜色。'}<br><button class="minilink" style="margin-top:12px" data-act="clearAllFilters">清空所有条件</button></div>`;
+    }).join('') || (state.setsel !== 'all'
+      ? `<div class="emptybox">${petSvg('sleep','md')}
+           <b>这个分类还空着</b>
+           <p>在单件详情里把它加进这个分类，或者去加一件新的。</p>
+           <button class="btn btn-ghost" data-sheet="add">加一件</button></div>`
+      : `<div class="emptybox">${petSvg('sit','md')}
+           <b>没有同时符合这些条件的衣服</b>
+           <p>少选一两条，或者换一个颜色。衣橱里就那么几件，不用为了筛出结果去凑。</p>
+           <button class="minilink" data-act="clearAllFilters">清空所有条件</button></div>`);
     const cm = $('#closetMode');
     if (cm) cm.textContent = state.closetOpen ? '收成网格' : '全部展开';
     const wt = $('#wTitle');
@@ -2151,10 +2213,11 @@
         <div class="rf"><span style="display:flex;align-items:center;gap:8px">${avas(r.people || ['我'])}<span>${r.count} 个方案</span></span><span>${r.open ? (r.who === '我' ? `评论 ${(state.reqComments[r.id]||[]).length} · 查看 ›` : `评论 ${(state.reqComments[r.id]||[]).length} · 去出一套 ›`) : '只读'}</span></div>
         <div class="from" style="margin-top:7px">${r.last || ''}</div>
       </button>`).join('') : `
-      <div class="datacard" style="margin-top:16px">
-        <div class="dt">这里还是空的</div>
-        <div class="dd">还没有人发求助。你可以做第一个：选 3–6 件愿意露出来的衣服，问一句怎么穿，到点自动过期，只在这台手机上。</div>
-        <button class="btn btn-ghost" style="margin-top:14px" data-sheet="request">发一个求助</button>
+      <div class="emptybox">
+        ${petSvg('sit','md')}
+        <b>这里还是空的</b>
+        <p>还没有人发求助。你可以做第一个：选 3–6 件愿意露出来的衣服，问一句怎么穿，到点自动过期，只在这台手机上。</p>
+        <button class="btn btn-ghost" data-sheet="request">发一个求助</button>
       </div>`;
     const feed = FEED.map(f => {
       const likes = f.save + (state.liked[f.id] ? 1 : 0);
@@ -2737,18 +2800,18 @@
     const vip = isVip();
     const st = $('#vipStatus');
     if (st) st.innerHTML = vip
-      ? `<div class="vipon"><b>已开通</b><span>有效期到 ${vipUntilText()}</span></div>`
-      : `<div class="vipoff"><b>未开通</b><span>免费版：衣橱 30 件 · 图鉴近 30 天 · 4 枚徽章</span></div>`;
+      ? `<div class="vipon"><div class="vt">已开通<em>会员</em></div><div class="vd">有效期到 ${vipUntilText()} · 不自动续费</div></div>`
+      : `<div class="vipoff"><div class="vt">未开通</div><div class="vd">现在用的是免费版：衣橱 30 件 · 图鉴近 30 天 · 4 枚徽章</div></div>`;
     const r = memberReport();
     const box = $('#vipReport');
     if (box){
-      const cell = (v, k) => `<div class="vrrow"><b>${vip ? v : '—'}</b><span>${k}</span></div>`;
+      const cell = (v, k) => `<div class="vrrow"><b>${v}</b><span>${k}</span></div>`;
       const cells = cell(r.sets, '套记录') + cell(r.days, '天记过')
         + cell(`${r.used} / ${r.wardrobe}`, '件上过身') + cell(r.idleN, '件闲置');
       const line = vip
         ? (r.topName ? `最常穿的还是 ${r.topName}，一年上身 ${r.topN} 次。闲置的 ${r.idleN} 件，当初一共花了 ¥${r.idleVal}。` : '还没有穿过的记录，记一套就能算了。')
         : '最常穿的是哪一件、闲置那几件值多少钱——会员里才显示。';
-      box.innerHTML = `<div class="vipreport grid2">${cells}</div>
+      box.innerHTML = `<div class="vipreport grid2${vip ? '' : ' blurnum'}">${cells}</div>
         <p class="vpline">${line}</p>
         <p class="sub" style="font-size:11px;color:var(--ink3)">${vip ? '全部由本机记录现算，没有估算，也没有编造。' : '这四个数一直存在你手机上。输入解锁码后立刻显示，不用重新录。'}</p>`;
     }
@@ -3612,15 +3675,18 @@
 
     if (!looks.length){
       grid.innerHTML = `
-        <div class="acard" style="grid-column:1 / -1;border:1px dashed var(--line);border-radius:16px;padding:22px 18px;aspect-ratio:auto">
-          <div style="font-family:var(--serif);font-size:18px">还没有记过一套</div>
-          <div style="font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.8">今天穿了什么，在首页点「就这套」记一下，它就会出现在这里。记录只留在这台手机。</div>
+        <div class="emptybox" style="grid-column:1 / -1;margin-top:0">
+          ${petSvg('sleep','md')}
+          <b>还没有记过一套</b>
+          <p>今天穿了什么，在首页点「就这套」记一下，它就会出现在这里。记录只留在这台手机。</p>
+          <button class="btn btn-ghost" data-go="home">去记今天</button>
         </div>`;
     } else if (!shown.length){
       grid.innerHTML = `
-        <div class="acard" style="grid-column:1 / -1;border:1px dashed var(--line);border-radius:16px;padding:22px 18px;aspect-ratio:auto">
-          <div style="font-family:var(--serif);font-size:18px">近 30 天还没记过</div>
-          <div style="font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.8">更早的 ${hiddenN} 套还在，会员可以往下翻。今天穿的那套，记一笔就会出现在这里。</div>
+        <div class="emptybox" style="grid-column:1 / -1;margin-top:0">
+          ${petSvg('sit','md')}
+          <b>近 30 天还没记过</b>
+          <p>更早的 ${hiddenN} 套还在，会员可以往下翻。今天穿的那套，记一笔就会出现在这里。</p>
         </div>`;
     } else {
       grid.innerHTML = shown.slice(0, 12).map(l => {
@@ -4035,7 +4101,7 @@
 
   function sheetVip(reason){
     openSheet(`
-      <div class="eyebrow">会员</div>
+      <div class="vipwall-head">${petSvg('sit','md')}<div class="eyebrow" style="margin:0">会员</div></div>
       <h2>${reason || '这一步要会员'}</h2>
       <p class="shsub">¥99 / 年，一次付清，不自动续费。免费版可以一直用：每天记一套、看近 30 天的图鉴。</p>
       <div class="viplist">
@@ -6038,6 +6104,7 @@
     if (Array.isArray(mm)) state.myMoods = mm.filter(x => typeof x === 'string').slice(-6);
     if (localStorage.getItem('jx_bar') === '1'){ const b = $('#betabar'); if (b) b.style.display = 'none'; }
   } catch(err){}
+  paintPets();
   renderAtlas();
   renderHome();
   renderWardrobe();

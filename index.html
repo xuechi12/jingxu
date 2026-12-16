@@ -13,17 +13,22 @@
 <meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
 <meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="styles.css?v=46">
-<link rel="stylesheet" href="assets.css?v=46">
+<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="assets.css?v=48">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
 </head>
 <body>
 <div class="stage">
 <div class="phone" id="phone">
-  <div class="statusbar"><span class="mono">9:41</span><span class="right"><span class="sb-dot"></span><span class="sb-dot"></span><span class="sb-dot"></span></span></div>
+  <div class="statusbar"><span class="mono">9:41</span><span class="right" aria-hidden="true">
+    <svg class="sbi" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity=".38"/></svg>
+    <svg class="sbi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.2 4.2a10 10 0 0 1 13.6 0"/><path d="M3.6 6.8a6.6 6.6 0 0 1 8.8 0"/><path d="M6 9.4a3.2 3.2 0 0 1 4 0"/></svg>
+    <svg class="sbi" viewBox="0 0 26 12" fill="none" stroke="currentColor"><rect x=".7" y=".7" width="21" height="10.6" rx="3" stroke-opacity=".45"/><rect x="2.6" y="2.6" width="15" height="6.8" rx="1.8" fill="currentColor" stroke="none"/><path d="M23.6 4.2v3.6" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".45"/></svg>
+  </span></div>
 
   <main class="app" id="app">
 
@@ -64,7 +69,24 @@
               <circle cx="256" cy="120" r="1.2" stroke-opacity=".45"/><circle cx="256" cy="142" r="1.2" stroke-opacity=".45"/>
             </g>
             <path d="M84 292h192" stroke-opacity=".14"/>
+            <text x="247" y="322" class="wpetname" text-anchor="middle">狸奴</text>
             <ellipse cx="180" cy="300" rx="86" ry="6" stroke-opacity=".1"/>
+            <g transform="translate(211 214) scale(.70)">
+              <g class="wcat" fill="none" stroke="#1B1A17" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M70 104c16 0 25-9 25-20 0-7-4.5-11-10-11" stroke-width="2.6"/>
+                <path d="M43 68c-8 9-12 20-12 31 0 4 3 5 22 5s22-1 22-5c0-11-4-22-12-31" fill="#F4F1E9"/>
+                <circle cx="53" cy="45" r="20" fill="#F4F1E9"/>
+                <path d="M39.5 31.5 35 18l13.6 7.2"/>
+                <path d="M66.5 31.5 71 18 57.4 25.2"/>
+                <path d="M45.6 45c1.3 1.7 3.5 1.7 4.8 0"/>
+                <path d="M55.6 45c1.3 1.7 3.5 1.7 4.8 0"/>
+                <path d="M51.6 51.4l1.5 1.6 1.5-1.6"/>
+                <path d="M53.1 53v1.8c-.9 1.2-2.4 1.5-3.6.9M53.1 54.8c.9 1.2 2.4 1.5 3.6.9"/>
+                <path d="M31 48.5h-6.5M31.5 52.5l-6 2.4M75 48.5h6.5M74.5 52.5l6 2.4" stroke-opacity=".4"/>
+                <path d="M41.5 61.5c7.5 2.6 16 2.6 23.5 0" stroke="#7B3B33" stroke-width="1.9"/>
+                <circle cx="53.2" cy="64.6" r="1.9" fill="#7B3B33"/>
+              </g>
+            </g>
             <circle class="accentdot" cx="104" cy="158" r="2" fill="#7B3B33" stroke="none"/>
           </svg>
         </div>
@@ -279,6 +301,7 @@
         <div class="chat" id="chat"></div>
         <div id="homeToday"></div>
         <div id="homeAside"></div>
+        <div class="homefoot" id="homeFoot"><span class="pet sm" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sit"></svg></span></div>
       </div>
 
       <div class="homebar">
@@ -552,6 +575,12 @@
         <button class="row" data-go="privacy"><span class="rl">隐私与数据</span><span class="rr">本地优先 <i class="chev"></i></span></button>
       </div>
       <button class="btn-text" style="margin:26px auto 8px;display:block" data-act="reset">重置内测数据</button>
+
+      <div class="mefoot">
+        <span class="pet sm" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sleep"></svg></span>
+        <b>狸奴</b>
+        <span>镜叙里那只猫 · 资料只在这台设备</span>
+      </div>
     </section>
 
     <!-- 10 atlas -->
@@ -568,7 +597,7 @@
     <!-- 11 member -->
     <section class="view" id="v-member">
       <button class="back" data-back>‹ 返回</button>
-      <div class="eyebrow" style="margin-top:18px">会员</div>
+      <div class="vipwall-head" style="margin-top:16px"><span class="pet md on-surface" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sit"></svg></span><div class="eyebrow" style="margin:0">会员</div></div>
       <h1>¥99 一年<br>不自动续费</h1>
       <p class="sub">免费版可以一直用：每天记一套、衣橱装 30 件、看近 30 天的图鉴。会员解决的是装不下和翻不回去。</p>
       <div id="vipStatus"></div>
@@ -699,10 +728,10 @@
 </div>
 </div>
 
-<script src="app.js?v=46"></script>
+<script src="app.js?v=48"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=46").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=48").catch(() => {}));
 }
 </script>
 </body>
