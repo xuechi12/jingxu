@@ -415,8 +415,10 @@
     const src = avatarImg(p);
     return `<span class="${cls}" style="background:#ECE7DC url('${src}') center/cover no-repeat;${style||''}"></span>`;
   }
-  const bg = it => it ? `background-image:var(--t-${it.imgId || it.id})` : '';
-  const cg = it => it ? `background-image:var(--c-${it.imgId || it.id})` : '';
+  /* 自己拍进来的衣服存的是照片本身，不再依赖图集里的雪碧图 */
+  const photoBg = it => (it && it.photo) ? `background-image:url(${it.photo});background-size:cover;background-position:center` : '';
+  const bg = it => photoBg(it) || (it ? `background-image:var(--t-${it.imgId || it.id})` : '');
+  const cg = it => photoBg(it) || (it ? `background-image:var(--c-${it.imgId || it.id})` : '');
   const hairImg = i => 'hair-' + String(Number(i) + 1).padStart(2, '0');
   const makeupImg = i => Number(i) < 3 ? 'mk' + (Number(i) + 1) : 'makeup-' + String(Number(i) + 1).padStart(2, '0');
 
@@ -1965,7 +1967,7 @@
     }
     const card = it => `
       <button class="wcard ${state.closetOpen ? 'open' : ''}" data-go="item" data-id="${it.id}">
-        <div class="wthumb">${tile(it,'',true)}${it.pub ? '<span class="wtag" style="background:var(--ink);color:#F7F4EC">公开</span>' : it.tag === '闲置' ? '<span class="wtag">闲置</span>' : ''}${it.tag === '新入库' ? '<span class="cutmark">已抠图</span>' : ''}</div>
+        <div class="wthumb">${tile(it,'',true)}${it.pub ? '<span class="wtag" style="background:var(--ink);color:#F7F4EC">公开</span>' : it.tag === '闲置' ? '<span class="wtag">闲置</span>' : ''}${it.tag === '新入库' && !it.photo ? '<span class="cutmark">已抠图</span>' : ''}</div>
         <div class="nm"><span>${it.n}</span>${state.closetOpen ? `<i>${it.tag || ''}</i>` : ''}</div>
         <div class="mt">${state.closetOpen ? `${it.cat} · ${it.sub} · ${it.color} · 穿过 ${it.worn} 次` : `${it.sub} · 穿过 ${it.worn} 次`}</div>
         ${state.closetOpen ? '<span class="wgo">详情 <i class="chev"></i></span>' : ''}
@@ -2372,7 +2374,7 @@
      cta:'知道了，下一步'},
     {k:'cloth', tag:'第 1 件要做的事', t:'先放三件你常穿的',
      d:'她的搭配只从你柜子里取。柜子空着，她只能拿示例给你看。三件就够开始：一件上装、一条下装、一双鞋。',
-     why:['只在你已有的衣服里挑，不推荐买新','拍照会自动去背景，原图不出这台手机'],
+     why:['只在你已有的衣服里挑，不推荐买新','拍的照片只存这台手机，不上传'],
      cta:'去衣橱加一件',
      go(){ show('wardrobe'); setTimeout(() => sheetAdd(), 340); }},
     {k:'talk', tag:'第 2 件要做的事', t:'跟她说第一句',
@@ -4055,11 +4057,11 @@
     }
     openSheet(`
       <h2>添加衣物</h2>
-      <p class="shsub">拍一张，系统自动去背景、拉平褶皱、补光。确认后再入库，不满意可以重拍。</p>
+      <p class="shsub">拍一张，起个名字就进衣橱。照片不出这台手机，也不上传。</p>
       <label class="uploadbox" for="addPhoto">
         <input id="addPhoto" type="file" accept="image/*" capture="environment" multiple>
         <b>拍照 / 从相册导入</b>
-        <span>一件一件拍，自动抠图后归到上装、下装、鞋履等类别。</span>
+        <span>一次可以选好几张，每张自己起名字、选类别。</span>
       </label>
       <button class="btn btn-ghost" style="margin-top:12px" data-act="demoCutout">用示例照片看一遍</button>
       <div class="label">也可以从这些地方进来</div>
@@ -4075,50 +4077,64 @@
         ${tile(find('bag'),'shot')}
         <div class="oi"><div class="on2">从订单截图导入</div><div class="od">淘宝、抖音的订单截图都认</div></div><div class="oa">›</div>
       </button>
-      <p class="sub" style="margin-top:16px;color:var(--ink3);font-size:11px">原图只留在你的设备上；入库的是处理后的展示图。</p>
+      <p class="sub" style="margin-top:16px;color:var(--ink3);font-size:11px">照片只留在你的设备上，不会上传，也不会被我们看到。</p>
     `);
   }
 
   function beginCutout(){
+    /* 带照片进来：直接进命名，不摆一段假的“AI 正在处理” */
+    if (state.addPhotos && state.addPhotos.length){ cutoutPreview(); return; }
     openSheet(`
-      <div class="eyebrow">自动抠图 · 正在处理</div>
-      <h2>把衣服从背景里<br>拿出来。</h2>
-      <p class="shsub">去背景、拉平褶皱、补光、柔化边缘。大约 1 秒。</p>
-      <div class="cutscanning">
-        <div class="cspin"></div>
-        <b>识别衣服边缘</b>
-        <span>肩线 · 袖口 · 下摆 · 鞋底</span>
-      </div>
+      <div class="eyebrow">示例 · 演示</div>
+      <h2>这里本来该是你的衣服。</h2>
+      <p class="shsub">你用的是示例图，所以下一步放进去的也是示例，不是你的东西。想用自己的，点「重拍」拍一张。</p>
       <div class="cutbar"><i id="cutBar"></i></div>
-      <p class="vprivacy">原图不离开这台设备；入库的是处理后的展示图。</p>
     `);
     setTimeout(() => { const b = $('#cutBar'); if (b) b.style.width = '100%'; }, 150);
-    setTimeout(() => { if ($('#sheet') && $('#sheet').classList.contains('on')) cutoutPreview(); }, 1500);
+    setTimeout(() => { if ($('#sheet') && $('#sheet').classList.contains('on')) cutoutPreview(); }, 1200);
   }
 
   function cutoutPreview(){
+    if (!state.addPhotos) state.addPhotos = state.addPhoto ? [state.addPhoto] : [];
+    const photos = state.addPhotos.slice(0, 9);
+    if (photos.length){
+      openSheet(`
+        <div class="eyebrow">入库 · ${photos.length} 件</div>
+        <h2>给它们起个名字。</h2>
+        <p class="shsub">照片只存在这台手机。名字写你自己认得的那种——「灰针织」「妈妈给的丝巾」，不用写成商品名。</p>
+        <div class="cutlist">
+          ${photos.map((src, i) => `
+            <div class="cutrow">
+              <span class="cutthumb" style="background-image:url(${src})"></span>
+              <div class="cutfields">
+                <input class="cutname" data-i="${i}" value="新入库 ${i + 1}" maxlength="14" aria-label="第 ${i + 1} 件名称">
+                <div class="cutchips">
+                  ${CATS.map(c => `<button class="cutchip2 ${c === '上装' ? 'on' : ''}" data-act="cutcat" data-i="${i}" data-cutcat="${c}">${c}</button>`).join('')}
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <p class="vprivacy" style="margin-top:14px">照片按你拍的原样存，不去背景、不修图——这台设备上不做这些。要更干净，就在台灯下铺块白布重拍一张。</p>
+        <button class="btn btn-primary" style="margin-top:18px" data-act="confirmCut">确认入库 · ${photos.length} 件</button>
+        <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>重拍</button>
+      `);
+      return;
+    }
+    /* 没带照片（用示例看一遍）：仍然是演示，明说了 */
     const picks = [
-      {it:find('shirt'), n:'新拍白衬衫', label:'白衬衫'},
-      {it:find('sneakers'), n:'新拍白帆布', label:'白帆布'},
-      {it:find('knit'), n:'新拍灰针织', label:'灰针织'}
+      {it:find('shirt'), n:'白衬衫', label:'白衬衫'},
+      {it:find('sneakers'), n:'白帆布', label:'白帆布'},
+      {it:find('knit'), n:'灰针织', label:'灰针织'}
     ];
-    const photo = state.addPhoto ? `background-image:url(${state.addPhoto})` : null;
     openSheet(`
-      <div class="eyebrow">自动抠图 · 3 件</div>
-      <h2>边缘处理好了。</h2>
-      <p class="shsub">背景已去掉，褶皱拉平，亮度补了一点。确认后才会进衣橱。</p>
+      <div class="eyebrow">示例 · 3 件</div>
+      <h2>这是一段演示。</h2>
+      <p class="shsub">你还没拍照片，所以下面放的是示例图，不是你的衣服。拍一件真的，走的就是同一条路。</p>
       <div class="cutgrid">
-        ${picks.map((p,i) => `<div class="cutcard"><div class="cutimg">${i===0 && photo ? `<div class="cutphoto" style="${photo}"></div>` : tile(p.it,'',true)}</div><span>${p.label}</span></div>`).join('')}
+        ${picks.map(p => `<div class="cutcard"><div class="cutimg">${tile(p.it,'',true)}</div><span>${p.label}</span></div>`).join('')}
       </div>
-      <div class="label">入库前检查</div>
-      <div class="cutopts">
-        <button class="cutopt" data-act="toggleCut" data-k="bg"><span>去背景 · 保留衣服原色</span><b>${state.cutOpts.bg?'已开启':'关闭'}</b></button>
-        <button class="cutopt" data-act="toggleCut" data-k="flat"><span>拉平褶皱 · 不改变版型</span><b>${state.cutOpts.flat?'已开启':'关闭'}</b></button>
-        <button class="cutopt" data-act="toggleCut" data-k="edge"><span>边缘柔化 · 不裁掉袖口</span><b>${state.cutOpts.edge?'已开启':'关闭'}</b></button>
-        <button class="cutopt" data-act="toggleCut" data-k="light"><span>补光 · 保留面料纹理</span><b>${state.cutOpts.light?'已开启':'关闭'}</b></button>
-      </div>
-      <button class="btn btn-primary" style="margin-top:18px" data-act="confirmCut">确认入库 · 3 件</button>
-      <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>重拍</button>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="confirmCut">把示例放进去 · 3 件</button>
+      <button class="btn btn-text" style="margin:12px auto 0;display:block" data-close>我去拍真的</button>
     `);
   }
 
@@ -5585,22 +5601,47 @@
     }
 
     if (a === 'confirmCut'){
-      const picks = [
-        {id:'new1', n:'新拍白衬衫', short:'新白衬衫', cat:'上装', sub:'衬衫', color:'白', slot:'top', worn:0, last:'—', price:380, tag:'新入库', imgId:'shirt'},
-        {id:'new2', n:'新拍白帆布', short:'新白帆布', cat:'鞋履', sub:'帆布鞋', color:'白', slot:'shoes', worn:0, last:'—', price:320, tag:'新入库', imgId:'sneakers'},
-        {id:'new3', n:'新拍灰针织', short:'新灰针织', cat:'上装', sub:'针织衫', color:'灰', slot:'top', worn:0, last:'—', price:520, tag:'新入库', imgId:'knit'}
-      ];
-      const fresh = picks.filter(p => !find(p.id)).length;
-      if (!isVip() && ITEMS.length + fresh > FREE_LIMIT){
-        sheetVip(`免费衣橱装 30 件，放不下了`);
+      const photos = (state.addPhotos || []).slice(0, 9);
+      const rows = photos.length
+        ? photos.map((src, i) => {
+            const nm = $('.cutname[data-i="' + i + '"]');
+            const on = $('.cutchip2[data-i="' + i + '"].on');
+            const name = ((nm && nm.value) || `新入库 ${i + 1}`).trim().slice(0, 14);
+            const cat = (on && on.dataset.cutcat) || '上装';
+            return {id:'u' + Date.now().toString(36) + i, n:name, short:name, cat, sub:(SUBS[cat] || [''])[0],
+                    slot:'top', color:'—', worn:0, last:'—', price:0, tag:'新入库', photo:src};
+          })
+        : [
+            {id:'new1', n:'新拍白衬衫', short:'白衬衫', cat:'上装', sub:'衬衫', color:'白', slot:'top', worn:0, last:'—', price:380, tag:'新入库', imgId:'shirt'},
+            {id:'new2', n:'新拍白帆布', short:'白帆布', cat:'鞋履', sub:'帆布鞋', color:'白', slot:'shoes', worn:0, last:'—', price:320, tag:'新入库', imgId:'sneakers'},
+            {id:'new3', n:'新拍灰针织', short:'灰针织', cat:'上装', sub:'针织衫', color:'灰', slot:'top', worn:0, last:'—', price:520, tag:'新入库', imgId:'knit'}
+          ];
+      const fresh = rows.filter(p => !find(p.id));
+      if (!isVip() && ITEMS.length + fresh.length > FREE_LIMIT){
+        sheetVip(`免费衣橱装 30 件，这次 ${fresh.length} 件放不下`);
         return;
       }
-      picks.forEach(p => { if (!find(p.id)) ITEMS.push(p); });
+      fresh.forEach(p => ITEMS.push(p));
       saveItems();
-      state.added += 3;      closeSheet();
+      state.addPhotos = [];
+      state.addPhoto = null;
+      state.added += fresh.length;
+      closeSheet();
       renderWardrobe();
-      toast('3 件已入库 · 已去背景，自动归到上装 2、鞋履 1');
-      obMark('cloth');
+      toast(`入库 ${fresh.length} 件 · 只在这台手机`);
+      return;
+    }
+
+    if (a === 'cutcat'){
+      const i2 = act.dataset.i;
+      $$('.cutchip2[data-i="' + i2 + '"]').forEach(b => b.classList.toggle('on', b === act));
+      return;
+    }
+
+    if (a === 'toggleCut'){
+      const k = act.dataset.k;
+      state.cutOpts[k] = !state.cutOpts[k];
+      cutoutPreview();
       return;
     }
 
@@ -5883,16 +5924,48 @@
     boardTap(item.dataset.boardItem);
   });
 
+  /* 照片压到长边 700px 再存：本机 localStorage 只有 5MB，原图几张就爆 */
+  function shrinkPhoto(file, cb){
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 700;
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        try { cb(cv.toDataURL('image/jpeg', 0.82)); } catch(e){ cb(String(fr.result)); }
+      };
+      img.onerror = () => cb(String(fr.result));
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  }
+  function readPhotos(files, done){
+    const list = Array.from(files || []).slice(0, 9);
+    if (!list.length){ done([]); return; }
+    const out = [];
+    let left = list.length;
+    list.forEach((f, i) => shrinkPhoto(f, url => {
+      out[i] = url;
+      if (--left === 0) done(out.filter(Boolean));
+    }));
+  }
+
   document.addEventListener('change', e => {
     if (e.target.id !== 'skinPhoto' && e.target.id !== 'addPhoto') return;
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (e.target.id === 'skinPhoto'){ state.skinPhoto = String(reader.result); sheetSkinScanning(); }
-      else { state.addPhoto = String(reader.result); beginCutout(); }
-    };
-    reader.readAsDataURL(file);
+    const files = e.target.files;
+    if (!files || !files.length) return;
+    if (e.target.id === 'skinPhoto'){
+      shrinkPhoto(files[0], url => { state.skinPhoto = url; sheetSkinScanning(); });
+      return;
+    }
+    readPhotos(files, urls => {
+      state.addPhotos = urls;
+      state.addPhoto = urls[0] || null;
+      beginCutout();
+    });
   });
 
   $('#wSearch').addEventListener('input', renderWardrobe);
