@@ -2201,3 +2201,136 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 .petsaid{margin:8px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink2);font-style:italic;
   max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease,opacity .3s ease}
 .petsaid.on{max-height:60px;opacity:1}
+
+/* ============ 12.17z14 · v3：族群 / 初见测试 / 宠物家园 / 试衣间 ============ */
+
+/* 测试 */
+#v-test{padding:26px 22px 40px}
+.testwrap{display:flex;flex-direction:column;min-height:100%}
+.testtop{display:flex;align-items:center;gap:14px;padding-top:6px}
+.testtop .eyebrow{margin:0;flex:0 0 auto;font-size:10.5px;white-space:nowrap}
+.testbar{flex:1 1 0;min-width:0;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.testbar i{display:block;height:100%;background:var(--ink);transition:width .38s var(--ease)}
+.testpet{display:flex;justify-content:flex-end;margin:10px 0 2px;color:var(--ink3);opacity:.85}
+.tqh{margin:16px 0 0;font-size:27px;line-height:1.55;letter-spacing:.01em;font-weight:600}
+.topts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.topt{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 16px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  font:inherit;font-size:14px;color:var(--ink);transition:.18s var(--ease)}
+.topt b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--paper2,#EFEAE0);
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);font-weight:400}
+.topt:active{transform:scale(.985);border-color:var(--ink3)}
+.topt:active b{background:var(--ink);color:var(--paper)}
+.tinput{width:100%;margin-top:22px;padding:15px 16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-md);font:inherit;font-size:16px;color:var(--ink)}
+.tinput:focus{outline:none;border-color:var(--ink3)}
+#testBody .bottomdock,#petpickBody .bottomdock,.bottomdock{margin-top:auto}
+
+/* 族群卡 */
+#v-race{padding:26px 22px 40px}
+.racecard{position:relative;margin-top:18px;padding:26px 22px 24px;border:1px solid var(--line);
+  border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.racecard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rc,#7B3B33)}
+.racecard.flat{background:var(--paper)}
+.rglyph{font-size:30px;line-height:1;color:var(--rc,#7B3B33)}
+.racen{margin:10px 0 0;font-size:34px;letter-spacing:.06em;font-weight:600}
+.racesub{margin:8px 0 0;font-size:12.5px;color:var(--ink3);letter-spacing:.04em}
+.racepair{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+#raceBody .bottomdock{margin-top:26px}
+#petpickBody .bottomdock{margin-top:22px;padding-bottom:14px}
+.talent{border-style:solid;border-color:var(--line)}
+.rp{padding:14px 16px;border-radius:var(--r-md);background:var(--paper2,#EFEAE0)}
+.rp i{font-style:normal;font-size:10.5px;letter-spacing:.08em;color:var(--accent)}
+.rp.bad i{color:var(--ink3)}
+.rp p{margin:7px 0 0;font-size:13.5px;line-height:1.75;color:var(--ink)}
+.talent{margin-top:14px;padding:14px 16px;border:1px dashed var(--line2);border-radius:var(--r-md)}
+.talent .tg{font-size:10.5px;letter-spacing:.08em;color:var(--accent)}
+.talent p{margin:7px 0 0;font-size:13px;line-height:1.75;color:var(--ink2)}
+
+/* 选宠物 */
+#v-petpick{padding:26px 22px 40px}
+.pickgrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
+.pickc{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:14px;
+  align-items:center;text-align:left;padding:14px 16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-md);font:inherit;color:var(--ink);transition:.18s var(--ease)}
+.pickc .pet{grid-row:1/3;width:64px;height:64px;color:var(--ink)}
+.pickc b{font-size:16px;font-weight:600}
+.pickc span{font-size:11.5px;color:var(--ink3);line-height:1.6}
+.pickc.on{border-color:var(--ink);box-shadow:var(--sh-2)}
+.pickc:active{transform:scale(.99)}
+.pickdraw{width:100%;margin-top:12px;padding:15px 16px;text-align:left;background:var(--surface);
+  border:1px dashed var(--line);border-radius:var(--r-md);font:inherit;font-size:14px;color:var(--ink)}
+.pickdraw em{display:block;margin-top:5px;font-style:normal;font-size:11px;color:var(--ink3)}
+.pickdraw.on{border-style:solid;border-color:var(--ink)}
+.drawpad{margin-top:14px}
+.drawpad canvas{width:100%;height:auto;aspect-ratio:1/1;display:block;background:#FBF8F0;
+  border:1px solid var(--line);border-radius:var(--r-md);touch-action:none}
+.drawtools{display:flex;align-items:center;gap:8px;margin-top:10px}
+.drawtools button{padding:8px 14px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;font:inherit;font-size:12px;color:var(--ink)}
+.drawtools span{flex:1;font-size:10.5px;color:var(--ink3)}
+.drawtools .dprimary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.drawnprev{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-md);background:#FBF8F0;padding:10px}
+.drawnprev img{width:100%;display:block}
+
+/* 宠物家园 */
+#v-pethome{padding:20px 22px 46px}
+.petstage{position:relative;margin:12px 0 6px;height:168px;display:flex;align-items:flex-end;justify-content:center;
+  border:1px solid var(--line);border-radius:var(--r-lg);background:
+  radial-gradient(120% 90% at 50% 100%, #F1ECDF 0%, var(--paper) 72%);overflow:hidden}
+.petstage .pet{width:128px;height:128px;color:var(--ink);margin-bottom:12px;position:relative;z-index:1}
+.petstage .pet.hungry{opacity:.62}
+.petstage .propsvg{position:absolute;left:50%;bottom:12px;width:128px;height:128px;transform:translateX(-50%);opacity:.85}
+.stagename{position:absolute;left:16px;bottom:12px;font-size:10.5px;letter-spacing:.1em;color:var(--ink3)}
+.pethead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.pettags{display:flex;gap:6px;flex-wrap:wrap}
+.ptag{font-size:10.5px;letter-spacing:.05em;color:var(--ink2);padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.ptag.hot{color:var(--accent);border-color:rgba(123,59,51,.35)}
+.propgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.propc{text-align:left;padding:13px 14px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-md);font:inherit;color:var(--ink)}
+.propc b{display:block;font-size:13.5px;font-weight:600}
+.propc span{display:block;margin-top:5px;font-size:11px;color:var(--ink3)}
+.propc.on{border-color:var(--ink);background:var(--paper2,#EFEAE0)}
+.propc.locked{opacity:.55}
+.gonebox{margin-top:18px;padding:22px 18px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.gonefig{display:flex;justify-content:center;color:var(--ink3);opacity:.5;margin-bottom:6px}
+.goneword{margin-top:14px;font-size:13px;line-height:1.9;color:var(--ink2);font-style:italic}
+.keeprow{margin-top:16px;padding:14px 16px;border-radius:var(--r-md);background:var(--paper2,#EFEAE0)}
+.keeprow i{font-style:normal;font-size:10.5px;letter-spacing:.08em;color:var(--ink3)}
+.keeprow p{margin:7px 0 0;font-size:13px;color:var(--ink)}
+.petimg{width:100%;height:100%;object-fit:contain;display:block}
+
+/* 试衣间 */
+#v-game{padding:20px 22px 40px}
+.scenecard{margin-top:16px;padding:16px 18px;border-radius:var(--r-md);background:var(--paper2,#EFEAE0)}
+.scenecard i{font-style:normal;font-size:10.5px;letter-spacing:.08em;color:var(--ink3)}
+.scenecard b{display:block;margin-top:6px;font-size:17px;font-weight:600;letter-spacing:.02em}
+.scenecard span{display:block;margin-top:6px;font-size:12px;color:var(--ink2);line-height:1.7}
+.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.gamec{text-align:left;padding:0;background:none;border:0;font:inherit;color:var(--ink)}
+.gamec .tile{border-radius:var(--r-md)}
+.gamec b{display:block;margin-top:8px;font-size:12.5px;font-weight:600}
+.gamec span{display:block;margin-top:3px;font-size:10.5px;color:var(--ink3)}
+.gamec:active{transform:scale(.985)}
+.picked{margin-top:16px;font-size:11.5px;color:var(--ink3)}
+.reslook{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.resrow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.tinput + .bottomdock,.tinput ~ .bottomdock{margin-top:18px}
+#testBody .bottomdock{margin-top:20px}
+.resrow span{font-size:11px;color:var(--ink2);padding:5px 10px;border:1px solid var(--line);border-radius:999px}
+
+/* 首页那颗族群小印 */
+.rpill.race{background:none;border:1px solid var(--line);color:var(--ink2);letter-spacing:.05em}
+@media (max-width:360px){ .gamegrid{grid-template-columns:repeat(2,1fr)} }
+
+/* 对话里那颗小头像位，换成宠物 */
+.msgface.petface{background:none;display:flex;align-items:center;justify-content:center;color:var(--ink);border:0}
+.petface .pet{width:26px;height:26px}
+.pet.xs{width:26px;height:26px}
+.pet.pick{width:64px;height:64px}
+.pet.hero{width:128px;height:128px}
+/* 试衣间 / 结算里的单品图，统一 3:4 */
+.gamec .tile,.reslook .tile{aspect-ratio:3/4;border-radius:var(--r-md);background-size:contain}
+.gamegrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.reslook .tile{background-size:contain}

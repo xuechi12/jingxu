@@ -101,12 +101,20 @@
   const PET_TAIL_LOW = `<path d="M70 104c16 0 25-9 25-20 0-7-4.5-11-10-11" stroke-width="2.6"/>`;
   const PET_TAIL_CURL = `<path d="M70 104c17 1 27-6 27-17 0-8-6-13-13-12-5 .7-7.5 4-6.5 7.5" stroke-width="2.6"/>
       <path d="M77.5 82.5c-1.5 2.6-.6 5.6 2 6.8" stroke-width="2.2"/>`;
+  /* 耳朵是可换的：猫、狐、兔共用一副身子 */
+  const PET_EARS = {
+    cat: `<g class="pear"><path d="M39.5 31.5 35 18l13.6 7.2" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M41 30 38.4 21.6l8 4.3"/></g>
+      <g class="pear"><path d="M66.5 31.5 71 18 57.4 25.2" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M65 30 67.6 21.6l-8 4.3"/></g>`,
+    fox: `<g class="pear"><path d="M38.5 34 30.5 12.5l18 8.8" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M39 31.5 34.5 18.5l11 5.4"/></g>
+      <g class="pear"><path d="M67.5 34 75.5 12.5l-18 8.8" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M67 31.5 71.5 18.5l-11 5.4"/></g>`,
+    rabbit: `<g class="pear"><ellipse cx="43" cy="19.5" rx="5" ry="15" transform="rotate(-10 43 19.5)" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M43 30.5c-1-7-1-14 0-19"/></g>
+      <g class="pear"><ellipse cx="63" cy="19.5" rx="5" ry="15" transform="rotate(10 63 19.5)" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M63 30.5c1-7 1-14 0-19"/></g>`
+  };
   const PET_SIT_BASE = `
     <g class="ptail">__TAIL__</g>
     <g class="pbody">
       <path d="M43 68c-8 9-12 20-12 31 0 4 3 5 22 5s22-1 22-5c0-11-4-22-12-31" fill="var(--pet-fill,#F4F1E9)"/>
-      <g class="pear"><path d="M39.5 31.5 35 18l13.6 7.2" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M41 30 38.4 21.6l8 4.3"/></g>
-      <g class="pear"><path d="M66.5 31.5 71 18 57.4 25.2" fill="var(--pet-fill,#F4F1E9)"/><path class="pearin" d="M65 30 67.6 21.6l-8 4.3"/></g>
+      __EARS__
       <circle class="phead" cx="53" cy="45" r="20" fill="var(--pet-fill,#F4F1E9)"/>
       <g class="peyec"><path d="M45.6 45c1.3 1.7 3.5 1.7 4.8 0"/><path d="M55.6 45c1.3 1.7 3.5 1.7 4.8 0"/></g>
       <g class="peyeo"><ellipse cx="48" cy="45" rx="2.5" ry="3.1" fill="currentColor" stroke="none"/><ellipse cx="58" cy="45" rx="2.5" ry="3.1" fill="currentColor" stroke="none"/><circle cx="48.9" cy="43.9" r=".9" fill="var(--pet-fill,#F4F1E9)" stroke="none"/><circle cx="58.9" cy="43.9" r=".9" fill="var(--pet-fill,#F4F1E9)" stroke="none"/></g>
@@ -136,12 +144,13 @@
     return d.join('');
   }
 
-  function petInner(mood, tier){
+  function petInner(mood, tier, kind){
     if (mood === 'sleep'){
       return `${tier >= 4 ? `<rect class="pcushion" x="22" y="94" width="80" height="14" rx="7"/>` : ''}${PET_SLEEP_BASE}` +
         `${tier >= 1 ? `<circle class="pbell" cx="37" cy="86.4" r="2.4" fill="#7B3B33" stroke="none"/>` : ''}`;
     }
-    const sit = PET_SIT_BASE.replace('__TAIL__', tier >= 3 ? PET_TAIL_CURL : PET_TAIL_LOW);
+    const sit = PET_SIT_BASE.replace('__TAIL__', tier >= 3 ? PET_TAIL_CURL : PET_TAIL_LOW)
+      .replace('__EARS__', PET_EARS[kind] || PET_EARS.cat);
     return `${tier >= 4 ? `<rect class="pcushion" x="20" y="97" width="68" height="15" rx="7.5"/>` : ''}${sit}${petDeco(tier)}`;
   }
 
@@ -151,7 +160,13 @@
     const sleepy = mood === 'sleep';
     const hungry = mood === 'hungry' && !sleepy;
     const extra = (tier >= 3) ? ' pfelt' : '';
-    const svg = petInner(sleepy ? 'sleep' : 'sit', tier);
+    const p0 = petState();
+    if (p0.drawn && !o.kind){
+      const kd = ['pet','drawn', cls || '', hungry ? 'hungry' : '', p0.died ? 'gone' : ''].filter(Boolean).join(' ');
+      return `<span class="${kd}"${o.tap ? ' data-act="petSheet" role="button" tabindex="0" aria-label="' + v3PetName() + '"' : ' aria-hidden="true"'}>` +
+        `<img class="petimg" src="${p0.drawn}" alt="">` + (hungry && o.badge ? `<i class="pbadge">饿</i>` : '') + `</span>`;
+    }
+    const svg = petInner(sleepy ? 'sleep' : 'sit', tier, o.kind || p0.kind);
     const k = ['pet', cls || '', sleepy ? 'asleep' : '', hungry ? 'hungry' : '', extra].filter(Boolean).join(' ');
     return `<span class="${k}"${o.tap ? ' data-act="petSheet" role="button" tabindex="0" aria-label="狸奴"' : ' aria-hidden="true"'}>` +
       `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>` +
@@ -161,8 +176,14 @@
   /* 页面里写死的 <svg data-pet="sit|sleep"> 占位，进站时统一填成狸奴 */
   function paintPets(root){
     (root || document).querySelectorAll('[data-pet]').forEach(svg => {
+      const p0 = petState();
+      if (p0.drawn){
+        const span = svg.closest('.pet');
+        if (span){ span.innerHTML = `<img class="petimg" src="${p0.drawn}" alt="">`; }
+        return;
+      }
       if (svg.innerHTML.trim()) return;
-      svg.innerHTML = petInner(svg.dataset.pet === 'sleep' ? 'sleep' : 'sit', petTier().i);
+      svg.innerHTML = petInner(svg.dataset.pet === 'sleep' ? 'sleep' : 'sit', petTier().i, p0.kind);
     });
   }
 
@@ -589,6 +610,11 @@
     tabbar.style.display = TABS.includes(route) ? 'flex' : 'none';
     $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === route));
     if (route === 'home') renderHome();
+    if (route === 'test') renderTest();
+    if (route === 'race') renderRace();
+    if (route === 'petpick') renderPetPick();
+    if (route === 'pethome') renderPetPage();
+    if (route === 'game') renderGame();
     if (route === 'auth') renderAuth();
     if (route === 'quiz') renderQuiz();
     if (route === 'wardrobe') renderWardrobe();
@@ -1074,11 +1100,12 @@
     else if (/(同事|上班|通勤)/.test(t)){ tone = '松弛'; scene = '同事'; note = '日常，不必今天最正式。'; }
     else if (/(不知道|随便|都行|看你的|你挑|穿什么)/.test(t)){ tone = '松弛'; note = '那就穿最不用想的那套。'; }
     else if (t) { note = '那就按今天的气色来。'; }
-    const idx = Object.prototype.hasOwnProperty.call(TONE2LOOK, tone) ? TONE2LOOK[tone] : 0;
+    let idx = Object.prototype.hasOwnProperty.call(TONE2LOOK, tone) ? TONE2LOOK[tone] : 0;
+    idx = (typeof v3TuneLook === 'function') ? v3TuneLook(idx) : idx;
     state.look = idx;
     if (scene) state.scene = scene;
     const look = LOOKS[idx];
-    const body = `${R.addr}，${note ? note + ' ' : ''}${statement(look)}${look.whys[0] ? '——' + look.whys[0] + '。' : ''}`;
+    const body = `${R.addr}，${note ? note + ' ' : ''}${statement(look)}${look.whys[0] ? '——' + look.whys[0] + '。' : ''}${(typeof v3ColorLine === 'function') ? v3ColorLine() : ''}`;
     return body.replace(/你/g, R.you).replace(/ {2,}/g, ' ').trim();
   }
   function chatSay(text){
@@ -1104,17 +1131,21 @@
   }
   function renderChat(){
     const box = $('#chat'); if (!box) return;
+    /* 还没算族群的人，不该看到"狸奴"的默认开场；等有了族群再开口 */
+    if (typeof v3RaceId === 'function' && !v3RaceId()){ state.chat = []; return; }
     if (!state.chat.length){
       const R = roleOf();
       const key = new Date().getFullYear() + '-' + mdOf(new Date());
       let first = true;
       try { first = localStorage.getItem('jx_qw_hi') !== key; } catch(e){}
+      const nm = v3PetName(), rr = v3Race();
       if (first){
-        chatPush('qw', R.intro);
-        chatPush('qw', R.ask);
+        chatPush('qw', `${v3Nick()}，我是${nm}。柜子里 ${ITEMS.length} 件衣裳，我替你看着。`);
+        if (rr) chatPush('qw', `${rr.glyph} ${rr.n}：${rr.sub}。这一族的话，我记着。`);
+        chatPush('qw', `今天要见谁？说一句，我替你配；还没想好，就回我一句「不想想」。`);
         try { localStorage.setItem('jx_qw_hi', key); } catch(e){}
       } else {
-        chatPush('qw', R.ask);
+        chatPush('qw', rr ? rr.voice[0] + ' 今天要见谁？' : '今天要见谁？说一句，我替你配。');
       }
     }
     const qf = roleOf().face;
@@ -1124,7 +1155,7 @@
     box.innerHTML = state.chat.map((m, i) => {
       if (m.who === 'me') return `<div class="msg me">${meFace}<div class="bub me"><p>${m.text}</p></div></div>`;
       const last = i === state.chat.length - 1;
-      const face = `<span class="msgface" style="background-image:url('${qf}')"></span>`;
+      const face = `<span class="msgface petface">${petFigure('sit', 'xs', {tier: petTier().i})}</span>`;
       if (m.look && last) return `<div class="msg qw">${face}<div class="bub qw"><p>${m.text}</p>${chatLookHTML()}</div></div>`;
       return `<div class="msg qw">${face}<div class="bub qw"><p>${m.text}</p></div></div>`;
     }).join('');
@@ -1156,6 +1187,7 @@
         <button data-sheet="swap">换一件</button>
         <button data-act="wear">记一笔</button>
         <button data-act="shareCard">存图</button>
+        ${v3RaceId() === 'shen' ? '<button data-act="v3Settle">就这样</button>' : ''}
       </div>
     </div>`;
   }
@@ -1168,24 +1200,36 @@
   function renderPetHome(){
     const box = $('#homeFoot');
     const h = petHunger(), t = petTier();
+    const dead = (typeof v3PetCheck === 'function') ? v3PetCheck() : false;
+    const nm = (typeof v3PetName === 'function') ? v3PetName() : '狸奴';
     if (box){
-      const p0 = petState();
-      const hint = h.hint || (p0.seen ? '' : '点它，狸奴');
-      box.innerHTML = petSvg(h.mood, 'md', {tap: true, tier: t.i}) +
-        (hint ? `<button class="pfhint" data-act="petSheet">${hint}</button>` : '');
+      if (dead){
+        box.innerHTML = `<button class="pfhint" data-act="v3PetPage">它没等到你 · 去家园看看</button>`;
+      } else {
+        const p0 = petState();
+        const hint = h.hint || (p0.seen ? '' : `点它，${nm}`);
+        box.innerHTML = petFigure(h.mood, 'md', {tap: true, tier: t.i}) +
+          (hint ? `<button class="pfhint" data-act="petSheet">${hint}</button>` : '');
+      }
     }
     const me = $('#mePet');
     if (me){
-      me.innerHTML = petSvg(h.mood === 'hungry' ? 'hungry' : 'sleep', 'sm', {tier: t.i}) +
-        `<b>狸奴</b><span>${t.n} · 亲近 ${petAff()} · 第 ${petDays()} 天</span>` +
-        (h.hint ? `<em>${h.hint}</em>` : '');
+      if (dead){
+        me.innerHTML = `<b>${nm} 走了</b><span>它等了你很久</span><em>再领一只</em>`;
+      } else {
+        me.innerHTML = petFigure(h.mood === 'hungry' ? 'hungry' : 'sleep', 'sm', {tier: t.i}) +
+          `<b>${nm}</b><span>${t.n} · 亲近 ${petAff()} · 第 ${petDays()} 天</span>` +
+          (h.hint ? `<em>${h.hint}</em>` : '');
+      }
     }
   }
 
   function renderHomeRoles(){
     const box = $('#homeRoles'); if (!box) return;
     const cur = roleOf();
-    box.innerHTML = `<button class="rpill on" data-act="roleSheet">${cur.n}<i class="rchev"></i></button>`;
+    const r = (typeof v3Race === 'function') ? v3Race() : null;
+    box.innerHTML = (r ? `<button class="rpill race" data-act="v3RaceCard">${r.glyph} ${r.n}</button>` : '') +
+      `<button class="rpill on" data-act="roleSheet">${cur.n}<i class="rchev"></i></button>`;
   }
   function renderHomeToday(){
     const box = $('#homeToday'); if (!box) return;
@@ -1242,6 +1286,8 @@
     if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
     const wx = $('#homeWx'); if (wx) wx.textContent = homeSceneLine();
     const gb = $('#homeGuest'); if (gb) gb.hidden = !isGuest();
+    const who = $('#homeWho'); if (who) who.textContent = v3PetName();
+    const ci = $('#chatInput'); if (ci) ci.placeholder = `跟${v3PetName()}说：要见客户 / 有点冷 / 穿完了`;
     const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.some(m => m.who === 'me'));
     renderHomeRoles();
     renderPetHome();
@@ -2533,7 +2579,7 @@
     if (state.authMode === 'reg'){
       show('home');
       toast('已创建 · 衣橱只有你能看见');
-      setTimeout(() => obStart(), 420);
+      /* 上手引导已移除：现在由初见测试接住新人 */
     } else {
       show('home');
       toast('欢迎回来');
@@ -2752,6 +2798,7 @@
   window.addEventListener('orientationchange', () => setTimeout(() => { if (ob.on) obPlace(); }, 260));
 
   function obStart(){
+    if (!$('#obMask')) return;
     ob.finished = false;
     ob.i = Math.max(0, Math.min(OB.length - 1, ob.done.length));
     obSave();
@@ -2933,6 +2980,10 @@
 
   function renderMe(){
     renderPetHome();
+    const rv2 = $('#raceRowVal');
+    if (rv2){ const rr = (typeof v3Race === 'function') ? v3Race() : null; rv2.textContent = rr ? `${rr.glyph} ${rr.n}` : '没算过'; }
+    const pv = $('#petRowVal');
+    if (pv){ pv.textContent = (typeof v3PetName === 'function') ? v3PetName() : '狸奴'; }
     const rv = $('#roleRowVal');
     if (rv) rv.textContent = roleOf().n;
     const p = state.profile;
@@ -4124,7 +4175,7 @@
     const today = dayIdx(Date.now());
     const key = kind === 'feed' ? 'fed' : kind === 'comb' ? 'comb' : 'sat';
     if ((p[key] || 0) >= today){ toast('今天已经做过了'); return; }
-    p[key] = today; p.care = (p.care || 0) + 1; p.last = Date.now();
+    p[key] = today; p.care = (p.care || 0) + ((typeof v3AffStep === 'function') ? v3AffStep() : 1); p.last = Date.now();
     savePet(p);
     const said = kind === 'feed' ? '吃完了。它舔了舔爪子，把下巴搁在你手背上。'
       : kind === 'comb' ? '梳下来一小团毛。它尾巴翘起来，绕着你转半圈。'
@@ -4796,6 +4847,8 @@
     if (go){
       const id = go.dataset.id;
       if (go.dataset.go === 'auth') state.authFrom = state.route === 'auth' ? 'welcome' : state.route;
+      /* 封面按下「开始」就算见过封面了，之后不再重复 */
+      if (go.dataset.go === 'test') { try { localStorage.setItem('jx_cover', '1'); } catch(e){} }
       if (go.dataset.go === 'item' && id) renderItem(id);
       if (go.dataset.go === 'request') renderRequest(id ? Number(id) : 1);
       if (go.dataset.go === 'post' && id) state.currentPost = Number(id);
@@ -6062,7 +6115,7 @@
     if (a === 'petSheet'){
       const sp = petState();
       if (!sp.seen){ sp.seen = 1; savePet(sp); renderPetHome(); }
-      petSheet(); petSheetIntro(); return;
+      show('pethome'); return;
     }
     if (a === 'petFeed'){ petDo('feed'); return; }
     if (a === 'petComb'){ petDo('comb'); return; }
@@ -6070,7 +6123,7 @@
 
     if (a === 'reset'){
       try {
-        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar','jx_city','jx_birth','jx_pet','jx_items','jx_wears'].forEach(k => localStorage.removeItem(k));
+        ['jx_avatar','jx_avatar_photo','jx_skin','jx_mymoods','jx_bar','jx_city','jx_birth','jx_pet','jx_items','jx_wears','jx_race','jx_race_at','jx_nick'].forEach(k => localStorage.removeItem(k));
       } catch(err){}
       location.reload();
       return;
@@ -6175,6 +6228,69 @@
     const item = e.target.closest('[data-board-item]');
     if (!item || boardJustDragged) return;
     boardTap(item.dataset.boardItem);
+  });
+
+  /* ---------------- v3 动作 ---------------- */
+  function petFigure(mood, cls, opt){ return petSvg(mood, cls, opt || {}); }
+  function v3Settle(){
+    const look = LOOKS[state.look] || LOOKS[0];
+    const now = new Date();
+    state.wears.push({d:(now.getMonth()+1) + '.' + String(now.getDate()).padStart(2,'0'), pieces:(look.pieces||[]).slice(), feel:'刚刚好', t:Date.now()});
+    try { localStorage.setItem('jx_wears', JSON.stringify(state.wears.slice(-400))); } catch(e){}
+    chatPush('qw', `记下了：${statement(look)}。就这样，不用再想。`);
+    renderHome();
+    toast('记下了，今天这套');
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const a = el.dataset.act;
+    if (a === 'v3Nick'){
+      const v = $('#testNick');
+      const n = (v ? v.value : '').trim().slice(0, 8);
+      if (n) { try { localStorage.setItem(V3_NICK_KEY, n); } catch(err){} }
+      v3State().qi = 1; renderTest(); return;
+    }
+    if (a === 'v3Ans'){ v3Answer(el.dataset.k, el.dataset.r); return; }
+    if (a === 'v3Back'){ const t = v3State(); if (t.qi > 0){ t.qi--; renderTest(); } return; }
+    if (a === 'v3RaceCard'){ raceSheet(); return; }
+    if (a === 'v3Retest'){
+      openSheet(`<h2>重做一遍测试</h2>
+        <p class="shsub">十一题重答一次，族群会重新算。宠物、衣橱、记录都不受影响。</p>
+        <p class="vprivacy">做完之前，旧的族群还在；做完才算换。</p>
+        <button class="btn btn-primary" style="margin-top:16px" data-act="v3RetestGo">开始重答</button>`);
+      return;
+    }
+    if (a === 'v3RetestGo'){
+      closeSheet();
+      try { localStorage.removeItem(V3_RACE_KEY); } catch(err){}
+      state.v3 = null;
+      show('test'); return;
+    }
+    if (a === 'v3Kind'){ state.v3pick = el.dataset.kind; state.v3drawn = null; renderPetPick(); return; }
+    if (a === 'v3DrawOpen'){ state.v3pick = 'drawn'; renderPetPick(); petDrawPad();
+      setTimeout(() => { const w = $('#padWrap'); if (w) w.scrollIntoView({block:'center', behavior:'smooth'}); }, 120); return; }
+    if (a === 'v3PadUndo'){ v3PadUndo(); return; }
+    if (a === 'v3PadClear'){ v3PadClear(); return; }
+    if (a === 'v3PadDone'){ v3PadDone(); return; }
+    if (a === 'v3Adopt'){ v3Adopt(); return; }
+    if (a === 'v3PetPage'){ show('pethome'); return; }
+    if (a === 'v3Prop'){ v3ToggleProp(el.dataset.id); return; }
+    if (a === 'v3AdoptAgain'){ v3AdoptAgain(); return; }
+    if (a === 'v3PetShare'){ petShareSheet(); return; }
+    if (a === 'v3PetShareSave'){
+      if (!state.petShare){ toast('分享卡还在生成'); return; }
+      const dl = document.createElement('a');
+      dl.href = state.petShare;
+      dl.download = `镜叙-${v3PetName()}-${stamp()}.png`;
+      document.body.appendChild(dl); dl.click(); dl.remove();
+      toast('存好了');
+      return;
+    }
+    if (a === 'v3GamePick'){ v3GamePick(el.dataset.id); return; }
+    if (a === 'v3GameAgain'){ v3GameAgain(); return; }
+    if (a === 'v3GameWear'){ v3GameWear(); return; }
+    if (a === 'v3Settle'){ v3Settle(); return; }
   });
 
   /* 照片压到长边 700px 再存：本机 localStorage 只有 5MB，原图几张就爆 */
@@ -6291,6 +6407,654 @@
     if (Array.isArray(mm)) state.myMoods = mm.filter(x => typeof x === 'string').slice(-6);
     if (localStorage.getItem('jx_bar') === '1'){ const b = $('#betabar'); if (b) b.style.display = 'none'; }
   } catch(err){}
+
+  /* ============================================================
+     v3 · 族群、初见测试、宠物家园、试衣间
+     台词全写死、数据全本机；不联网、不排名、不评价长相身材
+     ============================================================ */
+  const V3_RACE_KEY = 'jx_race';
+  const V3_NICK_KEY = 'jx_nick';
+
+  const RACES = {
+    shen: {id:'shen', n:'神族', glyph:'✦', sub:'先看见结论的人', color:'#7B3B33',
+      good:'决断快。给你一套，你就敢穿出去，不在镜子前来回换。',
+      bad:'嫌琐碎。逐件统计、逐条明细，看两眼就烦。',
+      talent:'定',
+      talentLine:'说完「今天穿什么」，卡片上多一颗「就这样」——一键记下，不用再走三十秒的表。',
+      voice:['不必挑了。这一套就是今天。','我先给结论，你再看要不要换。']},
+    ren: {id:'ren', n:'人族', glyph:'◍', sub:'靠积累过日子', color:'#6F6859',
+      good:'耐得住。一天一次的小事，你能做很久。',
+      bad:'容易囤。柜子塞满了，才想起还有出口。',
+      talent:'积',
+      talentLine:'照顾它一次，亲近多算一倍（+8）——你给的时间，都留在它身上。',
+      voice:['慢慢来。柜子会记住你穿过什么。','今天记一笔，明天就少想一次。']},
+    yao: {id:'yao', n:'妖族', glyph:'❖', sub:'别人柜里没有的，你有', color:'#8A5A3B',
+      good:'眼毒。压箱底那件，你一眼就能翻出来。',
+      bad:'热度短。一阵不来，什么都凉了。',
+      talent:'翻',
+      talentLine:'搭配先翻最久没穿的那件——你柜子里的冷门货，先见天日。',
+      voice:['压箱底那件，今天该见光了。','别总穿那三件，柜子会哭。']},
+    jing:{id:'jing', n:'精灵族', glyph:'✧', sub:'颜色先于形状', color:'#5F6B5A',
+      good:'配色。三色以内，你看着就舒服。',
+      bad:'挑剔。少于十二件，你会觉得配不出来。',
+      talent:'色',
+      talentLine:'每套多一句色数：这身几种颜色、为什么不是三色。',
+      voice:['米和墨黑，两色就够。','颜色少一点，眼睛省力。']}
+  };
+  const RACE_ORDER = ['shen','ren','yao','jing'];
+
+  function v3RaceId(){ try { return localStorage.getItem(V3_RACE_KEY) || ''; } catch(e){ return ''; } }
+  function v3Race(){ return RACES[v3RaceId()] || null; }
+  function v3Nick(){
+    let n = '';
+    try { n = (localStorage.getItem(V3_NICK_KEY) || '').trim(); } catch(e){}
+    return n || '你';
+  }
+  const PET_KINDS = {
+    cat:{n:'狸奴', d:'猫。安静的，会等在门口的那种。'},
+    fox:{n:'阿灼', d:'狐。眼睛亮，尾巴大，坐不住。'},
+    rabbit:{n:'白团', d:'兔。耳朵长，喜欢靠着人。'}
+  };
+  function v3PetName(){
+    const p = petState();
+    return String(p.name || '').trim() || (PET_KINDS[p.kind] || PET_KINDS.cat).n;
+  }
+  function v3PetDead(){ return !!petState().died; }
+
+  /* ---------------- 初见测试：十一问 ---------------- */
+  const V3_TEST = [
+    {k:'nick'},
+    {k:'a', q:'出门前十分钟，你通常在做什么？', opts:[['挑衣服，一件件比','jing'],['照镜子，看哪里不对','shen'],['找钥匙，衣服早穿好了','ren'],['发呆，等一个念头','yao']]},
+    {k:'b', q:'柜子里最舍不得的那件，是因为？', opts:[['料子好，摸一下就懂','jing'],['有故事，舍不得扔','yao'],['穿上就合适，不用想','ren'],['还没穿过，一直等机会','shen']]},
+    {k:'c', q:'朋友形容你，最像哪一句？', opts:[['想到就做','shen'],['慢慢来，但一直在','ren'],['总有怪主意','yao'],['看得很细','jing']]},
+    {k:'d', q:'走进一家店，你最先看什么？', opts:[['版型，肩线在哪','shen'],['颜色，对不对眼','jing'],['价签，值不值','ren'],['是谁做的','yao']]},
+    {k:'e', q:'一件衣服穿旧了，你通常？', opts:[['继续穿，越旧越顺','ren'],['拿去改一下','jing'],['送人，让它接着活','shen'],['留着，不穿也不扔','yao']]},
+    {k:'f', q:'你更怕哪一种？', opts:[['穿错场合','shen'],['太普通，没人记得','yao'],['撞衫','jing'],['身上不舒服','ren']]},
+    {k:'g', q:'有人问「今天穿什么」，你的第一反应？', opts:[['直接给结论','shen'],['再看一眼柜子','ren'],['翻出压箱底那件','yao'],['先想颜色','jing']]},
+    {k:'h', q:'你喜欢的房间，是哪种？', opts:[['空的，只放必要的','shen'],['满的，处处有东西','yao'],['乱中有序','ren'],['只留一束光','jing']]},
+    {k:'i', q:'如果衣服会说话，它会说你什么？', opts:[['拿不定主意','ren'],['很稳，靠着得住','shen'],['很野，说走就走','yao'],['很挑，一眼看穿','jing']]},
+    {k:'j', q:'最后：你希望这只小东西像你哪一点？', opts:[['果断','shen'],['能扛','ren'],['机灵','yao'],['细致','jing']]}
+  ];
+  function v3State(){
+    if (!state.v3) state.v3 = {qi:0, ans:{}, tally:{shen:0,ren:0,yao:0,jing:0}};
+    return state.v3;
+  }
+  function renderTest(){
+    const box = $('#testBody'); if (!box) return;
+    const t = v3State();
+    const n = V3_TEST.length;
+    const step = $('#testStep'), bar = $('#testBar');
+    if (step) step.textContent = `${String(t.qi + 1).padStart(2,'0')} / ${n} · 没有对错`;
+    if (bar) bar.style.width = Math.round((t.qi / n) * 100) + '%';
+    const q = V3_TEST[t.qi];
+    const pet = petFigure('sit','sm');
+    if (q.k === 'nick'){
+      box.innerHTML = `
+        <div class="testpet">${pet}</div>
+        <h1 class="tqh">先说说，<br>我该怎么叫你。</h1>
+        <p class="sub">写在下面就行。之后在「我」里随时能改。</p>
+        <input class="tinput" id="testNick" maxlength="8" placeholder="比如：小雪" value="${v3Nick()==='你'?'':v3Nick()}">
+        <div class="bottomdock">
+          <button class="btn btn-primary" data-act="v3Nick">往下走</button>
+        </div>
+        <p class="vprivacy">这些题只在这台手机上算，算完就只留一个结果：你属于哪一族。答案不上传。</p>`;
+      setTimeout(() => { const el = $('#testNick'); if (el) el.focus(); }, 260);
+      return;
+    }
+    box.innerHTML = `
+      <div class="testpet">${pet}</div>
+      <h1 class="tqh">${q.q}</h1>
+      <p class="sub">挑最像你的那一个。没有更好的答案。</p>
+      <div class="topts">
+        ${q.opts.map((o, i) => `<button class="topt" data-act="v3Ans" data-k="${q.k}" data-r="${o[1]}"><b>${String.fromCharCode(65+i)}</b><span>${o[0]}</span></button>`).join('')}
+      </div>
+      <button class="btn-text" style="margin:18px auto 0" data-act="v3Back">上一题</button>`;
+  }
+  function v3Answer(k, r){
+    const t = v3State();
+    t.ans[k] = r;
+    t.tally[r] = (t.tally[r] || 0) + 1;
+    if (t.qi < V3_TEST.length - 1){ t.qi++; renderTest(); }
+    else v3Commit();
+  }
+  function v3Commit(){
+    const t = v3State();
+    let best = RACE_ORDER[0], bv = -1;
+    RACE_ORDER.forEach(id => { const v = t.tally[id] || 0; if (v > bv){ bv = v; best = id; } });
+    const top = RACE_ORDER.filter(id => (t.tally[id] || 0) === bv);
+    if (top.length > 1){
+      const last = t.ans.j || t.ans.i || '';
+      if (top.includes(last)) best = last;
+    }
+    try {
+      localStorage.setItem(V3_RACE_KEY, best);
+      localStorage.setItem('jx_race_at', String(Date.now()));
+      localStorage.setItem('jx_in', '1');
+      localStorage.setItem('jx_tour', '1');
+    } catch(e){}
+    state.v3 = null;
+    state.chat = [];
+    show('race');
+  }
+
+  /* ---------------- 族群卡 ---------------- */
+  function renderRace(){
+    const box = $('#raceBody'); if (!box) return;
+    const r = v3Race() || RACES.ren;
+    const p = petState();
+    const first = !p.kind && !p.drawn;
+    box.innerHTML = `
+      <div class="eyebrow">${first ? '算完了' : '你的族群'}</div>
+      <div class="racecard" style="--rc:${r.color}">
+        <div class="rglyph">${r.glyph}</div>
+        <h1 class="racen">${r.n}</h1>
+        <p class="racesub">${r.sub}</p>
+      </div>
+      <div class="racepair">
+        <div class="rp"><i>你天生会</i><p>${r.good}</p></div>
+        <div class="rp bad"><i>你不擅长</i><p>${r.bad}</p></div>
+      </div>
+      <div class="talent">
+        <span class="tg">天赋 · ${r.talent}</span>
+        <p>${r.talentLine}</p>
+      </div>
+      <p class="sub" style="margin-top:18px">这一族不会变。除非你把这十一题重做一遍——那才算重新投一次。</p>
+      <div class="bottomdock">
+        ${first ? `<button class="btn btn-primary" data-go="petpick">领一只小东西</button>`
+                : `<button class="btn btn-primary" data-go="home">回今天</button>
+                   <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="v3Retest">重做一遍测试</button>`}
+      </div>`;
+  }
+  function raceSheet(){
+    const r = v3Race();
+    if (!r){ show('test'); return; }
+    openSheet(`
+      <div class="eyebrow">我的族群</div>
+      <div class="racecard flat" style="--rc:${r.color}">
+        <div class="rglyph">${r.glyph}</div>
+        <h2 class="racen" style="font-size:30px">${r.n}</h2>
+        <p class="racesub">${r.sub}</p>
+      </div>
+      <div class="racepair">
+        <div class="rp"><i>你天生会</i><p>${r.good}</p></div>
+        <div class="rp bad"><i>你不擅长</i><p>${r.bad}</p></div>
+      </div>
+      <div class="talent"><span class="tg">天赋 · ${r.talent}</span><p>${r.talentLine}</p></div>
+      <p class="vprivacy">族群只用来看你怎么想事，不用来给你打分。它不会因为一件衣服合不合适而改变。</p>
+      <button class="btn btn-text" style="margin:6px auto 0;display:block" data-act="v3Retest">重做一遍测试</button>`);
+  }
+
+  /* ---------------- 选一只 ---------------- */
+  function renderPetPick(){
+    const box = $('#petpickBody'); if (!box) return;
+    const p = petState();
+    const cur = state.v3pick || p.kind || '';
+    box.innerHTML = `
+      <div class="eyebrow">选一只</div>
+      <h1 class="tqh">让它住在<br>你的手机里</h1>
+      <p class="sub">三只是我画好的；也可以自己画一只。它会替你说话、替你记事，久了会饿，会等你。</p>
+      <div class="pickgrid">
+        ${Object.keys(PET_KINDS).map(k => `
+          <button class="pickc ${cur===k?'on':''}" data-act="v3Kind" data-kind="${k}">
+            ${petFigure('sit','pick',{kind:k})}
+            <b>${PET_KINDS[k].n}</b>
+            <span>${PET_KINDS[k].d}</span>
+          </button>`).join('')}
+      </div>
+      <button class="pickdraw ${cur==='drawn'?'on':''}" data-act="v3DrawOpen">自己画一只<em>手指在纸上画，画成什么样就什么样</em></button>
+      <div id="padWrap"></div>
+      ${cur && cur !== 'drawn' ? `
+        <div class="field" style="margin-top:20px">
+          <label>给它起个名字</label>
+          <input class="tinput" id="petNameIn" maxlength="6" placeholder="${PET_KINDS[cur].n}" value="${(p.name||PET_KINDS[cur].n)}">
+        </div>
+        <div class="bottomdock"><button class="btn btn-primary" data-act="v3Adopt">领它回家</button></div>`
+      : `<p class="vprivacy">选好之后，它会一直在首页右下角。喂它、梳毛、陪它坐，一天一次就够。</p>`}
+    `;
+  }
+  function petDrawPad(){
+    const wrap = $('#padWrap'); if (!wrap) return;
+    wrap.innerHTML = `
+      <div class="drawpad">
+        <canvas id="padC" width="640" height="640" aria-label="画一只"></canvas>
+        <div class="drawtools">
+          <button data-act="v3PadUndo">撤销</button>
+          <button data-act="v3PadClear">清空</button>
+          <span>画完点右边</span>
+          <button class="dprimary" data-act="v3PadDone">就这样</button>
+        </div>
+      </div>
+      <p class="vprivacy">画得不像也没关系，它是你的。</p>`;
+    const cv = $('#padC');
+    const ctx = cv.getContext('2d');
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#1B1A17'; ctx.lineWidth = 7;
+    state.v3pad = {snaps: []};
+    let drawing = false;
+    const pos = e => {
+      const r = cv.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return {x:(t.clientX - r.left) * cv.width / r.width, y:(t.clientY - r.top) * cv.height / r.height};
+    };
+    const down = e => { e.preventDefault(); drawing = true; state.v3pad.snaps.push(ctx.getImageData(0,0,cv.width,cv.height)); if (state.v3pad.snaps.length > 12) state.v3pad.snaps.shift(); const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x+0.1, p.y+0.1); ctx.stroke(); };
+    const move = e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const up = () => { drawing = false; };
+    cv.addEventListener('pointerdown', down);
+    cv.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up, {once:false});
+    cv._jxpos = {down, move, up};
+  }
+  function v3PadUndo(){
+    const cv = $('#padC'); if (!cv || !state.v3pad) return;
+    const snap = state.v3pad.snaps.pop();
+    if (snap) cv.getContext('2d').putImageData(snap, 0, 0);
+  }
+  function v3PadClear(){
+    const cv = $('#padC'); if (!cv) return;
+    cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+    if (state.v3pad) state.v3pad.snaps = [];
+  }
+  function v3PadDone(){
+    const cv = $('#padC'); if (!cv) return;
+    /* 空画布别让人领一只空气回家 */
+    const d = cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+    let ink = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 8){ ink++; if (ink > 60) break; }
+    if (ink <= 60){ toast('还是空的，先画两笔'); return; }
+    state.v3pick = 'drawn';
+    state.v3drawn = cv.toDataURL('image/png');
+    const box = $('#petpickBody');
+    if (box){
+      box.querySelector('.pickdraw').classList.add('on');
+      const wrap = $('#padWrap');
+      if (wrap) wrap.innerHTML = `
+        <div class="drawnprev"><img src="${state.v3drawn}" alt="你画的那只"></div>
+        <div class="field" style="margin-top:16px">
+          <label>给它起个名字</label>
+          <input class="tinput" id="petNameIn" maxlength="6" placeholder="小名" value="${(petState().name||'').slice(0,6)}">
+        </div>
+        <div class="bottomdock"><button class="btn btn-primary" data-act="v3Adopt">领它回家</button></div>`;
+    }
+    $$('.pickc').forEach(b => b.classList.remove('on'));
+  }
+  function v3Adopt(){
+    const kind = state.v3pick || petState().kind || 'cat';
+    const nameEl = $('#petNameIn');
+    const nm = (nameEl ? nameEl.value : '').trim().slice(0, 6);
+    const p = petState();
+    p.kind = kind === 'drawn' ? 'drawn' : kind;
+    if (kind === 'drawn' && state.v3drawn) p.drawn = state.v3drawn;
+    p.name = nm || (PET_KINDS[kind] || PET_KINDS.cat).n;
+    if (!p.born) p.born = Date.now();
+    if (!p.fed) p.fed = dayIdx(Date.now());
+    p.died = false;
+    savePet(p);
+    state.v3pick = null; state.v3drawn = null;
+    state.chat = [];
+    toast(`${p.name} 认下你了`);
+    show('home');
+  }
+
+  /* ---------------- 宠物家园 ---------------- */
+  const PET_PROPS = [
+    {id:'bowl', n:'陶碗', need:0,  x:6,  y:96,  d:'先有一只碗，吃饭才算件正事。'},
+    {id:'lamp', n:'小灯', need:12, x:86, y:44,  d:'天黑了会亮，照着一小块地方。'},
+    {id:'mat',  n:'草垫', need:24, x:78, y:98,  d:'它睡在垫子上，不睡地板。'},
+    {id:'pot',  n:'窗边草', need:36, x:4, y:52, d:'一盆不问事的绿。'}
+  ];
+  function petProps(){
+    const p = petState();
+    return Array.isArray(p.props) ? p.props : [];
+  }
+  function v3ToggleProp(id){
+    const p = petState();
+    const pr = PET_PROPS.find(x => x.id === id); if (!pr) return;
+    if (petAff() < pr.need){ toast(`亲近到 ${pr.need} 就解锁了`); return; }
+    const list = petProps().slice();
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.push(id);
+    p.props = list; savePet(p);
+    renderPetPage();
+    toast(i >= 0 ? `收起了${pr.n}` : `摆上了${pr.n}`);
+  }
+  function petPropsSvg(){
+    const on = petProps();
+    const g = (on.includes('mat') ? `<rect x="24" y="103" width="74" height="13" rx="6.5"/>` : '')
+      + (on.includes('bowl') ? `<path d="M91 104h15l-3.4 8.4H94.4z"/><path d="M93 104c4.5-3.4 8.4-3.4 11.5 0"/>` : '')
+      + (on.includes('lamp') ? `<path d="M18 44v9M14.5 53h7l-1.6 7h-3.8z"/><path d="M18 35.5v3"/>` : '')
+      + (on.includes('pot') ? `<path d="M99 96h11l-2.2 8h-6.6z"/><path d="M104.5 96v-7"/><path d="M104.5 89c-4-1-6-3-6-6 3 0 5 2 6 6M104.5 89c4-1 6-3 6-6-3 0-5 2-6 6"/>` : '');
+    if (!g) return '';
+    return `<svg class="propsvg" viewBox="0 0 120 120" fill="none" stroke="var(--ink3)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
+  }
+  /* 死：饿了太久。不推送、不催，只在你回来的时候告诉你 */
+  function v3PetCheck(){
+    const p = petState();
+    if (p.died) return true;
+    if (!p.born) return false;
+    const fed = p.fed || dayIdx(p.born);
+    const days = dayIdx(Date.now()) - fed;
+    if (days >= 12){
+      p.died = true; p.deadAt = Date.now();
+      savePet(p);
+      return true;
+    }
+    return false;
+  }
+  function renderPetPage(){
+    const box = $('#pethomeBody'); if (!box) return;
+    const p = petState();
+    const dead = v3PetCheck();
+    const h = petHunger(), t = petTier(), aff = petAff();
+    const r = v3Race();
+    const nm = v3PetName();
+    if (!p.born && !p.kind){
+      box.innerHTML = `<div class="eyebrow">宠物家园</div><h1 class="tqh">还没有<br>住进来</h1>
+        <p class="sub">先去选一只，或者自己画一只。</p>
+        <div class="bottomdock"><button class="btn btn-primary" data-go="petpick">去选一只</button></div>`;
+      return;
+    }
+    if (dead){
+      const days = Math.max(0, dayIdx(p.deadAt || Date.now()) - (p.fed || dayIdx(p.born)));
+      const keep = petProps();
+      box.innerHTML = `
+        <div class="eyebrow">宠物家园</div>
+        <div class="gonebox">
+          <div class="gonefig">${petFigure('sleep','sm')}</div>
+          <h1 class="tqh">${nm} 走了</h1>
+          <p class="sub">它等了你 ${Math.max(12, days)} 天。碗是空的，垫子还在。</p>
+          <p class="goneword">它没做错什么，你也没有。<br>只是日子隔得太久了。</p>
+        </div>
+        <div class="keeprow">
+          <i>留下的东西</i>
+          <p>${keep.length ? keep.map(id => (PET_PROPS.find(x => x.id === id) || {}).n).filter(Boolean).join(' · ') : '垫子和碗，还在柜子里'}</p>
+        </div>
+        <div class="bottomdock">
+          <button class="btn btn-primary" data-act="v3AdoptAgain">再领一只</button>
+          <button class="btn btn-text" style="margin:14px auto 0;display:block" data-go="me">先不领了</button>
+        </div>
+        <p class="vprivacy">再领一只，之前买的摆设都留着。它不会记得上一只，你会。</p>`;
+      return;
+    }
+    const propsLeft = PET_PROPS.filter(x => aff < x.need).length;
+    box.innerHTML = `
+      <div class="eyebrow">宠物家园</div>
+      <div class="petstage">
+        ${petPropsSvg()}
+        ${petFigure(h.mood === 'hungry' ? 'hungry' : 'sit','hero',{badge:true})}
+      </div>
+      <div class="pethead">
+        <h1 class="tqh" style="margin:0">${nm}</h1>
+        <div class="pettags">
+          ${r ? `<span class="ptag" data-act="v3RaceCard">${r.glyph} ${r.n}</span>` : ''}
+          <span class="ptag">${t.n}</span>
+          ${h.mood === 'hungry' ? `<span class="ptag hot">${h.hint || '它饿了'}</span>` : ''}
+        </div>
+      </div>
+      <p class="sub">${h.line}</p>
+      <div class="petnums">
+        <span><i>亲近</i><b>${aff}</b></span>
+        <span><i>陪你</i><b>${petDays()} 天</b></span>
+        <span><i>你记的</i><b>${t.sets} 套</b></span>
+        ${t.next ? `<span><i>再到「${t.next.n}」</i><b>差 ${Math.max(0, t.next.need - t.score)}</b></span>` : `<span><i>下一级</i><b>没有了</b></span>`}
+      </div>
+      <div class="petbtns">
+        <button data-act="petFeed">喂一条小鱼干</button>
+        <button data-act="petComb">梳一次毛</button>
+        <button data-act="petSat">陪它坐一会</button>
+      </div>
+      <p class="petsaid" id="petsaid"></p>
+
+      <div class="label" style="margin-top:22px">给它的家当 · 亲近了才有</div>
+      <div class="propgrid">
+        ${PET_PROPS.map(x => {
+          const open = aff >= x.need, on = petProps().includes(x.id);
+          return `<button class="propc ${open?'':'locked'} ${on?'on':''}" data-act="v3Prop" data-id="${x.id}">
+            <b>${x.n}</b><span>${open ? (on ? '已摆上' : '摆上') : `亲近 ${x.need}`}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <p class="sub" style="font-size:11.5px;color:var(--ink3)">还差 ${propsLeft} 件没解锁。摆不摆都随你，它不在意。</p>
+
+      <button class="btn btn-ghost" style="margin-top:20px;width:100%" data-act="v3PetShare">用它的今天，做一张分享卡</button>
+      <p class="sub" style="margin-top:16px;font-size:11.5px;color:var(--ink3)">${Math.max(0, dayIdx(Date.now()) - (p.fed || dayIdx(p.born)))} 天没喂了 · 连续 ${Math.max(1, dayIdx(Date.now()) - dayIdx(p.fed || p.born) + 1)} 天不来，它就撑不住</p>`;
+  }
+  function v3AdoptAgain(){
+    const p = petState();
+    const keep = petProps();
+    p.died = false; p.deadAt = 0;
+    p.born = Date.now(); p.fed = dayIdx(Date.now()); p.comb = 0; p.sat = 0; p.care = 0;
+    p.props = keep; p.name = ''; p.kind = p.kind || 'cat'; p.drawn = p.drawn || '';
+    savePet(p);
+    toast('新的一只，还是你');
+    show('petpick');
+  }
+
+  /* ---------------- 宠物 OOTD 分享卡 ---------------- */
+  function petSvgPlain(tier, mood, kind){
+    const inner = petInner(mood === 'sleep' ? 'sleep' : 'sit', tier, kind)
+      .replace(/var\(--pet-fill,#F4F1E9\)/g, '#F4F1E9')
+      .replace(/var\(--paper2,#EFEAE0\)/g, '#EFEAE0')
+      .replace(/var\(--line2,#D8D2C4\)/g, '#D8D2C4')
+      .replace(/currentColor/g, '#1B1A17');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#1B1A17" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  }
+  async function buildPetCard(){
+    const p = petState();
+    const look = LOOKS[state.look] || LOOKS[0];
+    const pieces = (look.pieces || []).map(find).filter(Boolean).slice(0, 4);
+    const cv = document.createElement('canvas');
+    cv.width = 1080; cv.height = 1440;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#F4F1E9'; ctx.fillRect(0, 0, 1080, 1440);
+    ctx.fillStyle = 'rgba(123,59,51,.12)'; ctx.fillRect(0, 0, 1080, 8);
+
+    const nm = v3PetName(), r = v3Race(), t = petTier();
+    const d = new Date();
+    ctx.fillStyle = '#565248';
+    ctx.font = '22px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    ctx.fillText(`${nm}的今天`, 64, 84);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 第 ${petDays()} 天`, 1016, 84);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#1B1A17';
+    ctx.font = '600 54px "Songti SC","Noto Serif CJK SC",serif';
+    const lines = wrapCanvasText(ctx, r ? `${r.n}的${nm}，${t.n}。` : `${nm}，${t.n}。`, 940);
+    lines.forEach((ln, i) => ctx.fillText(ln, 64, 172 + i * 66));
+
+    /* 宠物本体 */
+    const petImg = p.drawn ? await loadImage(p.drawn).catch(() => null)
+      : await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(petSvgPlain(t.i, 'sit', p.kind))).catch(() => null);
+    if (petImg){
+      const maxW = 520, maxH = 520;
+      const sc = Math.min(maxW / petImg.width, maxH / petImg.height);
+      const w = petImg.width * sc, h = petImg.height * sc;
+      ctx.drawImage(petImg, 540 - w / 2, 300, w, h);
+    }
+
+    /* 今日套装：四格，衣橱里的那几件 */
+    const imgs = await Promise.all(pieces.map(x => {
+      const src = cssImageUrl(x.imgId || x.id);
+      return src ? loadImage(src).catch(() => null) : null;
+    }));
+    const top = 900, cell = 232, gap = 16;
+    const totalW = pieces.length * cell + Math.max(0, pieces.length - 1) * gap;
+    let x0 = (1080 - totalW) / 2;
+    pieces.forEach((it, i) => {
+      const x = x0 + i * (cell + gap);
+      ctx.save();
+      ctx.fillStyle = '#FBF8F0';
+      ctx.strokeStyle = '#DDD6C7'; ctx.lineWidth = 2;
+      const r2 = 18;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, top, cell, cell, r2); else ctx.rect(x, top, cell, cell);
+      ctx.fill(); ctx.stroke();
+      const im = imgs[i];
+      if (im){
+        const sc = Math.min((cell-24) / im.width, (cell-24) / im.height);
+        const w = im.width * sc, h = im.height * sc;
+        ctx.drawImage(im, x + (cell - w)/2, top + (cell - h)/2, w, h);
+      }
+      ctx.fillStyle = '#6F6859';
+      ctx.font = '20px "PingFang SC","Noto Sans CJK SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(it.short || it.n, x + cell/2, top + cell + 34);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    });
+
+    ctx.fillStyle = '#6F6859';
+    ctx.font = '22px "PingFang SC","Noto Sans CJK SC",sans-serif';
+    const foot = `这一套没有一件是新的 · 全部来自我的衣橱`;
+    ctx.fillText(foot, 64, 1300);
+    ctx.fillStyle = '#1B1A17';
+    ctx.font = '600 26px "Songti SC","Noto Serif CJK SC",serif';
+    ctx.fillText('镜叙 · 穿得过来的那一天', 64, 1352);
+    ctx.fillStyle = 'rgba(27,26,23,.14)';
+    ctx.fillRect(64, 1378, 952, 1);
+    return cv.toDataURL('image/png');
+  }
+  function petShareSheet(){
+    openSheet(`
+      <h2>${v3PetName()}的今天</h2>
+      <p class="shsub">3:4 竖图，宠物 + 今天这一套。只出现这套的几件，不露衣橱别的东西。</p>
+      <div id="petShareSlot" style="margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#F4F1E9;min-height:220px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px">正在生成…</div>
+      <button class="btn btn-primary" style="margin-top:16px" data-act="v3PetShareSave" id="petShareSave" disabled>保存图片</button>
+      <p class="vprivacy">发出去之前看一眼：里面只有今天这几件，没有你的身体，也没有你的脸。</p>`);
+    buildPetCard().then(url => {
+      state.petShare = url;
+      const slot = $('#petShareSlot');
+      if (slot){ slot.style.minHeight = '0'; slot.innerHTML = `<img src="${url}" style="width:100%;display:block" alt="宠物分享卡">`; }
+      const b = $('#petShareSave'); if (b) b.disabled = false;
+    }).catch(() => {
+      const slot = $('#petShareSlot'); if (slot) slot.textContent = '生成失败，回上一页再试一次。';
+    });
+  }
+
+  /* ---------------- 试衣间：三件里挑一件 ---------------- */
+  const GAME_ROUNDS = [
+    {scene:'去看一个展，周末下午', slot:['上装','连衣裙'], hint:'不必正式，但要像出过门。'},
+    {scene:'和人谈事，一小时', slot:['下装'], hint:'坐下来要体面，站着要利落。'},
+    {scene:'走很久的路，带一双鞋', slot:['鞋履'], hint:'脚不疼，人才有底气。'}
+  ];
+  function gameState(){
+    if (!state.game) state.game = {step:0, picks:[], cands:null, done:false};
+    return state.game;
+  }
+  function gamePool(step){
+    const g = GAME_ROUNDS[step];
+    /* 只在本题的品类里挑。品类不够三件就照实摆出来，不拿别的品类凑数。 */
+    let list = ITEMS.filter(it => g.slot.includes(it.cat));
+    if (!list.length) list = ITEMS.filter(it => g.slot.includes(it.cat) || it.slot === 'top');
+    list = list.slice().sort((a, b) => (a.worn || 0) - (b.worn || 0));
+    /* 三件里至少有一件是常穿的，不然像在故意为难人 */
+    const common = list.filter(it => (it.worn || 0) > 6).sort((a, b) => (b.worn || 0) - (a.worn || 0));
+    const out = [];
+    if (common.length && list.length > 2) out.push(common[0]);
+    list.forEach(it => { if (out.length < 3 && !out.includes(it)) out.push(it); });
+    return out.slice(0, 3);
+  }
+  function renderGame(){
+    const box = $('#gameBody'); if (!box) return;
+    const g = gameState();
+    if (!ITEMS.length){
+      box.innerHTML = `<div class="eyebrow">试衣间</div><h1 class="tqh">柜子是空的</h1>
+        <p class="sub">先去衣橱放两三件，再来玩。</p>
+        <div class="bottomdock"><button class="btn btn-primary" data-go="wardrobe">去衣橱</button></div>`;
+      return;
+    }
+    if (g.done){ renderGameResult(box, g); return; }
+    const rd = GAME_ROUNDS[g.step];
+    const cands = g.cands || (g.cands = gamePool(g.step));
+    box.innerHTML = `
+      <div class="eyebrow">试衣间 · ${g.step + 1} / ${GAME_ROUNDS.length}</div>
+      <div class="scenecard">
+        <i>今天要去</i>
+        <b>${rd.scene}</b>
+        <span>${rd.hint}</span>
+      </div>
+      <h1 class="tqh" style="font-size:24px">${['','一件','两件','三件'][cands.length] || cands.length + ' 件'}里挑一件</h1>
+      <div class="gamegrid">
+        ${cands.map(it => `<button class="gamec" data-act="v3GamePick" data-id="${it.id}">
+          ${tile(it)}
+          <b>${it.short || it.n}</b>
+          <span>穿过 ${it.worn || 0} 次 · ${it.color || ''}</span>
+        </button>`).join('')}
+      </div>
+      ${g.picks.length ? `<div class="picked">已选：${g.picks.map(id => (find(id)||{}).short).filter(Boolean).join(' · ')}</div>` : ''}
+      <p class="vprivacy">没有分数，也不排名。挑完给你一句实话：这身几种颜色、哪一件是为了省事。</p>`;
+  }
+  function v3GamePick(id){
+    const g = gameState();
+    g.picks.push(id); g.cands = null; g.step++;
+    if (g.step >= GAME_ROUNDS.length) g.done = true;
+    renderGame();
+  }
+  function renderGameResult(box, g){
+    const pieces = g.picks.map(find).filter(Boolean);
+    const colors = Array.from(new Set(pieces.map(p => p.color).filter(Boolean)));
+    const n = colors.length;
+    const colorLine = n <= 2 ? `只有 ${n} 种颜色，眼睛不用忙。` : `${n} 种颜色，有点热闹——不一定是坏事，看你敢不敢。`;
+    const old = pieces.filter(p => (p.worn || 0) <= 6).length;
+    const oldLine = old ? `有 ${old} 件是压箱底的，今天总算见了光。` : '全是常穿的，稳妥，没有惊喜。';
+    box.innerHTML = `
+      <div class="eyebrow">试衣间 · 挑完了</div>
+      <div class="reslook">${pieces.map(p => tile(p)).join('')}</div>
+      <h1 class="tqh" style="font-size:26px">${statement({pieces:g.picks})}</h1>
+      <p class="sub">${colorLine}${oldLine}</p>
+      <div class="resrow">
+        ${pieces.map(p => `<span>${p.short || p.n}</span>`).join('')}
+      </div>
+      <div class="bottomdock">
+        <button class="btn btn-primary" data-act="v3GameAgain">再来一局</button>
+        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="v3GameWear">就穿这一身</button>
+      </div>
+      <p class="vprivacy">这只是玩。真正的搭配还是回「今天」，它会按天气和场合给你一套。</p>`;
+  }
+  function v3GameAgain(){
+    state.game = {step:0, picks:[], cands:null, done:false};
+    renderGame();
+    toast('换一个下午，再来');
+  }
+  function v3GameWear(){
+    const g = gameState();
+    const now = new Date();
+    state.wears.push({d:(now.getMonth()+1) + '.' + String(now.getDate()).padStart(2,'0'), pieces:g.picks.slice(), feel:'刚刚好', t:Date.now()});
+    try { localStorage.setItem('jx_wears', JSON.stringify(state.wears.slice(-400))); } catch(e){}
+    toast('记下了：今天这身');
+    show('home');
+  }
+
+  /* ---------------- 入口接线 ---------------- */
+  function v3Bootstrap(){
+    const r = v3RaceId();
+    const p = petState();
+    let cover = false;
+    try { cover = localStorage.getItem('jx_cover') === '1'; } catch(e){}
+    if (!r) return cover ? 'test' : 'welcome';
+    if (!p.kind && !p.drawn) return 'petpick';
+    return '';
+  }
+  /* 种族的小动作：接到搭配引擎上 */
+  function v3TuneLook(idx){
+    if (v3RaceId() !== 'yao') return idx;
+    let best = idx, bw = Infinity;
+    LOOKS.forEach((lk, i) => {
+      if (!lk.pieces || !lk.pieces.length) return;
+      const w = lk.pieces.reduce((s, id) => s + ((find(id) || {}).worn || 0), 0);
+      if (w < bw){ bw = w; best = i; }
+    });
+    return best;
+  }
+  function v3ColorLine(){
+    if (v3RaceId() !== 'jing') return '';
+    const look = LOOKS[state.look] || LOOKS[0];
+    const cols = Array.from(new Set((look.pieces || []).map(id => (find(id) || {}).color).filter(Boolean)));
+    if (!cols.length) return '';
+    return ` 这身 ${cols.length} 种颜色：${cols.join('、')}。${cols.length <= 2 ? '两色以内，最省心。' : '再多一种就乱了。'}`;
+  }
+  function v3AffStep(){ return v3RaceId() === 'ren' ? 2 : 1; }
+
   paintPets();
   renderAtlas();
   renderHome();
@@ -6299,5 +7063,6 @@
   renderMe();
   let seenIn = false;
   try { seenIn = localStorage.getItem('jx_in') === '1' && !isGuest(); } catch(e){}
-  show(seenIn ? 'home' : 'welcome');
+  const boot = v3Bootstrap();
+  show(boot || (seenIn ? 'home' : 'welcome'));
 })();

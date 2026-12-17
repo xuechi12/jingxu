@@ -15,8 +15,8 @@
 <meta property="og:type" content="website">
 <!-- 首屏先把底色和状态栏钉住：网慢时不会白闪一下，也不会让图标先变大再缩回去 -->
 <style>html,body{background:#F4F1E9;margin:0}.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.statusbar .right{display:flex;align-items:center;gap:5px}.sbi{width:16px;height:11px;display:block}</style>
-<link rel="stylesheet" href="styles.css?v=50">
-<link rel="stylesheet" href="assets.css?v=50">
+<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="assets.css?v=51">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -98,9 +98,9 @@
         </div>
         <div class="bottom">
           <div class="line">你有的衣服，<br>够你今天穿。</div>
-          <button class="btn btn-primary" data-go="auth">开始</button>
+          <button class="btn btn-primary" data-go="test">开始</button>
           <button class="wlogin" data-act="openLogin">已有账号，登录</button>
-          <div class="foot">内测版 2.0 · 资料只存在这台设备</div>
+          <div class="foot">内测版 3.0 · 资料只存在这台设备</div>
         </div>
       </div>
     </section>
@@ -154,138 +154,6 @@
       <div id="quizBody"></div>
     </section>
 
-    <!-- 01 guide 1 -->
-    <section class="view" id="v-guide1">
-      <div class="eyebrow">01 / 07 · 使用手册</div>
-      <h1>先说<br>这里不做什么</h1>
-      <p class="sub">五句话说清。看完再用，比什么都会用更要紧。</p>
-      <div style="margin-top:18px">
-        <div class="rule"><b>01</b><h3>不推荐你买新衣</h3><p>搭配只从你已经有的里面取。没有商品链接，没有「限时」，也没有「加购」。想买新的，这里帮不上忙。</p></div>
-        <div class="rule"><b>02</b><h3>不评价长相和身材</h3><p>没有打分，不说「你不适合」。只谈今天这一身、这个场合，以及它为什么合适。</p></div>
-        <div class="rule"><b>03</b><h3>不排名，不公开</h3><p>衣橱只有你能看。广场发帖默认匿名，没有榜、没有热门、没有「谁穿得更好」。</p></div>
-        <div class="rule"><b>04</b><h3>不催你记</h3><p>没有连续天数，没有断签提醒，也不会在半夜推「你今天还没打开」。想起来再记，记一天也算。</p></div>
-        <div class="rule"><b>05</b><h3>不变现你的数据</h3><p>没有广告定向，不把衣橱卖给品牌，不要求注册才能用。免费版能一直用，会员是给「装不下、想翻回去」的人。</p></div>
-      </div>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-go="guide2">下一步</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
-      </div>
-    </section>
-
-    <!-- 02 guide 2 -->
-    <section class="view" id="v-guide2">
-      <div class="eyebrow">02 / 07 · 五个格子</div>
-      <h1>整个软件<br>就这五格</h1>
-      <p class="sub">一个功能只有一个入口。找不到，就是这里没有——不会藏在第三层。</p>
-      <div style="margin-top:18px">
-        <div class="rule"><b>今天</b><h3>开口的地方</h3><p>跟青梧说一句：明天见谁、冷不冷、想不想费心。她给一套四件，全部来自你的衣橱。说「换一套」就换，说「穿完了」就记一笔。<br>什么时候用：早上出门前，或者前一晚先想好。</p></div>
-        <div class="rule"><b>衣橱</b><h3>你的东西都在这</h3><p>加一件（拍照或选图，自动去掉背景）、改季节与场合、看穿了几次、标「很久没穿」、放进出口。<br>什么时候用：换季收衣、买了新衣、想清一批。</p></div>
-        <div class="rule"><b>打理</b><h3>动手，不是被推荐</h3><p>妆发图鉴（44 款发型 / 27 款妆面）、护肤打卡、收纳位置、改衣记录、身材与版型（围度默认收起，不公开）。<br>什么时候用：想换发型、想记护肤、衣服要改。</p></div>
-        <div class="rule"><b>服务</b><h3>人和手艺人</h3><p>广场（匿名）+ 找手艺人：搭配师、收纳师、妆发、改衣。想让人替你挑，在这里发一条；不想露脸就匿名。<br>什么时候用：拿不定主意，或者需要有人上门/到店。</p></div>
-        <div class="rule"><b>我</b><h3>设置与出口</h3><p>身份、皮肤、会员、周报、本周排期、导出、备份、衣橱出口、新手指引、功能导览。<br>什么时候用：换皮肤、换身份、换手机前备份。</p></div>
-      </div>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-go="guide3">下一步</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
-      </div>
-    </section>
-
-    <!-- 03 guide 3 -->
-    <section class="view" id="v-guide3">
-      <div class="eyebrow">03 / 07 · 怎么开口</div>
-      <h1>说一句<br>就够了</h1>
-      <p class="sub">不用挑衣服，也不用选风格。六句话，覆盖大多数早上。</p>
-      <div style="margin-top:16px">
-        <div class="rule"><b>说</b><h3>「明天要见客户，不知道穿什么」</h3><p>她先给结论：见人，收在两色以内。白衬衫、黑西裤——肩线能撑住。再给理由，最后才是图。</p></div>
-        <div class="rule"><b>说</b><h3>「有点冷」「外面有风」</h3><p>她加一件外套，从你柜子里挑厚的；不会让你硬扛，也不会让你去买。</p></div>
-        <div class="rule"><b>说</b><h3>「今天不想想」</h3><p>她给最省事的那套：穿过、合适、不用熨。不追问，也不教育你。</p></div>
-        <div class="rule"><b>说</b><h3>「换一套」「换一件」</h3><p>立刻换。最多换到你满意，她不会嫌你麻烦，也不会说「已经很好看了」来结束对话。</p></div>
-        <div class="rule"><b>说</b><h3>「穿完了」</h3><p>直接进「记一笔」：这套、场合、感觉如何。只记给你自己看，不排名、不公开。</p></div>
-        <div class="rule"><b>说</b><h3>「这件是不是该扔了」</h3><p>她只给四条路：留着、改、捐、转。不替你决定，也不劝你留。</p></div>
-      </div>
-      <p class="sub" style="margin-top:18px">她只认几个词：见谁、冷热、换、穿完。说一半、说方言、打错字，都能听懂。</p>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-go="guide4">下一步</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
-      </div>
-    </section>
-
-    <!-- 03b guide 4 -->
-    <section class="view" id="v-guide4">
-      <div class="eyebrow">04 / 07 · 一套怎么来的</div>
-      <h1>不是随机<br>是减法</h1>
-      <p class="sub">她要做的不是「给你一套好看的」，是「从你有的里面，减到只剩一套」。</p>
-      <div style="margin-top:18px">
-        <div class="rule"><b>01</b><h3>先看今天</h3><p>气温、有没有下雨、你说没说场合。都没说，就按「日常、不用费心」处理。</p></div>
-        <div class="rule"><b>02</b><h3>再从柜里筛</h3><p>只看你标过季节对、场合对的；很久没穿的会被优先想到，因为它更需要一个场合。</p></div>
-        <div class="rule"><b>03</b><h3>四件结构</h3><p>上装 + 下装 + 外套（冷才给）+ 鞋包。少一件就是少一件，不会硬凑第四件让你觉得「完整」。</p></div>
-        <div class="rule"><b>04</b><h3>为什么总是那一件</h3><p>它最近穿过、场合对、你没说过不舒服。想换就点「换一件」，不用解释理由。</p></div>
-        <div class="rule"><b>05</b><h3>她不会做的事</h3><p>不因为「显瘦」挑衣服，不猜你的体重，不按流行排序，也不把同一套推给所有人。衣服合不合适，和你是谁没关系。</p></div>
-      </div>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-go="guide5">下一步</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
-      </div>
-    </section>
-
-    <!-- 03c guide 5 -->
-    <section class="view" id="v-guide5">
-      <div class="eyebrow">05 / 07 · 东西是你的</div>
-      <h1>数据<br>在你手上</h1>
-      <p class="sub">五件事，写在前面，不是等你用久了才说。</p>
-      <div style="margin-top:18px">
-        <div class="rule"><b>01</b><h3>只存在这台手机</h3><p>衣橱、照片、记录都在本机浏览器里，我们看不到。不登录也能先逛，登录只是把记录认下来、把引导接着走完。换手机、清缓存，就一起没了。</p></div>
-        <div class="rule"><b>02</b><h3>换手机用备份码</h3><p>「我 → 备份与恢复」生成一串 JX1. 开头的字，复制到新手机粘贴即可。它是编码，不是加密，别发到公开地方。恢复会覆盖当前数据。</p></div>
-        <div class="rule"><b>03</b><h3>备份码永远免费</h3><p>把数据搬走是你的权利，不收钱：备份码随时生成、随时恢复。要 CSV / JSON 文件是会员，但离开这栋房子的路一直是通的。</p></div>
-        <div class="rule"><b>04</b><h3>衣服可以放走</h3><p>「我 → 衣橱出口」标记捐 / 改 / 转 / 收。这里只记一笔，去哪、给谁，都由你定；不问地址，也不代收。</p></div>
-        <div class="rule"><b>05</b><h3>想全删，就全删</h3><p>清掉浏览器数据，等于把这个衣橱整个删掉。没有「注销账号」这一步——因为本来就没有账号。</p></div>
-      </div>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-go="guide6">下一步</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
-      </div>
-    </section>
-
-    <!-- 03d guide 6 · 身份 -->
-    <section class="view" id="v-guide6">
-      <div class="eyebrow">06 / 07 · 身份与青梧</div>
-      <h1>她怎么称呼你<br>由你定</h1>
-      <p class="sub">四个身份，只改口气，不改结论。同一件衣服合不合适，和你选谁没关系。</p>
-      <div style="margin-top:18px">
-        <div class="rule"><b>公主</b><h3>掌事女官 · 称「公主」· 自称奴婢</h3><p>宫里的小主子。她说话轻，会先把衣裳备好，再问今天见谁。</p></div>
-        <div class="rule"><b>女皇</b><h3>白袍大臣 · 称「陛下」· 自称微臣</h3><p>说一不二。她句子短、先给结论，不多劝。</p></div>
-        <div class="rule"><b>小姐</b><h3>双髻丫鬟 · 称「小姐」· 自称奴婢</h3><p>府上的姑娘。她更像贴身的人，会提醒你带伞、换鞋。</p></div>
-        <div class="rule"><b>公子</b><h3>紫纱书童 · 称「公子」· 自称小的</h3><p>府上的少爷。少即是多，她会主动删掉多余的一件。</p></div>
-        <div class="rule"><b>她记得什么</b><h3>只记你答应过的事</h3><p>你标了「要改」的衣服、上次说「有点紧」的那件。她会在下一次开口时先提这个，不翻旧账，也不评价。</p></div>
-        <div class="rule"><b>她不是什么</b><h3>不是大模型，不联网</h3><p>全部是本地写好的句子，按日期轮换，所以她不会瞎编，也不会突然说教。句子是死的，场合是活的——她给的是起点，不是判决。不喜欢，可以在「我」里关掉。</p></div>
-      </div>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-go="guide7">下一步</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">直接去看今天</button>
-      </div>
-    </section>
-
-    <!-- 03e guide 7 · 为什么长这样 -->
-    <section class="view" id="v-guide7">
-      <div class="eyebrow">07 / 07 · 为什么长这样</div>
-      <h1>这些地方<br>是故意的</h1>
-      <p class="sub">界面不解释自己。理由都放在这一页，看完就可以忘掉。</p>
-      <div style="margin-top:18px">
-        <div class="rule"><b>01</b><h3>首页只有「今天」，没有广场</h3><p>广场在「服务」里，只有一个。首页用来决定今天穿什么，不是用来刷的。</p></div>
-        <div class="rule"><b>02</b><h3>没有排行榜，也不公开</h3><p>穿搭一旦比分，就会开始比人。所以这里只有你自己看得见的记录。</p></div>
-        <div class="rule"><b>03</b><h3>不推荐你买，也不推新品</h3><p>没有商品链接，也没有「限时」。她只从你已经有的里面挑。</p></div>
-        <div class="rule"><b>04</b><h3>输入框钉在最下面</h3><p>你随时能开口，不用先滑回顶部找按钮。四颗常用话也一起钉着，少打几个字。</p></div>
-        <div class="rule"><b>05</b><h3>五个格子，一个功能一个口</h3><p>同一个功能不会在三个地方都能点进去。找不到就是没有，不会藏。</p></div>
-        <div class="rule"><b>06</b><h3>纸的颜色，慢的动效</h3><p>米白纸底、细线、少红点，是为了让你看完就走，而不是多停十分钟。动效一律 0.3 秒上下，不晃眼。</p></div>
-        <div class="rule"><b>07</b><h3>不说「算法」「智能推荐」</h3><p>这些词只会让你猜它想干什么。她只说人话：今天见谁、穿哪件、为什么。</p></div>
-        <div class="rule"><b>08</b><h3>内测期，预约和发布只是演示</h3><p>广场发帖、找手艺人、约搭配师，点下去只留在这台手机上：别人看不到，也不会真有人接单、扣款。正式版才接真的。</p></div>
-      </div>
-      <div class="bottomdock">
-        <button class="btn btn-primary" data-act="tourStart">带我走一遍（30 秒）</button>
-        <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="guideSkip">我直接开始</button>
-      </div>
-    </section>
-
     <!-- 04 home -->
     <section class="view with-tab homeflex" id="v-home">
       <div class="homehead">
@@ -293,7 +161,7 @@
           <span class="eyebrow" id="homeDate">12.11 · 周五 · 深圳</span>
           <div class="rolepills" id="homeRoles"></div>
         </div>
-        <h1 class="homeh1">今天穿什么，<br>问青梧。</h1>
+        <h1 class="homeh1">今天穿什么，<br>问<span id="homeWho">狸奴</span>。</h1>
         <div class="homewx" id="homeWx">22° · 多云</div>
         <button class="guestbar" id="homeGuest" data-act="openLogin" hidden>游客 · 记录不保存，登录后衣橱才留得住<i class="chev"></i></button>
         <button class="tourcta" id="tourCta" data-act="tourStart" hidden>第一次来 · 30 秒认一下这五个格子<i class="chev"></i></button>
@@ -542,6 +410,13 @@
       </div>
       <button class="badge" id="memberBadge">免费版</button>
 
+      <div class="label" style="margin-top:22px">它和我</div>
+      <div class="rows">
+        <button class="row" data-go="pethome"><span class="rl">宠物家园</span><span class="rr"><span id="petRowVal">狸奴</span> <i class="chev"></i></span></button>
+        <button class="row" data-act="v3RaceCard"><span class="rl">我的族群</span><span class="rr"><span id="raceRowVal">神族</span> <i class="chev"></i></span></button>
+        <button class="row" data-go="game"><span class="rl">试衣间</span><span class="rr">三件里挑一件 <i class="chev"></i></span></button>
+      </div>
+
       <div class="label" style="margin-top:22px">记录</div>
       <div class="rows">
         <button class="row" data-go="atlas"><span class="rl">图鉴</span><span class="rr"><span id="atlasMeCount">0</span> 套 <i class="chev"></i></span></button>
@@ -562,10 +437,7 @@
 
       <div class="label">帮助</div>
       <div class="rows">
-        <button class="row" data-act="obRestart"><span class="rl">上手引导</span><span class="rr">7 步 · 带着做一遍 <i class="chev"></i></span></button>
-        <button class="row" data-go="guide1"><span class="rl">使用手册</span><span class="rr">7 页 · 约 3 分钟 <i class="chev"></i></span></button>
-        <button class="row" data-act="tourStart"><span class="rl">功能导览</span><span class="rr">5 格 · 30 秒 <i class="chev"></i></span></button>
-        <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr">版本 2.0 · 内测 <i class="chev"></i></span></button>
+        <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr">版本 3.0 · 内测 <i class="chev"></i></span></button>
       </div>
 
       <div class="label">账号与社区</div>
@@ -578,7 +450,7 @@
       </div>
       <button class="btn-text" style="margin:26px auto 8px;display:block" data-act="reset">重置内测数据</button>
 
-      <button class="mefoot" id="mePet" data-act="petSheet"></button>
+      <button class="mefoot" id="mePet" data-act="v3PetPage"></button>
     </section>
 
     <!-- 10 atlas -->
@@ -655,29 +527,37 @@
       <div class="bottomdock"><button class="btn btn-primary" data-act="nextWeek">排下周的五套</button></div>
     </section>
 
-  </main>
-
-  <!-- 上手引导：注册之后，一步一步带做一遍 -->
-  <div class="obmask" id="obMask" hidden>
-    <div class="obspot" id="obSpot" hidden></div>
-    <div class="obarrow" id="obArrow" hidden aria-hidden="true"><svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M10 2v15"/><path d="M3.5 11.5 10 18l6.5-6.5"/></svg></div>
-    <div class="obcard" id="obCard" role="dialog" aria-modal="true" aria-labelledby="obTitle">
-      <div class="obtop">
-        <span class="obstep" id="obStep">上手 · 01 / 07</span>
-        <button class="oblater" data-act="obLater">等会儿再做</button>
+    <!-- 00c 初见测试 -->
+    <section class="view" id="v-test">
+      <div class="testwrap">
+        <div class="testtop"><span class="eyebrow" id="testStep">01 / 11</span><div class="testbar"><i id="testBar"></i></div></div>
+        <div id="testBody"></div>
       </div>
-      <div class="obdots" id="obDots"></div>
-      <div class="obtag" id="obTag">先认一下门</div>
-      <h2 id="obTitle">五个格子，一个口一件事</h2>
-      <p class="obdesc" id="obDesc"></p>
-      <ul class="obwhy" id="obWhy"></ul>
-      <button class="btn btn-primary" id="obCta" data-act="obDo">知道了，下一步</button>
-      <button class="btn btn-text obskip" id="obSkipStep" data-act="obSkipStep">这步跳过</button>
-      <p class="obfoot" id="obFoot">共 7 步 · 大约 3 分钟 · 随时能退出</p>
-    </div>
-  </div>
+    </section>
 
-  <button class="obpill" id="obPill" data-act="obResume" hidden><b id="obPillNum">上手 1/7</b><span>继续</span></button>
+    <!-- 00d 族群 -->
+    <section class="view" id="v-race">
+      <div id="raceBody"></div>
+    </section>
+
+    <!-- 00e 选一只 -->
+    <section class="view" id="v-petpick">
+      <div id="petpickBody"></div>
+    </section>
+
+    <!-- 00f 宠物家园 -->
+    <section class="view" id="v-pethome">
+      <button class="back" data-go="me">‹ 我的</button>
+      <div id="pethomeBody"></div>
+    </section>
+
+    <!-- 00g 试衣间 -->
+    <section class="view" id="v-game">
+      <button class="back" data-back>‹ 返回</button>
+      <div id="gameBody"></div>
+    </section>
+
+  </main>
 
   <nav class="tabbar" id="tabbar">
     <button class="tab on" data-go="home">
@@ -726,10 +606,10 @@
 </div>
 </div>
 
-<script src="app.js?v=50"></script>
+<script src="app.js?v=51"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=50").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=51").catch(() => {}));
 }
 </script>
 </body>
