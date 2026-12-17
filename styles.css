@@ -2324,7 +2324,8 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 .provbox .row{width:100%}
 
 /* 版本卡：竖向排列，选中的把价钱放大 */
-.vplans{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.vplans{display:flex;flex-direction:column;gap:10px;margin-top:20px;padding-bottom:8px}
+#v-plan{padding-bottom:130px}
 .vplan{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px;position:relative}
 .vplan.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .vplan.hot:after{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--wine,#7B3B33)}

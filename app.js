@@ -6560,8 +6560,9 @@
         </g>
         <!-- 蝴蝶 + 更多小花 -->
         <g class="fly" stroke="none">
-          <ellipse cx="58" cy="34" rx="2.6" ry="1.9" fill="${part==='night' ? '#C9B98A' : '#F2A97E'}"/>
-          <ellipse cx="61.4" cy="34" rx="2.2" ry="1.6" fill="${part==='night' ? '#BFAE7E' : '#F6C08F'}"/>
+          <path d="M58 33.4c-2.6-2.6-5.6-1.8-5.6.9 0 2.4 3 3.6 5.6 1.6z" fill="${part==='night' ? '#C9B98A' : '#F2A97E'}"/>
+          <path d="M58 33.4c2.6-2.6 5.6-1.8 5.6.9 0 2.4-3 3.6-5.6 1.6z" fill="${part==='night' ? '#BFAE7E' : '#F7C892'}"/>
+          <circle cx="58" cy="35" r=".85" fill="#6E5445"/>
         </g>
         <g stroke="none">
           <circle cx="14" cy="76" r="1.6" fill="${part==='night' ? '#D8C48A' : '#F2B8C6'}"/>
