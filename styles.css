@@ -2383,3 +2383,24 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
   #chatChips{display:none}
   .homewx{margin-bottom:-2px}
 }
+
+/* ========== 12.17z18 · 云端账号（可选模块） ========== */
+.cl{font-size:10.5px;letter-spacing:.16em;color:var(--ink3);margin:4px 0 10px}
+.cl-h{font-family:var(--serif);font-size:21px;font-weight:500;margin:0 0 8px;letter-spacing:.02em;line-height:1.35}
+.cl-p{font-size:12.5px;line-height:1.85;color:var(--ink2);margin:0 0 14px}
+.cl-l{display:block;font-size:11.5px;color:var(--ink3);margin:12px 0 0}
+.cl-l .tinput{margin-top:6px;width:100%;box-sizing:border-box}
+.cl-code{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:6px}
+.cl-code .tinput{flex:1 1 auto;width:100%;min-width:0;margin-top:0;box-sizing:border-box}
+.cl-send{width:auto;min-width:0;flex:0 0 auto;white-space:nowrap;height:44px;font-size:11.5px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink2)}
+.cl-l > .tinput{margin-top:6px}
+.cl-addr .tinput{margin-top:0}
+.cl-srv{font-size:11px;color:var(--ink3);margin:0 0 6px;letter-spacing:.02em}
+.cl-out{background:none;border:0}
+.cl-btns{display:flex;gap:10px;margin-top:16px}
+.cl-btns .btn{flex:1}
+.cl-note{font-size:11px;line-height:1.7;color:var(--ink3);margin:10px 0 0}
+.cl-addr{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.cl-addr span{font-size:11px;color:var(--ink3);flex:none}
+.cl-addr .tinput{flex:1;min-width:0;font-size:11.5px}
+.cl-out{margin-top:18px;font-size:12px;color:var(--ink3)}

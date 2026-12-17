@@ -15,8 +15,8 @@
 <meta property="og:type" content="website">
 <!-- 首屏先把底色和状态栏钉住：网慢时不会白闪一下，也不会让图标先变大再缩回去 -->
 <style>html,body{background:#F4F1E9;margin:0}.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.statusbar .right{display:flex;align-items:center;gap:5px}.sbi{width:16px;height:11px;display:block}</style>
-<link rel="stylesheet" href="styles.css?v=54">
-<link rel="stylesheet" href="assets.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
+<link rel="stylesheet" href="assets.css?v=55">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -438,6 +438,7 @@
       <div class="rows">
         <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr" id="memberRowVal">免费版 · 30 件 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
+        <button class="row" data-cloud="open"><span class="rl">云端账号</span><span class="rr" id="cloudRowVal">没开 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 会员 <i class="chev"></i></span></button>
         <button class="row" data-act="backup"><span class="rl">备份与恢复</span><span class="rr">一串字 · 换手机不丢 <i class="chev"></i></span></button>
         <button class="row" data-go="exit"><span class="rl">衣橱出口</span><span class="rr">捐 · 改 · 转 · 收 <i class="chev"></i></span></button>
@@ -600,10 +601,11 @@
 </div>
 </div>
 
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
+  <script src="cloud.js?v=55"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=54").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=55").catch(() => {}));
 }
 </script>
 </body>

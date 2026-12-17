@@ -2685,14 +2685,26 @@
     const el = $('#planCode');
     const raw = (el && el.value || '').trim();
     if (!raw){ toast('先把码填上'); return; }
+    const done = () => {
+      setPlanSeen(planId);
+      closeSheet();
+      const pl = planOf(planId);
+      toast(`${pl.n}已开通${pl.life ? '' : ' · 到 ' + vipUntilText()}`);
+      renderPlan(); renderMe(); renderMember();
+      const p = petState();
+      setTimeout(() => show((!p.kind && !p.drawn) ? 'petpick' : 'home'), 220);
+    };
+    /* 登录了云端账号：码在服务端核销，一个码只能绑一个号，换手机也认 */
+    if (window.JXCloud && window.JXCloud.loggedIn()){
+      toast('正在核销…');
+      window.JXCloud.redeem(raw).then(r => {
+        if (!r || !r.ok){ toast((r && r.error) || '这个码对不上'); return; }
+        done();
+      });
+      return;
+    }
     if (!unlockVipWith(raw, planId)){ toast('这个码对不上，检查一下'); return; }
-    setPlanSeen(planId);
-    closeSheet();
-    const pl = planOf(planId);
-    toast(`${pl.n}已开通${pl.life ? '' : ' · 到 ' + vipUntilText()}`);
-    renderPlan(); renderMe(); renderMember();
-    const p = petState();
-    setTimeout(() => show((!p.kind && !p.drawn) ? 'petpick' : 'home'), 220);
+    done();
   }
 
   /* ---------------- quiz ---------------- */
@@ -6946,6 +6958,15 @@
   renderWardrobe();
   renderMutual();
   renderMe();
+  /* 给云端模块留的重绘口子（它改完 localStorage 后调用） */
+  window.JXHooks = {
+    rerender(){
+      renderMe(); renderHome(); renderWardrobe(); renderPetHome();
+      if (state.route === 'pethome') renderPetPage();
+      if (state.route === 'member') renderMember();
+      if (state.route === 'plan') renderPlan();
+    }
+  };
   const boot = v3Bootstrap();
   show(boot || 'home');
 })();
