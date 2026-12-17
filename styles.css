@@ -2209,6 +2209,7 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 .testwrap{display:flex;flex-direction:column;min-height:100%}
 .testtop{display:flex;align-items:center;gap:14px;padding-top:6px}
 .testtop .eyebrow{margin:0;flex:0 0 auto;font-size:10.5px;white-space:nowrap}
+.testbar i{min-width:6px}
 .testbar{flex:1 1 0;min-width:0;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 .testbar i{display:block;height:100%;background:var(--ink);transition:width .38s var(--ease)}
 .testpet{display:flex;justify-content:flex-end;margin:10px 0 2px;color:var(--ink3);opacity:.85}

@@ -6494,7 +6494,7 @@
         <h1 class="tqh">先说说，<br>我该怎么叫你。</h1>
         <p class="sub">写在下面就行。之后在「我」里随时能改。</p>
         <input class="tinput" id="testNick" maxlength="8" placeholder="比如：小雪" value="${v3Nick()==='你'?'':v3Nick()}">
-        <div class="bottomdock">
+        <div class="bottomdock" style="margin-top:20px">
           <button class="btn btn-primary" data-act="v3Nick">往下走</button>
         </div>
         <p class="vprivacy">这些题只在这台手机上算，算完就只留一个结果：你属于哪一族。答案不上传。</p>`;
