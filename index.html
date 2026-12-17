@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>镜叙 2.0 · 衣橱、形象与服务</title>
-<meta name="description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴、服务预约与匿名灵感广场。">
-<meta name="robots" content="noindex, nofollow">
+<title>镜叙 2.1｜把衣橱穿成自己的风格</title>
+<meta name="description" content="整理真实衣橱、安排每日穿搭、记录个人风格。先从一件衣服开始，让每天出门前少一点纠结。">
+<meta name="robots" content="index, follow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="镜叙">
 <meta name="format-detection" content="telephone=no">
-<meta property="og:title" content="镜叙 2.0 · 衣橱、形象与服务">
-<meta property="og:description" content="只用已有衣服的衣橱与形象管理手册：今日搭配、私密档案、妆发图鉴。">
+<meta property="og:title" content="镜叙 2.1｜把衣橱穿成自己的风格">
+<meta property="og:description" content="整理真实衣橱、安排每日穿搭、记录个人风格。先从一件衣服开始。">
 <meta property="og:type" content="website">
 <!-- 首屏先把底色和状态栏钉住：网慢时不会白闪一下，也不会让图标先变大再缩回去 -->
-<style>html,body{background:#F4F1E9;margin:0}.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.statusbar .right{display:flex;align-items:center;gap:5px}.sbi{width:16px;height:11px;display:block}</style>
-<link rel="stylesheet" href="styles.css?v=56">
-<link rel="stylesheet" href="assets.css?v=56">
+<style>html,body{background:#F6F3EC;margin:0}.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.statusbar .right{display:flex;align-items:center;gap:5px}.sbi{width:16px;height:11px;display:block}</style>
+<link rel="stylesheet" href="styles.css?v=210">
+<link rel="stylesheet" href="assets.css?v=210">
+<link rel="stylesheet" href="release-redesign.css?v=2.1.1">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#F4F1E9">
+  <meta name="theme-color" content="#F6F3EC">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
@@ -94,13 +95,14 @@
         </div>
         <div class="brand">
           <div class="mark">镜叙</div>
-          <div class="tag">JINGXU · 衣橱、天气、今天</div>
+          <div class="tag">JINGXU · 让每天穿得更像自己</div>
         </div>
         <div class="bottom">
-          <div class="line">你有的衣服，<br>够你今天穿。</div>
-          <button class="btn btn-primary" data-go="test">开始</button>
-          <button class="wlogin" data-act="openLogin">已有账号，登录</button>
-          <div class="foot">内测版 4.0 · 资料只存在这台设备</div>
+          <div class="line">打开衣橱，<br>今天就有答案。</div>
+          <button class="btn btn-primary" data-go="home">先整理我的衣橱</button>
+          <button class="wlogin" data-go="test">做个风格小测 · 约 2 分钟</button>
+          <button class="wlogin" data-act="openLogin">账号登录（暂未开放）</button>
+          <div class="foot">本机体验版 · 数据保存在当前浏览器，不会自动同步</div>
         </div>
       </div>
     </section>
@@ -110,34 +112,18 @@
       <div class="authbox">
         <button class="authback" data-act="authBack" aria-label="返回">‹</button>
         <div class="authmark">镜叙</div>
-        <div class="eyebrow" style="margin-top:14px">第 3 步 · 登录</div>
-        <h1 id="authTitle">把你的族群<br>和衣橱存下来</h1>
-        <p class="sub" id="authSub">登录之后，这十一题算出的族群、以后记的每一套、领的宠物，都跟着这个账号。</p>
-
-        <div class="provs">
-          <button class="prov" data-act="provLogin" data-prov="wechat"><i>微</i><span>微信登录</span></button>
-          <button class="prov" data-act="provLogin" data-prov="qq"><i>Q</i><span>QQ 登录</span></button>
-          <button class="prov" data-act="provLogin" data-prov="apple"><i>⌘</i><span>Apple 登录</span></button>
+        <div class="eyebrow" style="margin-top:14px">账号服务</div>
+        <h1 id="authTitle">账号登录，<br>还在准备中。</h1>
+        <p class="sub" id="authSub">当前版本可以直接在本机使用衣橱、穿搭记录和风格测试。微信、Apple、短信登录与跨设备同步尚未开放。</p>
+        <div class="legalcard local-only-card">
+          <b>现在可以放心做什么？</b>
+          <p>你的衣橱和记录保存在这台设备的浏览器里。换设备、清理浏览器数据前，请先导出备份。这里不会假装已经替你创建云端账号。</p>
         </div>
-        <p class="provnote">内测版还没接这三家的后端：点一下会先在这台手机上登录，换手机不会同步。正式版换成真的微信 / QQ / Apple 登录。</p>
-
-        <div class="orsep"><i></i><span>或手机号</span><i></i></div>
-
-        <div class="field">
-          <label>手机号</label>
-          <div class="inputrow"><span class="pre">+86</span><input id="authPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel"></div>
+        <div class="agree" style="margin-top:18px">
+          <div>继续使用前，请阅读 <button class="lnk" data-sheet="rules">《社区公约》</button> 和 <a class="lnk" href="privacy.html" target="_blank" rel="noopener">《隐私说明》</a>。</div>
         </div>
-        <div class="field">
-          <label>验证码</label>
-          <div class="inputrow"><input id="authCode" inputmode="numeric" maxlength="4" placeholder="4 位数字"><button class="send" id="sendCode" data-act="sendCode">发送验证码</button></div>
-        </div>
-        <div class="agree">
-          <button class="cbox" id="agreeBox" data-act="agree" aria-label="同意社区公约"></button>
-          <div>我已阅读并同意 <button class="lnk" data-sheet="rules">《社区公约》</button> 和 <button class="lnk" data-go="privacy">《隐私说明》</button></div>
-        </div>
-        <button class="btn btn-primary" id="authSubmit" style="margin-top:20px;width:100%" data-act="authSubmit">登录</button>
-        <button class="authskip" data-act="authSkip">先不登录，只看看</button>
-        <div class="afoot">内测版 · 资料只存在这台设备</div>
+        <button class="btn btn-primary" style="margin-top:20px;width:100%" data-act="authSkip">先在本机体验</button>
+        <div class="afoot">账号注册、短信验证和云同步未接入</div>
       </div>
     </section>
 
@@ -145,21 +131,21 @@
     <section class="view" id="v-plan">
       <div class="eyebrow">第 4 步 · 选版本</div>
       <h1 class="tqh">先用哪个<br>版本</h1>
-      <p class="sub">免费版一直能用。付一次用一段时间，不自动续费，也不会哪天悄悄扣钱。</p>
+      <p class="sub">基础衣橱可以一直免费使用。会员价格目前是测试方案，支付尚未开放；先看权益，不会发生扣款。</p>
       <div class="plans" id="planList"></div>
       <div class="bottomdock">
         <button class="btn btn-primary" id="planGo" data-act="planGo">继续</button>
         <button class="btn-text" style="margin:16px auto 0;display:block" data-act="planFree">先用免费版，进去看看</button>
       </div>
-      <p class="vprivacy">内测期还没接支付：选好方案后会给你一个付款方式，付完拿到 JX 码，在下面输入就开通。</p>
+      <p class="vprivacy">支付渠道尚未接入。此页仅用于了解方案，不会要求转账，也不会生成付款成功状态。</p>
     </section>
 
     <!-- 00b community quiz -->
     <section class="view" id="v-quiz">
       <button class="back" data-back>‹ 返回</button>
-      <div class="eyebrow" style="margin-top:18px">社区公约 · 三题</div>
-      <h1>先答三题<br>再开口</h1>
-      <p class="sub">三个场景，答完就知道这里能说什么、不能说什么。</p>
+      <div class="eyebrow" style="margin-top:18px">风格小测 · 约 2 分钟</div>
+      <h1>先选几道题<br>找到你的穿衣偏好</h1>
+      <p class="sub">没有标准答案。选最像你的选项，最后会得到一份风格小报告。</p>
       <div id="quizBody"></div>
     </section>
 
@@ -167,12 +153,12 @@
     <section class="view with-tab homeflex" id="v-home">
       <div class="homehead">
         <div class="hometop">
-          <span class="eyebrow" id="homeDate">12.11 · 周五 · 深圳</span>
+          <span class="eyebrow" id="homeDate">今天 · 设置城市</span>
           <div class="rolepills" id="homeRoles"></div>
         </div>
-        <h1 class="homeh1">今天穿什么，<br>问<span id="homeWho">狸奴</span>。</h1>
-        <div class="homewx" id="homeWx">22° · 多云</div>
-        <button class="guestbar" id="homeGuest" data-act="openLogin" hidden>游客 · 记录不保存，登录后衣橱才留得住<i class="chev"></i></button>
+        <h1 class="homeh1">今天穿什么？<br>从衣橱里挑一套。</h1>
+        <div class="homewx" id="homeWx">天气未连接 · 先选今天的场景</div>
+        <button class="guestbar" id="homeGuest" data-go="privacy" hidden>本机体验 · 数据保存在此浏览器，换设备前请先导出<i class="chev"></i></button>
       </div>
 
       <div class="homescroll" id="homeScroll">
@@ -199,6 +185,10 @@
         <h1 id="wTitle">我的衣橱</h1>
         <button class="wrename" data-sheet="rename" aria-label="编辑衣橱名字">改名</button>
       </div>
+      <div class="demo-wardrobe-note" id="demoWardrobeNotice" hidden>
+        <div><b>这是体验示例衣橱</b><span>里面的衣服和穿着次数是演示资料，不是你的真实记录。</span></div>
+        <button data-act="clearDemoWardrobe">清空示例</button>
+      </div>
       <div class="wsearchrow">
         <div class="search">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8B8577" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
@@ -219,7 +209,7 @@
         <button class="wtoolghost" data-go="board">拖一件，自动配</button>
       </div>
       <div class="closet">
-        <div class="closet-top"><span id="wCount">全部单品 · 13 件</span><span style="display:flex;align-items:center"><button class="closetmode" id="wSortBtn" data-sheet="sort">排序</button><button class="closetmode" id="closetMode" data-act="toggleCloset">全部展开</button></span></div>
+        <div class="closet-top"><span id="wCount">全部单品 · 体验示例</span><span style="display:flex;align-items:center"><button class="closetmode" id="wSortBtn" data-sheet="sort">排序</button><button class="closetmode" id="closetMode" data-act="toggleCloset">全部展开</button></span></div>
         <div class="wgrid" id="wGrid"></div>
       </div>
       <button class="mirrorfoot" data-sheet="service">
@@ -244,7 +234,7 @@
         </button>
       </div>
       <h1>先看几套，<br>再自己穿。</h1>
-      <p class="sub">匿名发帖，只聊衣服。想让青梧替你挑，回「今天」说一句。内测期这里是示例，还没有别的真实成员。</p>
+      <p class="sub">先看穿搭示例和玩法说明。真实账号、跨设备发帖、好友房间与社区审核后台尚未开放；现在不会把示例内容伪装成真人动态。</p>
       <div class="seg" id="mSeg">
         <button class="on" data-seg="square">广场</button>
         <button data-seg="buddy">找服务</button>
@@ -446,7 +436,7 @@
 
       <div class="label">帮助</div>
       <div class="rows">
-        <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr">版本 3.0 · 内测 <i class="chev"></i></span></button>
+        <button class="row" data-act="about"><span class="rl">关于镜叙</span><span class="rr">版本 2.1.1 · 本机体验版 <i class="chev"></i></span></button>
       </div>
 
       <div class="label">账号与社区</div>
@@ -477,56 +467,51 @@
     <section class="view" id="v-member">
       <button class="back" data-back>‹ 返回</button>
       <div class="vipwall-head" style="margin-top:16px"><span class="pet md on-surface" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sit"></svg></span><div class="eyebrow" style="margin:0">会员</div></div>
-      <h1>六档<br>都是一次付清</h1>
-      <p class="sub">免费版可以一直用：每天记一套、衣橱装 30 件、看近 30 天的图鉴。付费解决的只是「装不下」和「翻不回去」。</p>
+      <h1>让好习惯，<br>多一点余地。</h1>
+      <p class="sub">基础衣橱一直免费。Plus 为认真整理衣橱、长期记录穿搭的人，解锁更完整的分析、同步与灵感工具。先看清权益，再决定要不要升级。</p>
       <div id="vipStatus"></div>
 
-      <div class="label">会员里有什么</div>
+      <div class="label">Plus 能帮你多做这些</div>
       <div class="viplist" id="vipBene">
-        <li>衣橱不限件数<em>免费 30 件</em></li>
-        <li>图鉴看全部历史<em>免费只看近 30 天</em></li>
-        <li>你这一年：记了多少套、最常穿哪几件、闲置共值多少</li>
-        <li>8 枚徽章全开<em>免费 4 枚</em></li>
-        <li>导出 CSV / JSON<em>备份码永远免费</em></li>
+        <li>衣橱容量提升，按季节与场景整理<em>免费版可管理 30 件</em></li>
+        <li>完整穿搭档案与年度回顾<em>免费版保留基础记录</em></li>
+        <li>跨设备同步与冲突恢复<em>需正式云服务上线</em></li>
+        <li>进阶搭配方案、旅行衣橱与主题模板</li>
+        <li>更多青梧对话额度与宠物装扮<em>按实际额度提供</em></li>
+        <li>数据导出、账号注销始终免费<em>不会作为会员门槛</em></li>
       </div>
 
       <div class="label">你这一年</div>
       <div id="vipReport"></div>
 
-      <div class="label">有码了，在这里输</div>
-      <div class="vipcode">
-        <input id="vipCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="JX-XXXX-XXXX" aria-label="会员解锁码">
-        <button class="btn btn-primary" data-act="unlockVip">解锁</button>
-      </div>
-      <p class="sub" style="font-size:11.5px;color:var(--ink3);margin-top:8px">付款后你会拿到一串 JX 开头的码，码里写着买的是哪一档，输进去按那一档的期限开通。只在这台设备上生效，换手机请先用备份码搬数据。</p>
+      <div class="legalcard" style="margin-top:18px"><b>现在还不能购买</b><p>微信支付、支付宝和 App Store 内购尚未接通。正式开售前会展示实际价格、计费周期、退款和取消方式。请勿向任何个人账号转账。</p></div>
 
       <div class="bene" style="margin-top:20px">
-        <li>六档：终身 / 年 / 季 / 月 / 7 天体验 / 免费。都是一次付清，不自动续费，不会哪天悄悄扣钱</li>
-        <li>不付钱也能用：衣橱装 30 件，每天都能量、能记</li>
-        <li>备份码永远免费——数据搬走是你本来就该有的权利</li>
-        <li>这段期间的钱只用来把这套东西做下去</li>
-        <li>不满意随时退，不用讲理由</li>
+        <li>免费版保留基础衣橱、穿搭记录与数据导出</li>
+        <li>Plus 计划提供更完整的穿着统计、年度回顾和旅行衣橱</li>
+        <li>云同步、AI 额度与宠物装饰以正式上线的服务能力为准</li>
+        <li>导出个人数据、申请删除和注销账号不设置会员门槛</li>
+        <li>所有价格和权益将在支付接入并完成审核后正式公布</li>
       </div>
-      <div class="bottomdock"><button class="btn btn-primary" data-act="buyVip">看六个版本 · ¥1 先试 7 天</button></div>
+      <div class="bottomdock"><button class="btn btn-primary" data-act="buyVip">查看会员方案</button><p class="vprivacy">价格为上线测试方案；支付渠道尚未接入，不会发生扣款。</p></div>
     </section>
 
     <!-- 12 privacy -->
     <section class="view" id="v-privacy">
       <button class="back" data-back>‹ 返回</button>
       <div class="eyebrow" style="margin-top:18px">隐私与数据</div>
-      <h1>默认私密<br>可以验证</h1>
-      <p class="sub">这不是一句口号，是三条可以逐条验证的规则。</p>
-      <div style="margin-top:16px">
-        <div class="togrow"><div><div class="tl">衣橱只存在这台设备</div><div class="td">没有云端同步，也没有「一键公开」。发到广场的只有你手动选的那一套。</div></div><span class="togstate">默认如此</span></div>
-        <div class="togrow"><div><div class="tl">求助只给看到的几件</div><div class="td">发求助时你勾几件就只露几件，整个衣橱不会跟着出去。</div></div><span class="togstate">默认如此</span></div>
-        <div class="togrow"><div><div class="tl">导出不加水印、不加追踪</div><div class="td">导出的图就是你的图，我们不埋水印，也不记录谁转过。</div></div><span class="togstate">已做到</span></div>
+      <h1>你的衣橱，<br>由你决定谁能看。</h1>
+      <p class="sub">当前体验版主要把衣橱记录保存在本机浏览器；账号云同步、生产 AI 服务和真实社区尚未开放。后续接入前会另行说明数据用途和接收方。</p>
+      <div class="legalstack">
+        <article class="legalcard"><b>默认私密</b><p>衣物照片、身材尺寸、穿搭记录默认仅自己可见。发布内容时，只分享你主动勾选的图片和文字。</p></article>
+        <article class="legalcard"><b>先说明，再处理</b><p>上传图片或调用第三方 AI 前，应说明处理目的、数据类别、接收方、保存期限及是否出境；涉及敏感个人信息时依法取得单独同意。</p></article>
+        <article class="legalcard"><b>你可以撤回和带走</b><p>你可以申请查阅、更正、复制、导出、删除个人信息，撤回非必要授权并申请注销账号。依法需要留存的交易或安全记录除外。</p></article>
+        <article class="legalcard"><b>推荐由你掌控</b><p>个性化推荐应提供关闭入口；你可以管理或删除用于推荐的兴趣标签。不会把身材或外貌做公开排名。</p></article>
+        <article class="legalcard"><b>社区内容有边界</b><p>我们会提供举报、屏蔽、删除和申诉渠道。公开发布内容可能被其他用户查看或截图，请勿上传身份证件、住址、联系方式等信息。</p></article>
       </div>
-      <div class="datacard">
-        <div class="dt">带走你的衣橱</div>
-        <div class="dd">导出两个文件：单品表 CSV + 全部记录 JSON。图片留在相册里，不打包、不上传。</div>
-        <button class="btn btn-ghost" style="margin-top:14px" data-act="export">导出 CSV + JSON</button>
-      </div>
-      <p class="promise">"如果哪天镜叙不做了，<br>会先留出完整导出的时间，再关站。<br>你的东西，本来就在你手上。"</p>
+      <p class="vprivacy"><a href="privacy.html" target="_blank" rel="noopener">阅读完整隐私政策审核稿 ›</a>　<a href="community-rules.html" target="_blank" rel="noopener">阅读社区公约 ›</a></p>
+      <div class="datacard"><div class="dt">导出你的衣橱</div><div class="dd">把已有记录保存到自己的设备。导出功能不应要求购买会员。</div><button class="btn btn-ghost" style="margin-top:14px" data-act="export">导出 CSV + JSON</button></div>
+      <p class="vprivacy">正式上线前需补齐运营主体、联系方式、第三方 SDK 清单、数据保存期限、跨境处理说明及真实删除流程。此页面是产品说明草案，不替代法律审核。</p>
     </section>
 
     <!-- 13 weekly -->
@@ -546,7 +531,7 @@
 
     <!-- 00d 族群 -->
     <section class="view" id="v-race">
-      <div id="raceBody"></div>
+      <div id="raceBody"></div><div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
     </section>
 
     <!-- 00e 选一只 -->
@@ -583,7 +568,7 @@
     </button>
     <button class="tab" data-go="mutual">
       <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.4 5.5-4.4S14 16 14.6 19"/><path d="M15.5 18.6c.4-2.2 1.8-3.2 3.5-3.2 1.3 0 2.4.6 3 1.8"/></svg>
-      <span>服务</span>
+      <span>灵感</span>
     </button>
     <button class="tab" data-go="me">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.2"/><path d="M5.4 20c.7-3.6 3.3-5.4 6.6-5.4s5.9 1.8 6.6 5.4"/></svg>
@@ -601,11 +586,11 @@
 </div>
 </div>
 
-<script src="app.js?v=56"></script>
-  <script src="cloud.js?v=56"></script>
+<script src="app.js?v=210"></script>
+  <script src="cloud.js?v=210"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=56").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=210").catch(() => {}));
 }
 </script>
 </body>

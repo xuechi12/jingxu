@@ -22,21 +22,26 @@
     {id:'hat',n:'黑色羊毛贝雷帽',short:'黑贝雷',cat:'帽子',slot:'hat',worn:2,last:'11.20',price:260,sub:'贝雷帽',color:'黑',tag:'闲置',img:'g2',cell:[2,0]}
   ];
 
-  /* 衣橱存本机：第一次进来看到的是示例，之后以你自己的为准 */
+  /* 首次安装提供可清除的体验示例；真实用户可一键清空。 */
+  const DEMO_WARDROBE_KEY = 'jx_demo_wardrobe_v21';
+  let demoWardrobeActive = false;
   function saveItems(){
     try { localStorage.setItem('jx_items', JSON.stringify(ITEMS)); } catch(e){}
   }
   try {
     const saved = JSON.parse(localStorage.getItem('jx_items') || 'null');
-    if (Array.isArray(saved) && saved.length){
+    if (Array.isArray(saved)){
       ITEMS.length = 0;
       saved.forEach(x => ITEMS.push(x));
+      demoWardrobeActive = localStorage.getItem(DEMO_WARDROBE_KEY) === '1';
+    } else {
+      demoWardrobeActive = true;
+      localStorage.setItem(DEMO_WARDROBE_KEY, '1');
     }
   } catch(e){}
 
-  /* ---------------- 狸奴 · 会饿、也会跟着你变好看的那只猫 ----------------
-     线描，一条酒红项圈。五层模样由"你穿得怎么样"决定，饿不饿由"多久没照看"决定。
-     不推送、不催命：你不来，它只是缩在角落。 */
+  /* ---------------- 狸奴 · 不催促的陪伴角色 ----------------
+     线描，一条酒红项圈。成长只增不减；不设置饥饿惩罚、死亡或连续签到压力。 */
   const PET_KEY = 'jx_pet';
   const PET_TIERS = [
     {n:'素猫', need:0,  d:'一条素项圈。什么都没添。'},
@@ -70,29 +75,29 @@
     for (const d of days){ if (d === cur){ n++; cur--; } else if (d < cur) break; }
     return n;
   }
-  /* 模样：只看你打扮得怎么样。记的套数 + 连续天数加成 */
+  /* 模样：穿搭记录与主动互动都能带来成长；进度不会因休息或断签倒退。 */
   function petTier(){
     const sets = state.wears.length;
+    const p = petState();
     const streak = streakDays();
-    const score = sets + Math.max(0, streak - 1) * 2;
+    const earned = sets + Math.floor((p.care || 0) / 2);
+    const score = Math.max(Number(p.progress || 0), earned);
+    if (score > Number(p.progress || 0)){ p.progress = score; savePet(p); }
     let i = 0;
     PET_TIERS.forEach((t, k) => { if (score >= t.need) i = k; });
     return {i, score, sets, streak, n: PET_TIERS[i].n, d: PET_TIERS[i].d,
             next: PET_TIERS[i + 1] || null};
   }
-  /* 饿：按"上次喂"到今天的天数算。0 饱，1 还行，2–3 有点饿，4–6 饿，7+ 缩着 */
+  /* 状态只表达当下心情，不把用户未登录/未互动解释成宠物受苦。 */
   function petHunger(){
     const p = petState();
-    const base = p.fed || dayIdx(p.born);
-    const days = Math.max(0, dayIdx(Date.now()) - base);
+    const base = p.last || p.born;
+    const days = Math.max(0, dayIdx(Date.now()) - dayIdx(base));
     const careDays = Math.max(1, dayIdx(Date.now()) - dayIdx(p.born) + 1);
-    let mood = 'sat', line = '', hint = '';
-    if (days <= 0){ line = '今天吃过了，正趴着消食。'; }
-    else if (days === 1){ line = '昨天的饭，还没到点。'; }
-    else if (days <= 3){ mood = 'hungry'; line = `已经 ${days} 天没喂了，它蹲在碗边看你。`; hint = '它有点饿了'; }
-    else if (days <= 6){ mood = 'hungry'; line = `饿了 ${days} 天，叫声都轻了。`; hint = '它饿了'; }
-    else { mood = 'hungry'; line = `饿了 ${days} 天，缩在角落里，尾巴收着。`; hint = '饿了很久'; }
-    return {days, mood, line, hint, careDays};
+    const line = days === 0 ? '今天见到你，它心情不错，正找地方晒太阳。'
+      : days === 1 ? '它在窗边打盹。你有空时，再来陪它一会儿。'
+      : '它在自己的小窝里休息。忙完再来就好。';
+    return {days, mood:'sat', line, hint:'', careDays};
   }
   function petAff(){ const p = petState(); return Math.min(100, Math.round(p.care * 4)); }
   function petDays(){ const p = petState(); return Math.max(1, dayIdx(Date.now()) - dayIdx(p.born) + 1); }
@@ -188,15 +193,15 @@
   }
 
   const LOOKS = [
-    {id:'A',no:'271',temp:'22° · 通勤',pieces:['knit','trousers','flats','bag'],
+    {id:'A',no:'271',temp:'通勤 · 松弛',pieces:['knit','trousers','flats','bag'],
      whys:['一件针织够暖','灰和棕不打架','不用熨'],
      note:'四件都在你的衣橱里，不用买新的。', tone:'松弛'},
-    {id:'B',no:'272',temp:'19° · 开会',pieces:['shirt','trench','trousers','flats'],
+    {id:'B',no:'272',temp:'开会 · 利落',pieces:['shirt','trench','trousers','flats'],
      whys:['肩线能撑住','风衣挡风','黑和米不出错'],
-     note:'这件风衣只穿过 5 次，今天就让它出门。', tone:'利落'},
-    {id:'C',no:'273',temp:'17° · 晚上',pieces:['dress','coat','sneakers','scarf'],
+     note:'这套适合需要清爽、利落一点的场合。', tone:'利落'},
+    {id:'C',no:'273',temp:'晚间 · 温柔',pieces:['dress','coat','sneakers','scarf'],
      whys:['裙子配球鞋，走路方便','丝巾提一点颜色','大衣够厚'],
-     note:'驼色大衣 3 周没穿，今天 17°，可以出门。', tone:'温柔'}
+     note:'用柔和的颜色和舒服的鞋，把这套穿得轻松一点。', tone:'温柔'}
   ];
 
   const TONE2LOOK = {松弛:0, 利落:1, 温柔:2, 有精神:1};
@@ -417,7 +422,7 @@
     const now = new Date();
     const dow = (now.getDay() + 6) % 7;
     const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
-    const plan = { 0:{scene:'通勤 · 22°', plan:0}, 2:{scene:'下班见朋友', plan:2}, 4:{scene:'汇报 · 19°', plan:1} };
+    const plan = { 0:{scene:'通勤', plan:0}, 2:{scene:'下班见朋友', plan:2}, 4:{scene:'工作汇报', plan:1} };
     return '一二三四五六日'.split('').map((d, i) => {
       const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
       const p = plan[i] || { scene:'未排', plan:null };
@@ -464,13 +469,13 @@
     sort:'cat', setsel:'all', customs:[{id:'work', n:'上班'}],
     build:[], cardLook:null, userLooks:[], wears:[], chat:[], rolePicked:false, pairOffset:0,
     liked:{}, bookmarked:{}, notifications:[],
-    profile:{name:'小雪', city:'深圳', age:'27', birth:'1999-06-15', height:'163cm', weight:'52kg', showHeight:true, avatar:'bob', photo:'', tags:'通勤、松弛、怕冷'},
+    profile:{name:'我', city:'', age:'', birth:'', height:'', weight:'', showHeight:false, avatar:'bob', photo:'', tags:''},
     pubChoice:0,
     imageTab:'archive', beautyTab:'hair',
-    archive:{season:'偏暖', colors:['墨黑','棕','白','雾灰'], shoulder:'自然肩', waist:'高腰', length:'及踝', useAI:true},
-    skinDone:{am1:true, am3:true, pm2:false},
+    archive:{season:'', colors:[], shoulder:'', waist:'', length:'', useAI:false},
+    skinDone:{},
     bindBeauty:false, moves:0, moveType:'走路', moveTime:'20 分钟', courseDone:{}, challengeDay:1,
-    measures:{shoulder:38, waist:68, hip:92, thigh:52}, planDay:1,
+    measures:{}, planDay:1,
     closetOpen:true, board:{pieces:[], seed:null, no:'274', mode:null}, boardSeq:0, mentorApplied:false, buddyTime:'周三 19:00', cw:[],
     comments:{}, reqComments:{},
     hairPick:null, makeupPick:null, skinPhoto:null, skinChecked:false, addPhoto:null,
@@ -1063,9 +1068,7 @@
      下面是「看」——真人的帖子，点进去看全套。
      她不做魔法：所有推荐都从你衣橱里出，规则写在 recommend() 里。 */
   function homeSceneLine(){
-    const look = LOOKS[state.look];
-    const temp = (look.temp || '22° ·').split('·')[0].trim();
-    return `${temp} · ${state.scene ? '今天见' + state.scene : '还没说见谁'}`;
+    return state.scene ? `今天的场景：${state.scene}` : '天气尚未接入 · 先选今天的场景';
   }
   function chatPush(who, text, look){
     state.chat.push({who, text, look: !!look});
@@ -1178,7 +1181,7 @@
     const qs = ['今天穿什么', '要见客户', '有点冷', '穿完了'];
     box.innerHTML = qs.map(q => `<button data-act="chatPick" data-q="${q}">${q}</button>`).join('');
   }
-  /* 脚边那只猫：饿不饿、好不好看，都在这一个按钮里 */
+  /* 脚边那只猫：轻轻提醒，不用签到，也不制造负担。 */
   function renderPetHome(){
     const box = $('#homeFoot');
     const h = petHunger(), t = petTier();
@@ -1186,7 +1189,7 @@
     const nm = (typeof v3PetName === 'function') ? v3PetName() : '狸奴';
     if (box){
       if (dead){
-        box.innerHTML = `<button class="pfhint" data-act="v3PetPage">它没等到你 · 去家园看看</button>`;
+        box.innerHTML = `<button class="pfhint" data-act="v3PetPage">去家园看看狸奴</button>`;
       } else {
         const p0 = petState();
         const hint = h.hint || (p0.seen ? '' : `点它，${nm}`);
@@ -1197,7 +1200,7 @@
     const me = $('#mePet');
     if (me){
       if (dead){
-        me.innerHTML = `<b>${nm} 走了</b><span>它等了你很久</span><em>再领一只</em>`;
+        me.innerHTML = `<b>${nm}</b><span>回家看看它</span><em>打开家园</em>`;
       } else {
         me.innerHTML = petFigure(h.mood === 'hungry' ? 'hungry' : 'sleep', 'sm', {tier: t.i}) +
           `<b>${nm}</b><span>${t.n} · 亲近 ${petAff()} · 第 ${petDays()} 天</span>` +
@@ -1268,9 +1271,9 @@
   function renderHome(){
     const d = new Date();
     const dateEl = $('#homeDate');
-    if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'深圳')}`;
+    if (dateEl) dateEl.textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} · 周${'日一二三四五六'[d.getDay()]} · ${(state.profile.city||'设置城市')}`;
     const wx = $('#homeWx'); if (wx) wx.textContent = homeSceneLine();
-    const gb = $('#homeGuest'); if (gb) gb.hidden = !isGuest();
+    const gb = $('#homeGuest'); if (gb) gb.hidden = false;
     const who = $('#homeWho'); if (who) who.textContent = v3PetName();
     const ci = $('#chatInput'); if (ci) ci.placeholder = `跟${v3PetName()}说：要见客户 / 有点冷 / 穿完了`;
     const hv = $('#v-home'); if (hv) hv.classList.toggle('talking', state.chat.some(m => m.who === 'me'));
@@ -1332,7 +1335,7 @@
         <button class="mirrorrow" data-go="outfit">
           <span class="mno">01</span>
           <span class="mbody"><b>穿搭</b><span>${outfitBadges().filter(x => x.done).length} / ${outfitBadges().length} 枚徽章 · 本月 ${wearStats().monthCount} 套</span>
-            <span class="mbadges"><i>穿回本 7 件</i><i>零新买</i></span>
+            <span class="mbadges"><i>从已有衣物开始</i><i>记录真实穿着</i></span>
           </span>
           <span class="mmeta">${outfitBadges().length} 枚</span><i class="chev"></i>
         </button>
@@ -1811,55 +1814,52 @@
     box.innerHTML = `
       <div class="archcard">
         <div class="aclabel">MIRROR NOTE · 尺码与颜色</div>
-        <h2>${a.season === '偏暖' ? '暖调，低饱和。' : a.season === '偏冷' ? '冷调，干净对比。' : '中性，避开高饱和。'}</h2>
-        <p class="acs">肩线自然，腰线抬高，裤长落在脚踝。不是规则，是穿得顺手的范围。</p>
+        <h2>${a.season === '偏暖' ? '暖调，低饱和。' : a.season === '偏冷' ? '冷调，干净对比。' : a.season === '中性' ? '中性，先从常穿色开始。' : '先记下你真正喜欢的颜色。'}</h2>
+        <p class="acs">这份档案还没填完。可以只记录喜欢的颜色和版型，不需要填写身体尺寸。</p>
         <div class="swatches">${sw.map(c => `<span class="sw" style="background:${c.hex}" title="${c.n}"></span>`).join('')}</div>
         <div class="archcols">
-          <div><span>肤色</span><b>${a.season}</b></div>
-          <div><span>身型</span><b>${a.shoulder} · ${a.waist}</b></div>
+          <div><span>色彩倾向</span><b>${a.season || '未填写'}</b></div>
+          <div><span>版型偏好</span><b>${a.shoulder || '未设置'} · ${a.waist || '未设置'}</b></div>
         </div>
       </div>
 
       <div class="simcard">
         <div class="simfigure">${figure}</div>
         <div class="simbody">
-          <div class="simlabel">按你的档案生成 · 仅自己可见</div>
+          <div class="simlabel">通用示意 · 尚未读取个人尺寸</div>
           <h3>${state.profile.name}的模拟档案</h3>
           <p>不是照片，也不是身材评分。它只把肩、腰、臀的比例画出来，帮你判断领口、下装和长度方向。</p>
           <div class="simfacts">
-            <span><b>${a.shoulder}</b> 肩线</span>
-            <span><b>${a.waist}</b> 腰线</span>
-            <span><b>${a.length}</b> 长度</span>
+            <span><b>${a.shoulder || '未设置'}</b> 肩线</span>
+            <span><b>${a.waist || '未设置'}</b> 腰线</span>
+            <span><b>${a.length || '未设置'}</b> 长度</span>
           </div>
           <button class="minilink" data-sheet="measure">查看 / 更新围度 ›</button>
-          <p class="simnote">围度数字默认收起。想改就点上面；不想看数字，也可以只用版型建议。</p>
+          <p class="simnote">这是通用示意图，不代表你的真实身形。填写资料后才会按你提供的数据调整；不填也能正常使用。</p>
         </div>
       </div>
 
       <div class="label">颜色</div>
       <div class="archrows">
-        <div class="archrow"><span>常穿</span><b>${a.colors.join(' / ')}</b></div>
-        <div class="archrow"><span>少碰</span><b>荧光粉 / 正紫</b></div>
-        <div class="archrow"><span>提气色</span><b>胭脂、灰绿、牛仔蓝</b></div>
+        <div class="archrow"><span>常穿</span><b>${a.colors.length ? a.colors.join(' / ') : '记录后再整理'}</b></div>
+        <div class="archrow"><span>少碰</span><b>自己决定</b></div>
+        <div class="archrow"><span>想尝试</span><b>可以随时补充</b></div>
       </div>
-      <p class="colororigin">来源：按穿着次数从你的衣橱里提取，不是系统猜的。也可以自己改。<br><button data-act="extractColors">从常穿单品重新提取 ›</button></p>
+      <p class="colororigin">记录几套真实穿搭后，可以从常穿单品里整理颜色偏好。<br><button data-act="extractColors">从衣橱记录整理颜色 ›</button></p>
 
       <div class="label">版型</div>
       <div class="archrows">
-        <div class="archrow"><span>肩线</span><b>${a.shoulder}，不垫肩</b></div>
-        <div class="archrow"><span>腰线</span><b>${a.waist}，上衣塞一点</b></div>
-        <div class="archrow"><span>裤长 / 裙长</span><b>${a.length}，露脚踝</b></div>
+        <div class="archrow"><span>肩线</span><b>${a.shoulder || '未设置'}</b></div>
+        <div class="archrow"><span>腰线</span><b>${a.waist || '未设置'}</b></div>
+        <div class="archrow"><span>裤长 / 裙长</span><b>${a.length || '未设置'}</b></div>
       </div>
 
       <div class="label">场景配比</div>
-      <div class="scenebar"><div class="st"><span>通勤</span><span>55%</span></div><div class="sb"><i style="width:55%"></i></div></div>
-      <div class="scenebar"><div class="st"><span>日常</span><span>25%</span></div><div class="sb"><i style="width:25%"></i></div></div>
-      <div class="scenebar"><div class="st"><span>约会 / 见朋友</span><span>15%</span></div><div class="sb"><i style="width:15%"></i></div></div>
-      <div class="scenebar"><div class="st"><span>正式</span><span>5%</span></div><div class="sb"><i style="width:5%"></i></div></div>
+      <p class="vprivacy">场景偏好会在你记录真实穿搭后逐步汇总；现在还没有足够记录，不显示比例。</p>
 
       <div class="rows" style="margin-top:20px">
         <button class="row" data-act="toggleAI"><span class="rl">让 AI 读取这份档案</span><span class="rr"><span class="toggle ${a.useAI ? 'on' : ''}"><i></i></span></span></button>
-        <button class="row" data-sheet="editArchive"><span class="rl">编辑档案</span><span class="rr">5 项已填 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="editArchive"><span class="rl">编辑档案</span><span class="rr">${filled} / 5 项已填 <i class="chev"></i></span></button>
       </div>
       <button class="btn btn-primary" style="margin-top:18px" data-sheet="editArchive">补充档案</button>
       <p class="vprivacy">档案默认私密。AI 只读取你授权的这几项，不读取照片，也不把你的数据放进广场。</p>`;
@@ -1970,7 +1970,7 @@
         ${report.plan.slice(0,2).map(p => `<div class="ingredientb"><b>${p.t} · ${p.ing}</b><p>${p.how}</p></div>`).join('')}
         <button class="btn btn-ghost" style="margin-top:16px" data-act="skinReport">看完整护理方案</button>
         <div class="rows" style="margin-top:22px">
-          <button class="row" data-act="skinEmpty"><span class="rl">空瓶记录</span><span class="rr">2 个 · 上个月 <i class="chev"></i></span></button>
+          <button class="row" data-act="skinEmpty"><span class="rl">空瓶记录</span><span class="rr">查看记录 <i class="chev"></i></span></button>
         </div>
         <p class="vprivacy">这里不诊断皮肤病。持续泛红、刺痛、爆痘或色块变化，去看皮肤科，不要在 App 里猜。扫描照片只在本机，除非你主动保存报告。</p>`;
     }
@@ -1981,16 +1981,16 @@
     const box = $('#bodyBody'); if (!box) return;
     box.innerHTML = `
       <div class="measuregrid">
-        <div class="measure"><span>肩宽</span><b>${state.measures.shoulder}</b><em>cm · 11.28 更新</em></div>
-        <div class="measure"><span>腰围</span><b>${state.measures.waist}</b><em>cm · 11.28 更新</em></div>
-        <div class="measure"><span>臀围</span><b>${state.measures.hip}</b><em>cm · 11.28 更新</em></div>
-        <div class="measure"><span>大腿围</span><b>${state.measures.thigh}</b><em>cm · 11.28 更新</em></div>
+        <div class="measure"><span>肩宽</span><b>${state.measures.shoulder || '—'}</b><em>${state.measures.shoulder ? 'cm · 已记录' : '尚未填写'}</em></div>
+        <div class="measure"><span>腰围</span><b>${state.measures.waist || '—'}</b><em>${state.measures.waist ? 'cm · 已记录' : '尚未填写'}</em></div>
+        <div class="measure"><span>臀围</span><b>${state.measures.hip || '—'}</b><em>${state.measures.hip ? 'cm · 已记录' : '尚未填写'}</em></div>
+        <div class="measure"><span>大腿围</span><b>${state.measures.thigh || '—'}</b><em>${state.measures.thigh ? 'cm · 已记录' : '尚未填写'}</em></div>
       </div>
       <button class="btn btn-ghost" style="margin-top:12px" data-sheet="measure">更新围度</button>
 
       <div class="fitcard">
         <b>你的版型结论</b>
-        <p>高腰直筒最稳，裤长落在脚踝。上衣选 V 领或小圆领，肩线不要过宽。半身裙选 A 字，不选包臀。</p>
+        <p>这里不会替你判断身材好坏。填写自己愿意记录的尺寸或版型偏好后，镜叙再帮你整理适合尝试的衣服；不填也可以正常使用衣橱。</p>
       </div>
 
       <div class="label">本周动了</div>
@@ -2058,7 +2058,7 @@
       </div>
       <div class="rows" style="margin-top:14px">
         <button class="row" data-sheet="addPlan"><span class="rl">加一个场合</span><span class="rr">见朋友 / 面试 / 旅行 <i class="chev"></i></span></button>
-        <button class="row" data-sheet="packing"><span class="rl">旅行打包</span><span class="rr">${tripDate()} · 深圳 3 天 <i class="chev"></i></span></button>
+        <button class="row" data-sheet="packing"><span class="rl">旅行打包</span><span class="rr">${tripDate()} · 未设置目的地 <i class="chev"></i></span></button>
       </div>
       <p class="vprivacy">日历只排用衣橱里已有的搭配。没有的场合，会先告诉你缺哪一件，再决定要不要买。</p>`;
   }
@@ -2129,6 +2129,8 @@
   }
 
   function renderWardrobe(){
+    const demoNote = $('#demoWardrobeNotice');
+    if (demoNote) demoNote.hidden = !demoWardrobeActive;
     renderCats();
     const fb = $('#wFilterBtn');
     if (fb) fb.classList.toggle('active', state.tagSel.length > 0 || state.colorSel.length > 0);
@@ -2470,37 +2472,20 @@
     try { return localStorage.getItem('jx_auth') === 'member'; } catch(e){ return false; }
   }
 
-  /* ---------------- 会员 · 方案与本地解锁码 ----------------
-     没有后端、没有支付通道，只能靠一次性兑换码：
-     码里自带校验位，随手乱敲过不了；但截给别人用是防不住的，这点别对用户吹。
-     JX + 4 位序号 + 4 位校验（序号与校验都由同一套 FNV-1a 算出） */
+  /* ---------------- 会员 · 方案展示 ----------------
+     权益状态必须由生产服务端和支付回调确认，禁止在客户端直接发放会员。 */
   const FREE_LIMIT = 30;
   const DAY_MS = 86400000;
-  /* 六档：免费 / 7 天体验（新人一次）/ 月 / 季 / 年 / 终身。全部不自动续费。 */
+  /* 五档方案：免费 / 月 / 季 / 年 / 终身。正式支付上线前仅作方案展示。 */
   const PLANS = [
     {id:'free',    n:'免费版',     price:0,   unit:'一直能用',        days:0,   sub:'衣橱 30 件 · 近 30 天图鉴 · 4 枚徽章'},
-    {id:'trial',   n:'7 天体验卡', price:1,   unit:'新人仅一次',      days:7,   once:true, tag:'先试一周'},
-    {id:'month',   n:'月度会员',   price:19,  unit:'一个月',          days:30,  sub:'一个月里全功能'},
-    {id:'quarter', n:'季度会员',   price:39,  unit:'三个月 · 省 18',   days:90,  sub:'合 ¥13 / 月'},
-    {id:'year',    n:'年度会员',   price:99,  unit:'一年 · 省 129',    days:365, sub:'合 ¥8.3 / 月', hot:true},
-    {id:'life',    n:'终身会员',   price:199, unit:'一次付清',        days:0,   life:true, sub:'不再续费，也不会涨价'}
+    
+    {id:'month',   n:'月度 Plus',   price:18, unit:'每月',          days:30,  sub:'适合先体验进阶工具'},
+    {id:'quarter', n:'季度 Plus',   price:48, unit:'每季',   days:90,  sub:'适合持续整理衣橱与记录穿搭'},
+    {id:'year',    n:'年度 Plus',   price:98, unit:'每年 · 折合约 ¥8.2 / 月',    days:365, sub:'完整年度回顾、进阶衣橱与主题权益', hot:true},
+    {id:'life',    n:'终身 Plus',   price:268, unit:'一次付清 · 权益边界待正式条款确认',        days:0,   life:true, sub:'仅在长期服务成本可控时开放'}
   ];
   function planOf(id){ return PLANS.find(p => p.id === id) || PLANS[0]; }
-  function trialUsed(){ try { return localStorage.getItem('jx_trial') === '1'; } catch(e){ return false; } }
-  function jxHash(s){
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
-  function jxCheck(serial){
-    const h = jxHash('jingxu-2026-' + serial).toString(36).toUpperCase();
-    return h.slice(-4).padStart(4, '0');
-  }
-  function jxVerify(code){
-    const c = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-    if (!/^JX[0-9A-Z]{8}$/.test(c)) return false;
-    return jxCheck(c.slice(2, 6)) === c.slice(6);
-  }
   function vipState(){
     try {
       const s = JSON.parse(localStorage.getItem('jx_vip') || 'null');
@@ -2524,26 +2509,6 @@
     const d = new Date(s.until);
     return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
   }
-  /* 一个码只开通一次；同机再次输码按「续期」算，不覆盖剩余天数 */
-  function unlockVipWith(raw, planId){
-    if (!jxVerify(raw)) return false;
-    const pl = planOf(planId || 'year');
-    if (pl.id === 'free') return false;
-    if (pl.once && trialUsed()) return false;
-    const code = String(raw).toUpperCase().replace(/[^0-9A-Z]/g, '');
-    const cur = vipState();
-    let until = 0;
-    if (!pl.life){
-      const base = Math.max(Date.now(), (cur && cur.until) || 0);
-      until = base + (pl.days || 365) * DAY_MS;
-    }
-    try {
-      localStorage.setItem('jx_vip', JSON.stringify({ ok:true, code, plan:pl.id, until }));
-      if (pl.once) localStorage.setItem('jx_trial', '1');
-    } catch(e){ return false; }
-    return true;
-  }
-  function unlockVip(raw){ return unlockVipWith(raw, 'year'); }
 
   function planSeen(){
     try { return !!localStorage.getItem('jx_plan'); } catch(e){ return false; }
@@ -2553,72 +2518,24 @@
   }
 
   /* ---------------- 登录 ---------------- */
-  let codeTimer = null;
   function renderAuth(){
-    const t = $('#authTitle'), sub = $('#authSub'), btn = $('#authSubmit');
-    if (t) t.innerHTML = '把你的族群<br>和衣橱存下来';
-    if (sub) sub.textContent = '登录之后，这十一题算出的族群、以后记的每一套、领的宠物，都跟着这个账号。';
-    if (btn) btn.textContent = '登录';
+    const t = $('#authTitle'), sub = $('#authSub');
+    if (t) t.innerHTML = '账号登录，<br>还在准备中。';
+    if (sub) sub.textContent = '当前版本以本机模式运行。真实账号验证、云端同步和跨设备恢复尚未开放。';
     const box = $('#agreeBox'); if (box) box.classList.toggle('on', state.agree);
     $$('.prov').forEach(b => b.classList.remove('done'));
   }
-  function sendCode(){
-    const p = ($('#authPhone') && $('#authPhone').value || '').trim();
-    if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
-    if (state.codeLeft > 0) return;
-    state.codeLeft = 60;
-    const b = $('#sendCode');
-    const paint = () => { if (!b) return; b.textContent = state.codeLeft > 0 ? `已发送 ${state.codeLeft}s` : '重新发送'; b.classList.toggle('wait', state.codeLeft > 0); };
-    paint();
-    clearInterval(codeTimer);
-    codeTimer = setInterval(() => {
-      state.codeLeft -= 1;
-      if (state.codeLeft <= 0){ state.codeLeft = 0; clearInterval(codeTimer); }
-      paint();
-    }, 1000);
-    toast('验证码已发送 · 演示码 1234');
-  }
+  function sendCode(){ toast('短信登录尚未开放。你可以先在本机模式使用镜叙。'); }
 
-  /* 第三方登录：没有后端就只能在本机登录。按钮是真的能用，但别装作接上了微信。 */
+  /* 第三方登录尚未接入：明确告知，不伪造登录成功。 */
   const PROV_NAME = {wechat:'微信', qq:'QQ', apple:'Apple'};
   function provLogin(prov){
-    const n = PROV_NAME[prov] || '这个';
-    openSheet(`
-      <h2>用${n}登录</h2>
-      <p class="shsub">内测版还没接${n}的登录服务。现在点一下，是在这台手机上建一个账号：换了手机不会同步，数据也搬不过去。</p>
-      <div class="provbox">
-        <div class="row"><span class="rl">正式版</span><span class="rr">接真的${n}登录，一次授权就回来</span></div>
-        <div class="row"><span class="rl">内测版</span><span class="rr">只在这台手机上生效</span></div>
-        <div class="row"><span class="rl">你的数据</span><span class="rr">仍然只存在本机，不上传</span></div>
-      </div>
-      <button class="btn btn-primary" style="margin-top:18px" data-act="provGo" data-prov="${prov}">知道了，先在本机登录</button>
-      <p class="vprivacy">不想这样就关掉，用手机号登录也一样，反正都在本机。</p>`);
+    const n = PROV_NAME[prov] || '第三方';
+    openSheet(`<h2>${n}登录暂未开放</h2><p class="shsub">当前版本没有接入真实身份验证和云端账号。为避免误导，我们不会在本机伪造一次登录。</p><button class="btn btn-primary" style="margin-top:18px" data-act="authSkip">先在本机体验</button><p class="vprivacy">本机记录仅保存在当前浏览器；换设备前请先导出备份。</p>`);
   }
-  function provGo(prov){
-    try {
-      localStorage.setItem('jx_auth', 'member');
-      localStorage.setItem('jx_prov', prov || 'phone');
-      localStorage.setItem('jx_in', '1');
-    } catch(e){}
-    closeSheet();
-    toast(`已登录 · 用${PROV_NAME[prov] || '本机'}，只在这台手机`);
-    afterLogin();
-  }
-  function authSubmit(){
-    const p = ($('#authPhone') && $('#authPhone').value || '').trim();
-    const c = ($('#authCode') && $('#authCode').value || '').trim();
-    if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
-    if (!/^\d{4}$/.test(c)){ toast('验证码是 4 位数字'); return; }
-    if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
-    try {
-      localStorage.setItem('jx_in', '1');
-      localStorage.setItem('jx_auth', 'member');
-      localStorage.setItem('jx_prov', 'phone');
-      localStorage.setItem('jx_phone', p);
-    } catch(e){}
-    toast('已登录 · 衣橱只有你能看见');
-    afterLogin();
-  }
+  function provGo(){ toast('第三方账号服务尚未开放'); }
+  function authSubmit(){ toast('账号注册与短信验证尚未开放，请先使用本机模式。'); }
+
   function afterLogin(){
     if (!planSeen()){ show('plan'); return; }
     const p = petState();
@@ -2629,14 +2546,14 @@
   /* ---------------- 版本选择 ---------------- */
   function renderPlan(){
     const box = $('#planList'); if (!box) return;
-    const cur = state.planPick || (vipState() && vipState().plan) || 'year';
+    const cur = state.planPick || (vipState() && vipState().plan) || 'free';
     const vip = isVip();
     box.innerHTML = PLANS.map(pl => {
-      const used = pl.once && trialUsed();
+      const used = false;
       const on = cur === pl.id;
-      const priceTxt = pl.price ? `<b>¥${pl.price}</b>` : '<b>免费</b>';
+      const priceTxt = pl.price ? `<b>¥${pl.price}</b><small>拟上线测试价 · 暂不可购买</small>` : '<b>免费</b>'; 
       return `<button class="vplan ${on?'on':''} ${pl.hot?'hot':''} ${used?'used':''}" data-act="planPick" data-id="${pl.id}">
-        <div class="vplanhead"><span class="vplann">${pl.n}</span>${pl.tag ? `<em class="vplantag">${pl.tag}</em>` : ''}${pl.hot ? '<em class="vplantag hot">最多人选</em>' : ''}<span class="vplanprice">${priceTxt}${pl.unit?`<i>${pl.unit}</i>`:''}</span></div>
+        <div class="vplanhead"><span class="vplann">${pl.n}</span>${pl.tag ? `<em class="vplantag">${pl.tag}</em>` : ''}${pl.hot ? '<em class="vplantag hot">年度更省</em>' : ''}<span class="vplanprice">${priceTxt}${pl.unit?`<i>${pl.unit}</i>`:''}</span></div>
         <div class="vplansub">${used ? '这张已经用过了' : (pl.sub || '')}</div>
       </button>`;
     }).join('');
@@ -2645,8 +2562,7 @@
     if (go){
       if (vip) go.textContent = '已开通 · 回今天';
       else if (curPl.id === 'free') go.textContent = '用免费版进去';
-      else if (curPl.once && trialUsed()) go.textContent = '体验卡用过了，换一个';
-      else go.textContent = `¥${curPl.price} 开通 · 怎么付`;
+      else go.textContent = curPl.price ? `查看 ¥${curPl.price} 方案` : '用免费版进去';
     }
     const free = $('[data-act="planFree"]');
     if (free) free.style.display = vip ? 'none' : 'block';
@@ -2656,56 +2572,28 @@
     if (isVip()){ show('home'); return; }
     const pl = planOf(state.planPick || 'year');
     if (pl.id === 'free'){ planFree(); return; }
-    if (pl.once && trialUsed()){ toast('体验卡一个人一次，换一档吧'); return; }
+    
     planSheet(pl);
   }
   function planFree(){
     setPlanSeen('free');
     const p = petState();
     show((!p.kind && !p.drawn) ? 'petpick' : 'home');
-    toast('免费版 · 30 件，够用就先这样');
+    toast('已进入免费版 · 先从衣橱开始');
   }
   function planSheet(pl){
-    const pay = pl.price ? `¥${pl.price}` : '免费';
     openSheet(`
-      <h2>${pl.n} · ${pay}</h2>
-      <p class="shsub">${pl.id === 'life' ? '一次付清，之后不再收费，也不会涨价。' : `${pl.unit}，到期不自动续费，不用了就不管它。`}</p>
+      <h2>${pl.n} · ¥${pl.price}</h2>
+      <p class="shsub">这是拟上线测试价格，目前尚未开售。支付渠道接通并完成条款审核前，不会扣款，也不会要求向个人账号转账。</p>
       <div class="paysteps">
-        <div class="paystep"><i>1</i><p>加微信 <b>jingxu-2026</b>，备注「${pl.n}」，转账 ${pay}。</p></div>
-        <div class="paystep"><i>2</i><p>收到一串 <b>JX 开头</b>的码，一人一码，不记名。</p></div>
-        <div class="paystep"><i>3</i><p>把码填在下面，立刻开通。换手机先用备份码搬数据。</p></div>
+        <div class="paystep"><i>1</i><p><b>现在还不能付款</b><br>微信支付、支付宝及 App Store 内购尚未接通。</p></div>
+        <div class="paystep"><i>2</i><p>不会要求你向个人微信或银行卡转账，也不会生成虚假的付款成功状态。</p></div>
+        <div class="paystep"><i>3</i><p>你可以先使用免费版；正式开售后，价格、权益和退款规则会在确认页完整展示。</p></div>
       </div>
-      <div class="vipcode" style="margin-top:16px">
-        <input id="planCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="JX-XXXX-XXXX" aria-label="兑换码">
-        <button class="btn btn-primary" data-act="planUnlock" data-id="${pl.id}">开通</button>
-      </div>
-      <p class="vprivacy">内测期没有接支付通道，所以是人工发码。你不付也能用免费版，功能表在上面那张卡里。</p>`);
+      <button class="btn btn-primary" style="margin-top:16px" data-act="closeX">继续使用免费版</button>
+      <p class="vprivacy">会员权益与价格仍处于商业测试阶段，页面展示不构成已开售承诺。</p>`);
   }
-  function planUnlock(planId){
-    const el = $('#planCode');
-    const raw = (el && el.value || '').trim();
-    if (!raw){ toast('先把码填上'); return; }
-    const done = () => {
-      setPlanSeen(planId);
-      closeSheet();
-      const pl = planOf(planId);
-      toast(`${pl.n}已开通${pl.life ? '' : ' · 到 ' + vipUntilText()}`);
-      renderPlan(); renderMe(); renderMember();
-      const p = petState();
-      setTimeout(() => show((!p.kind && !p.drawn) ? 'petpick' : 'home'), 220);
-    };
-    /* 登录了云端账号：码在服务端核销，一个码只能绑一个号，换手机也认 */
-    if (window.JXCloud && window.JXCloud.loggedIn()){
-      toast('正在核销…');
-      window.JXCloud.redeem(raw).then(r => {
-        if (!r || !r.ok){ toast((r && r.error) || '这个码对不上'); return; }
-        done();
-      });
-      return;
-    }
-    if (!unlockVipWith(raw, planId)){ toast('这个码对不上，检查一下'); return; }
-    done();
-  }
+
 
   /* ---------------- quiz ---------------- */
   function renderQuiz(){
@@ -2772,7 +2660,7 @@
     const st = $('#vipStatus');
     if (st) st.innerHTML = vip
       ? `<div class="vipon"><div class="vt">已开通<em>会员</em></div><div class="vd">有效期到 ${vipUntilText()} · 不自动续费</div></div>`
-      : `<div class="vipoff"><div class="vt">未开通</div><div class="vd">现在用的是免费版：衣橱 30 件 · 图鉴近 30 天 · 4 枚徽章</div></div>`;
+      : `<div class="vipoff"><div class="vt">免费版</div><div class="vd">当前为本机体验版。基础衣橱可用；会员支付尚未开放。</div></div>`;
     const r = memberReport();
     const box = $('#vipReport');
     if (box){
@@ -2787,7 +2675,7 @@
         : '最常穿的是哪一件、闲置那几件值多少钱——会员里才显示。';
       box.innerHTML = `<div class="vipreport grid2">${cells}</div>
         <p class="vpline">${line}</p>
-        <p class="sub" style="font-size:11px;color:var(--ink3)">${vip ? '全部由本机记录现算，没有估算，也没有编造。' : '这四个数一直存在你手机上。输入解锁码后立刻显示，不用重新录。'}</p>`;
+        <p class="sub" style="font-size:11px;color:var(--ink3)">${vip ? '全部由本机记录现算。' : '高级年度回顾计划在正式会员服务开放后提供；当前不会收款。'}</p>`;
     }
   }
 
@@ -2812,7 +2700,7 @@
       if (!since){ since = String(Date.now()); localStorage.setItem('jx_since', since); }
       dayN = Math.max(1, Math.floor((Date.now() - Number(since)) / 86400000) + 1);
     } catch(e){}
-    if (meta) meta.textContent = `${p.age} · ${p.city} · 衣橱 ${ITEMS.length} 件 · 第 ${dayN} 天`;
+    if (meta) meta.textContent = [p.age, p.city, `衣橱 ${ITEMS.length} 件`, `第 ${dayN} 天`].filter(Boolean).join(' · ');
     const savedN = $('#savedCount');
     if (savedN) savedN.textContent = String(Object.values(state.bookmarked).filter(Boolean).length);
     const notifyN = $('#notifyCount');
@@ -3892,7 +3780,7 @@
 
   function sheetPacking(){
     openSheet(`
-      <h2>旅行打包 · 深圳 3 天</h2>
+      <h2>旅行打包</h2>
       <p class="shsub">按 12.12 的天气和两个场合排。只列衣橱里有的，缺的会单独标出来。</p>
       <div class="packlist">
         ${['灰针织 ×1 · 通勤','黑西裤 ×1 · 通勤','白衬衫 ×1 · 见朋友','驼色大衣 ×1 · 晚上','白帆布 ×1 · 走路','丝巾 ×1 · 备用'].map(x => `<label><input type="checkbox" checked>${x}</label>`).join('')}
@@ -3939,8 +3827,8 @@
     scrim.classList.remove('on');
   }
 
-  /* ---------------- 狸奴的日常：一天一次，够了 ----------------
-     没有推送、没有掉血、没有「再不回来它就死」。饿只是它缩着。 */
+  /* ---------------- 狸奴的日常：可选互动 ----------------
+     不做饥饿惩罚、掉血、死亡或连续签到。 */
   function petSheet(){
     const h = petHunger(), t = petTier(), p = petState();
     const today = dayIdx(Date.now());
@@ -3969,7 +3857,7 @@
         <button data-act="petComb"${combedToday ? ' disabled' : ''}>${combedToday ? '今天梳过了' : '梳一次毛'}</button>
         <button data-act="petSat"${satToday ? ' disabled' : ''}>${satToday ? '今天陪过了' : '陪它坐一会'}</button>
       </div>
-      <p class="vprivacy">一天一次就够。它不会饿死，也不会催你——你久不来，它只是缩在角落。<br>它好不好看，看的是你有没有在穿、有没有记：套数和连续天数，就这些。</p>
+      <p class="vprivacy">这些互动都是可选的。你忙的时候，它会好好待在家里；成长不会倒退，也不会因为几天没打开镜叙而离开。</p>
     `);
   }
   /* 第一次打开：先说清它是什么，再进常规状态页 */
@@ -3977,7 +3865,7 @@
     if (!$('#petsaid')) return;
     const ln = $('#petsaid');
     if (petState().care) return;
-    ln.textContent = '它叫狸奴，住在这台手机里。喂它、梳毛、陪它坐，一天一次就够；你记的套数越多，它越好看。';
+    ln.textContent = '它叫狸奴，住在镜叙的小家里。想起来时，可以喂它、梳毛，或陪它坐一会儿；没有连续打卡要求。';
     requestAnimationFrame(() => ln.classList.add('on'));
     setTimeout(() => ln.classList.remove('on'), 6000);
   }
@@ -4109,13 +3997,17 @@
   }
 
   function sheetRules(){
-    openSheet(`<h2>社区公约</h2><p class="shsub">三条，够了。</p>
+    openSheet(`<h2>社区公约</h2><p class="shsub">这里聊穿搭，也尊重每个人。发布内容即表示你同意遵守以下规则。</p>
       <div class="tips" style="margin-top:8px">
-        <div class="tip"><i>01</i><span>不评价身体，只讨论搭配。不出现"显胖""腿粗"这类词。</span></div>
-        <div class="tip"><i>02</i><span>不推荐新衣服。求助里只能用楼主给的单品。</span></div>
-        <div class="tip"><i>03</i><span>不截图外传。求助 24 小时收回，方案图带水印。</span></div>
+        <div class="tip"><i>01</i><span><b>不攻击人。</b>不发布侮辱、歧视、骚扰、威胁、造谣或针对身材、外貌、年龄、性别等特征的羞辱内容。</span></div>
+        <div class="tip"><i>02</i><span><b>不侵犯隐私。</b>未经同意，不发布他人照片、聊天记录、联系方式、住址、行踪或其他可识别信息；不要擅自搬运社区内容。</span></div>
+        <div class="tip"><i>03</i><span><b>不发违法和危险内容。</b>禁止诈骗、色情、赌博、违法交易、侵权盗版、虚假宣传、引流骚扰及法律法规禁止的信息。</span></div>
+        <div class="tip"><i>04</i><span><b>分享要有授权。</b>只上传自己有权使用的照片、文字和作品；涉及他人肖像、未成年人或商业素材时，先取得必要授权。</span></div>
+        <div class="tip"><i>05</i><span><b>广告要说清楚。</b>品牌合作、返佣链接、付费服务和赠品体验须明确标注，不伪装成普通用户评价。</span></div>
+        <div class="tip"><i>06</i><span><b>有问题可以申诉。</b>用户可举报、屏蔽、删除自己的内容；平台会按规则处理，并提供申诉入口。处理措施应与违规程度相称。</span></div>
       </div>
-      <button class="btn btn-ghost" style="margin-top:16px" data-act="rulesQuiz">去做那三题 ›</button>
+      <p class="vprivacy">镜叙会依法履行平台管理义务，但不承诺对所有内容作事前人工审核。社区公约不限制用户依法投诉、评价或表达合理意见。</p>
+      <button class="btn btn-ghost" style="margin-top:16px" data-act="rulesQuiz">我知道了</button>
     `);
   }
 
@@ -4143,15 +4035,15 @@
     openSheet(`
       <div class="vipwall-head">${petSvg('sit','md')}<div class="eyebrow" style="margin:0">会员</div></div>
       <h2>${reason || '这一步要会员'}</h2>
-      <p class="shsub">年 ¥99 / 季 ¥39 / 月 ¥19 / 终身 ¥199，都一次付清，不自动续费。免费版可以一直用：每天记一套、看近 30 天的图鉴。</p>
+      <p class="shsub">Plus 方案目前是拟上线测试价：月 ¥18、季 ¥48、年 ¥98、终身 ¥268。支付尚未开放，不能购买。免费版仍可使用基础衣橱与穿搭记录。</p>
       <div class="viplist">
-        <li>衣橱不限件数<em>免费版 30 件</em></li>
-        <li>图鉴看全部历史<em>免费版只看近 30 天</em></li>
-        <li>你这一年：记了多少套、最常穿哪几件、闲置共值多少</li>
-        <li>8 枚徽章全开<em>免费版 4 枚</em></li>
-        <li>导出 CSV / JSON<em>备份码永远免费</em></li>
+        <li>更大的衣橱容量<em>免费版 30 件</em></li>
+        <li>完整穿搭历史与年度回顾</li>
+        <li>进阶搭配、旅行衣橱与主题模板</li>
+        <li>更多青梧使用额度与宠物装饰</li>
+        <li>数据导出与账号注销始终免费</li>
       </div>
-      <button class="btn btn-primary" style="margin-top:16px" data-go="plan">看方案 · 输入兑换码</button>
+      <button class="btn btn-primary" style="margin-top:16px" data-go="plan">查看会员方案</button>
       <button class="btn btn-text" style="margin:10px auto 0;display:block" data-close>先这样</button>
     `);
   }
@@ -4570,16 +4462,7 @@
   }
 
   function sheetWeather(){
-    openSheet(`
-      <h2>今天 22°</h2>
-      <p class="shsub">深圳 · 12 月 1 日 · 多云，湿度 61%。</p>
-      <div class="rows" style="margin-top:12px">
-        <div class="row"><span class="rl">早上出门</span><span class="rr">19° · 一件薄外套</span></div>
-        <div class="row"><span class="rl">中午</span><span class="rr">22° · 单穿刚好</span></div>
-        <div class="row"><span class="rl">晚上回家</span><span class="rr">18° · 风大，加围巾</span></div>
-      </div>
-      <p class="shsub" style="margin-top:14px;margin-bottom:0">今天这套是按「通勤 + 早晚温差」配的，不是按最高温。</p>
-    `);
+    openSheet(`<h2>天气服务暂未接入</h2><p class="shsub">镜叙目前不会读取实时天气，也不会编造温度。你可以先选今天的场景，按衣橱里已有的衣服搭配；天气服务开放后，会在这里说明数据来源和定位权限。</p><button class="btn btn-primary" style="margin-top:16px" data-act="closeX">知道了</button>`);
   }
 
   function sheetLuck(){
@@ -4934,7 +4817,8 @@
       if (a === 'buildClear'){ state.build = []; renderBuilder(); return; }
       if (a === 'buildMake'){
         if (state.build.length < 3){ toast('至少选三件 · 现在 ' + state.build.length + ' 件'); return; }
-        state.cardLook = {no:String(274 + state.userLooks.length), date:'12.01', temp:'22° · 多云', pieces:state.build.slice(), saved:false};
+        const now = new Date();
+        state.cardLook = {no:String(274 + state.userLooks.length), date:`${now.getMonth()+1}.${String(now.getDate()).padStart(2,'0')}`, temp:'自选搭配', pieces:state.build.slice(), saved:false};
         show('lookcard');
         return;
       }
@@ -5317,6 +5201,7 @@
       if (a === 'closeFilter'){ closeSheet(); renderWardrobe(); return; }
       if (a === 'clearFilter'){ state.tagSel = []; state.colorSel = []; state.sub = 'all'; state.setsel = 'all'; const q = $('#wSearch'); if (q) q.value = ''; renderWardrobe(); sheetFilter(); return; }
       if (a === 'clearAllFilters'){ state.tagSel = []; state.colorSel = []; state.sub = 'all'; state.setsel = 'all'; state.cat = 'all'; const q2 = $('#wSearch'); if (q2) q2.value = ''; renderWardrobe(); return; }
+      if (a === 'clearDemoWardrobe'){ if (!demoWardrobeActive) return; if (!confirm('清空当前示例衣橱（包括你在示例衣橱里新增的单品）？穿搭记录和个人资料不会删除。')) return; ITEMS.splice(0, ITEMS.length); demoWardrobeActive = false; try { localStorage.setItem(DEMO_WARDROBE_KEY, '0'); } catch(e){} saveItems(); renderWardrobe(); renderHome(); toast('示例衣橱已清空，可以添加自己的衣服了'); return; }
       if (a === 'reclass'){ closeSheet(); toast(`已重新识别 · ${ITEMS.length} 件归位，0 件待确认`); return; }
       if (a === 'sendCode'){ sendCode(); return; }
       if (a === 'agree'){
@@ -5331,11 +5216,10 @@
       if (a === 'planPick'){ planPick(actEl.dataset.id); return; }
       if (a === 'planGo'){ planGo(); return; }
       if (a === 'planFree'){ planFree(); return; }
-      if (a === 'planUnlock'){ planUnlock(actEl.dataset.id); return; }
       if (a === 'authSkip'){
         try { localStorage.setItem('jx_auth', 'guest'); localStorage.removeItem('jx_in'); } catch(e){}
         show('home'); renderHome();
-        toast('游客模式 · 记的东西不会保存');
+        toast('本机模式 · 记录保存在此浏览器，换设备不会自动同步');
         return;
       }
       if (a === 'badgeSheet'){
@@ -5598,7 +5482,7 @@
     if (a === 'boardSave'){
       if (state.board.pieces.length < 3){ toast('至少 3 件才能存为今天这套'); return; }
       const pieces = state.board.pieces.slice();
-      const nl = {id:'board' + Date.now(), no:state.board.no, temp:'22° · 自搭', pieces,
+      const nl = {id:'board' + Date.now(), no:state.board.no, temp:'自选搭配', pieces,
         whys:['从你衣橱里拖出来的','上装下装按颜色补齐','不用买新的'],
         note:'这套是你在搭配卡片里自己拖出来的，先穿一天看看。', tone:'自定'};
       LOOKS.push(nl);
@@ -5827,22 +5711,6 @@
 
     if (a === 'export'){
       exportAllData();
-      return;
-    }
-
-    if (a === 'unlockVip'){
-      const el = $('#vipCode');
-      const raw = el ? el.value : '';
-      if (!raw.trim()){ toast('先把解锁码填进来'); return; }
-      if (unlockVip(raw)){
-        closeSheet();
-        toast('已开通 · 到 ' + vipUntilText());
-        renderMember();
-        renderMe();
-        try { renderWardrobe(); renderAtlas(); } catch(e){}
-      } else {
-        toast('这串码不对，检查一下有没有漏抄');
-      }
       return;
     }
 
@@ -6323,15 +6191,30 @@
     try {
       localStorage.setItem(V3_RACE_KEY, best);
       localStorage.setItem('jx_race_at', String(Date.now()));
+      localStorage.setItem('jx_style_report', JSON.stringify({tally:t.tally, completedAt:Date.now(), answers:t.ans}));
       localStorage.setItem('jx_in', '1');
 
     } catch(e){}
     state.v3 = null;
     state.chat = [];
     show('race');
+    setTimeout(launchConfetti, 180);
   }
 
   /* ---------------- 族群卡 ---------------- */
+  function launchConfetti(){
+    const layer = $('#confettiLayer'); if (!layer) return;
+    layer.innerHTML = '';
+    const palette = ['#b66e56','#d7b56d','#7c927d','#d8c7a4','#8e7d9f'];
+    for(let i=0;i<64;i++){
+      const el=document.createElement('i'); el.className='confetti-piece';
+      el.style.left=(Math.random()*100)+'%'; el.style.background=palette[i%palette.length];
+      el.style.setProperty('--dx',((Math.random()-.5)*260)+'px');
+      el.style.setProperty('--rot',(Math.random()*360)+'deg');
+      el.style.animationDelay=(Math.random()*.65)+'s'; layer.appendChild(el);
+    }
+    setTimeout(()=>{if(layer)layer.innerHTML='';},3600);
+  }
   function renderRace(){
     const box = $('#raceBody'); if (!box) return;
     const r = v3Race() || RACES.ren;
@@ -6349,12 +6232,13 @@
         <div class="rp bad"><i>你不擅长</i><p>${r.bad}</p></div>
       </div>
       <div class="talent">
-        <span class="tg">天赋 · ${r.talent}</span>
+        <span class="tg">你的风格关键词 · ${r.talent}</span>
         <p>${r.talentLine}</p>
       </div>
-      <p class="sub" style="margin-top:18px">这一族不会变。除非你把这十一题重做一遍——那才算重新投一次。</p>
+      ${(()=>{try{const report=JSON.parse(localStorage.getItem('jx_style_report')||'null');if(!report)return '';const total=Object.values(report.tally||{}).reduce((a,b)=>a+b,0)||1;const rows=Object.entries(report.tally||{}).sort((a,b)=>b[1]-a[1]);return `<div class="report-panel"><h2>你的风格小报告</h2><p>这不是专业测评，也不是给你贴标签。它只是把刚才的选择整理成一份穿衣偏好备忘，之后可以在衣橱里慢慢验证。</p>${rows.map(([k,v])=>`<p style="margin:10px 0 5px">${({shen:'有条理',ren:'松弛自在',yao:'好奇尝鲜',jing:'细节讲究'})[k]||k} · ${Math.round(v/total*100)}%</p><div class="report-meter"><i style="width:${Math.round(v/total*100)}%"></i></div>`).join('')}<p>试着从最常穿的三件衣服开始，看看它们是否也符合这些偏好。</p></div>`;}catch(e){return '';}})()}
+      <p class="sub" style="margin-top:18px">风格会随着生活变化。过段时间再测一次，看看自己有没有新想法。</p>
       <div class="bottomdock">
-        ${first ? `<button class="btn btn-primary" data-go="auth">下一步 · 登录</button>`
+        ${first ? `<button class="btn btn-primary" data-go="home">开始整理衣橱</button>`
                 : `<button class="btn btn-primary" data-go="home">回今天</button>
                    <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="v3Retest">重做一遍测试</button>`}
       </div>`;
@@ -6386,7 +6270,7 @@
     box.innerHTML = `
       <div class="eyebrow">选一只</div>
       <h1 class="tqh">让它住在<br>你的手机里</h1>
-      <p class="sub">三只是我画好的；也可以自己画一只。它会替你说话、替你记事，久了会饿，会等你。</p>
+      <p class="sub">三只是我画好的；也可以自己画一只。它会陪你待在这里。想起来时再来互动，不需要连续签到。</p>
       <div class="pickgrid">
         ${Object.keys(PET_KINDS).map(k => `
           <button class="pickc ${cur===k?'on':''}" data-act="v3Kind" data-kind="${k}">
@@ -6616,18 +6500,10 @@
     if (!g) return '';
     return `<svg class="propsvg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" fill="none" stroke="var(--ink3)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
   }
-  /* 死：饿了太久。不推送、不催，只在你回来的时候告诉你 */
+  /* 旧版本的宠物死亡状态在升级时自动恢复；今后不再设置死亡惩罚。 */
   function v3PetCheck(){
     const p = petState();
-    if (p.died) return true;
-    if (!p.born) return false;
-    const fed = p.fed || dayIdx(p.born);
-    const days = dayIdx(Date.now()) - fed;
-    if (days >= 12){
-      p.died = true; p.deadAt = Date.now();
-      savePet(p);
-      return true;
-    }
+    if (p.died || p.deadAt){ p.died = false; p.deadAt = 0; savePet(p); }
     return false;
   }
   function renderPetPage(){
@@ -6650,8 +6526,8 @@
         <div class="eyebrow">宠物家园</div>
         <div class="gonebox">
           <div class="gonefig">${petFigure('sleep','sm',{kind:p.kind === 'drawn' ? undefined : p.kind})}</div>
-          <h1 class="tqh">${nm} 走了</h1>
-          <p class="sub">它等了你 ${Math.max(12, days)} 天。碗是空的，垫子还在。</p>
+          <h1 class="tqh">${nm} 回家了</h1>
+          <p class="sub">旧版本的状态已恢复。它会继续住在这里。</p>
           <p class="goneword">它没做错什么，你也没有。<br>只是日子隔得太久了。</p>
         </div>
         <div class="keeprow">
@@ -6707,7 +6583,7 @@
       <p class="sub" style="font-size:11.5px;color:var(--ink3)">还差 ${propsLeft} 件没解锁。摆不摆都随你，它不在意。</p>
 
       <button class="btn btn-ghost" style="margin-top:20px;width:100%" data-act="v3PetShare">用它的今天，做一张分享卡</button>
-      <p class="sub" style="margin-top:16px;font-size:11.5px;color:var(--ink3)">${Math.max(0, dayIdx(Date.now()) - (p.fed || dayIdx(p.born)))} 天没喂了 · 连续 ${Math.max(1, dayIdx(Date.now()) - dayIdx(p.fed || p.born) + 1)} 天不来，它就撑不住</p>`;
+      <p class="sub" style="margin-top:16px;font-size:11.5px;color:var(--ink3)">上次互动：${Math.max(0, dayIdx(Date.now()) - dayIdx(p.last || p.born))} 天前。你忙完再来，它还在这里。</p>`;
   }
   function v3AdoptAgain(){
     const p = petState();

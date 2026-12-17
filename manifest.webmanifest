@@ -1,17 +1,32 @@
 {
-  "name": "镜叙 · 衣橱与形象手册",
+  "name": "镜叙 · 个人衣橱与每日穿搭",
   "short_name": "镜叙",
-  "description": "只用已有衣服的衣橱与形象管理手册",
+  "description": "整理真实衣橱、安排每日穿搭与记录个人风格。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F4F1E9",
-  "theme_color": "#F4F1E9",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
   "lang": "zh-CN",
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
