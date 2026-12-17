@@ -592,6 +592,7 @@
   const TABS = ['home','wardrobe','image','mutual','me'];
 
   function show(route, opts){
+    if (isGuest() && (route === 'plan' || route === 'petpick')) route = 'home';
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
     const cur = $('.view.active');
@@ -616,6 +617,7 @@
     if (route === 'pethome') renderPetPage();
     if (route === 'game') renderGame();
     if (route === 'auth') renderAuth();
+    if (route === 'plan') renderPlan();
     if (route === 'quiz') renderQuiz();
     if (route === 'wardrobe') renderWardrobe();
     if (route === 'mutual') renderMutual();
@@ -640,8 +642,6 @@
     if (route === 'academy') renderAcademy();
     if (route === 'weekplan') renderWeekplan();
     healImages();
-    try { obPillPaint(); } catch(e){}
-    try { if (ob.on) obPlace(); } catch(e){}
   }
 
   /* 静态托管边缘偶尔抽风，底图会 503 一次；这里静默重试，成功后写回元素 */
@@ -926,19 +926,13 @@
     const r = roleOf();
     return String(t || '').replace(/\{addr\}/g, r.addr).replace(/\{self\}/g, r.self).replace(/\{you\}/g, r.you);
   }
-  const roleOf = () => {
-    let id = 'princess';
-    try { id = localStorage.getItem('jx_role') || 'princess'; } catch(e){}
-    return ROLES.find(r => r.id === id) || ROLES[0];
-  };
-  function setRole(id){
-    const r = ROLES.find(x => x.id === id); if (!r) return;
-    try { localStorage.setItem('jx_role', id); } catch(e){}
-    state.chat = [];
-    closeSheet();
-    renderPersona(); renderMutual(); renderMe(); renderHome(); renderChat();
-    setTimeout(() => toast(`${r.addr}，${r.self}记下了`), 160);
-  }
+  /* 身份系统（公主 / 女皇 / 小姐 / 公子）已下线：现在只有族群。
+     青梧的正式回话仍走这一套称呼机制，只是固定成中性人称。 */
+  const NEUTRAL_ROLE = {id:'you', n:'你', addr:'你', self:'我', you:'你', t:'', face:'assets/qingwu/female.jpg',
+    d:'', intro:'我是青梧，替你看衣橱。只用柜里现成的，不劝你添新衣。',
+    ask:'今天要见谁？还没想好就说一句「不想想」，我替你定。', sign:'青梧',
+    voice:['不急，柜子里总有件能穿的。','袖口理好了，看一眼再定。']};
+  const roleOf = () => NEUTRAL_ROLE;
   const DRESS_LINES = [
     '{addr}，衣裳{self}已经备好了，都是柜里现成的。',
     '{addr}今日若要见人，穿那件穿惯了的，省话。',
@@ -948,18 +942,6 @@
   ];
   function dressLine(seed){
     return qwSay(DRESS_LINES[Math.abs(seed) % DRESS_LINES.length]);
-  }
-  function roleSheet(){
-    const cur = roleOf();
-    openSheet(`
-      <h2>你是什么身份</h2>
-      <p class="shsub">选一个，青梧就按这个身份称呼您。以后只在这里改，不会每天变。</p>
-      <div class="rolelist">
-        ${ROLES.map(r => `<button class="roleopt ${r.id === cur.id ? 'on' : ''}" data-act="pickRole" data-role="${r.id}">
-          <b>${r.n}</b><span>${r.d}</span><em>${r.self} · 称「${r.addr}」</em>
-        </button>`).join('')}
-      </div>
-      <p class="vprivacy">青梧只是换称呼和口气，不会因为身份改您的搭配结论。这件衣裳适不适合，和您是谁没关系。</p>`);
   }
   const PERSONA_KEY = 'jx_persona';
   const personaOn = () => { try { return localStorage.getItem(PERSONA_KEY) !== '0'; } catch(e){ return true; } };
@@ -1113,7 +1095,6 @@
     if (!raw) return;
     const R = roleOf();
     chatPush('me', raw);
-    obMark('talk');
     if (/(穿完|穿了|穿好|记一笔|记下|已穿)/.test(raw)){
       chatPush('qw', `好，${R.self}记一笔，30 秒。${R.addr}穿过的日子，${R.self}都记着。`);
       renderChat();
@@ -1133,15 +1114,16 @@
     const box = $('#chat'); if (!box) return;
     /* 还没算族群的人，不该看到"狸奴"的默认开场；等有了族群再开口 */
     if (typeof v3RaceId === 'function' && !v3RaceId()){ state.chat = []; return; }
-    if (!state.chat.length){
+    if (!state.chat.length && isGuest()){
+      chatPush('qw', '游客状态：不记东西，也没有猫。想留下来，就点上面那行登录。');
+    } else if (!state.chat.length){
       const R = roleOf();
       const key = new Date().getFullYear() + '-' + mdOf(new Date());
       let first = true;
       try { first = localStorage.getItem('jx_qw_hi') !== key; } catch(e){}
       const nm = v3PetName(), rr = v3Race();
       if (first){
-        chatPush('qw', `${v3Nick()}，我是${nm}。柜子里 ${ITEMS.length} 件衣裳，我替你看着。`);
-        if (rr) chatPush('qw', `${rr.glyph} ${rr.n}：${rr.sub}。这一族的话，我记着。`);
+        chatPush('qw', `${v3Call()}，我是${nm}。柜子里 ${ITEMS.length} 件衣裳，我替你看着。`);
         chatPush('qw', `今天要见谁？说一句，我替你配；还没想好，就回我一句「不想想」。`);
         try { localStorage.setItem('jx_qw_hi', key); } catch(e){}
       } else {
@@ -1224,12 +1206,11 @@
     }
   }
 
+  /* 头顶只留族群一枚小印：身份系统已下线，别在首页再挂一个「公主」 */
   function renderHomeRoles(){
     const box = $('#homeRoles'); if (!box) return;
-    const cur = roleOf();
     const r = (typeof v3Race === 'function') ? v3Race() : null;
-    box.innerHTML = (r ? `<button class="rpill race" data-act="v3RaceCard">${r.glyph} ${r.n}</button>` : '') +
-      `<button class="rpill on" data-act="roleSheet">${cur.n}<i class="rchev"></i></button>`;
+    box.innerHTML = r ? `<button class="rpill race" data-act="v3RaceCard">${r.glyph} ${r.n}</button>` : '';
   }
   function renderHomeToday(){
     const box = $('#homeToday'); if (!box) return;
@@ -1266,7 +1247,7 @@
   function renderHomeAside(){
     const box = $('#homeAside'); if (!box) return;
     const now = new Date();
-    const pool = ITEMS.filter(it => it.last);
+    const pool = state.wears.length >= 2 ? ITEMS.filter(it => it.last) : [];
     let line = '';
     if (pool.length){
       const it = pool.slice().sort((a, b) => {
@@ -1277,8 +1258,12 @@
       const days = dt ? Math.max(0, Math.round((now - dt) / 86400000)) : 0;
       if (it && days >= 7) line = `${it.short}已经 ${days} 天没穿了。要穿、要放走，都随您。`;
     }
-    if (!line) line = '衣橱里的每一件，青梧都替您记着穿了几次。';
+    if (!line) line = '衣橱里的每一件，都替你记着穿了几次。';
     box.innerHTML = `<div class="aside"><p>${line}</p></div>`;
+    const g = $('#homeGame');
+    if (g) g.innerHTML = isGuest() ? '' : `<button class="homegame" data-go="game">
+        <b>试衣间 · 玩一下</b><span>三件里挑一件，给你一句实话</span><em>3 关 ›</em>
+      </button>`;
   }
   function renderHome(){
     const d = new Date();
@@ -1295,15 +1280,6 @@
     renderChatChips();
     renderHomeToday();
     renderHomeAside();
-    const tcta = $('#tourCta');
-    if (tcta){
-      let seen = false;
-      try { seen = localStorage.getItem('jx_tour') === '1'; } catch(e){}
-      tcta.hidden = true; /* 上手引导接管新人入口，导览留在「我」里 */
-      /* 还没看过导览的新人，先别看"45 天没穿"这句，首屏留白更干净 */
-      const aside = $('#homeAside');
-      if (aside) aside.style.display = seen ? '' : 'none';
-    }
     /* 来信只在「打开 App 后的第一次进首页」出现一次，免得叠在别的浮层上 */
     if (!letterTried){
       letterTried = true;
@@ -2494,12 +2470,23 @@
     try { return localStorage.getItem('jx_auth') === 'member'; } catch(e){ return false; }
   }
 
-  /* ---------------- 会员 · 本地解锁码 ----------------
-     没有后端、没有支付通道，只能靠一次性解锁码：
+  /* ---------------- 会员 · 方案与本地解锁码 ----------------
+     没有后端、没有支付通道，只能靠一次性兑换码：
      码里自带校验位，随手乱敲过不了；但截给别人用是防不住的，这点别对用户吹。
      JX + 4 位序号 + 4 位校验（序号与校验都由同一套 FNV-1a 算出） */
   const FREE_LIMIT = 30;
-  const VIP_YEAR = 365 * 86400000;
+  const DAY_MS = 86400000;
+  /* 六档：免费 / 7 天体验（新人一次）/ 月 / 季 / 年 / 终身。全部不自动续费。 */
+  const PLANS = [
+    {id:'free',    n:'免费版',     price:0,   unit:'一直能用',        days:0,   sub:'衣橱 30 件 · 近 30 天图鉴 · 4 枚徽章'},
+    {id:'trial',   n:'7 天体验卡', price:1,   unit:'新人仅一次',      days:7,   once:true, tag:'先试一周'},
+    {id:'month',   n:'月度会员',   price:19,  unit:'一个月',          days:30,  sub:'一个月里全功能'},
+    {id:'quarter', n:'季度会员',   price:39,  unit:'三个月 · 省 18',   days:90,  sub:'合 ¥13 / 月'},
+    {id:'year',    n:'年度会员',   price:99,  unit:'一年 · 省 129',    days:365, sub:'合 ¥8.3 / 月', hot:true},
+    {id:'life',    n:'终身会员',   price:199, unit:'一次付清',        days:0,   life:true, sub:'不再续费，也不会涨价'}
+  ];
+  function planOf(id){ return PLANS.find(p => p.id === id) || PLANS[0]; }
+  function trialUsed(){ try { return localStorage.getItem('jx_trial') === '1'; } catch(e){ return false; } }
   function jxHash(s){
     let h = 2166136261;
     for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -2523,33 +2510,58 @@
     } catch(e){ return null; }
   }
   function isVip(){ return !!vipState(); }
+  function vipPlanName(){
+    const s = vipState();
+    if (!s) return '';
+    if (s.plan === 'life') return '终身会员';
+    const pl = planOf(s.plan);
+    return pl.id === 'free' ? '会员' : pl.n;
+  }
   function vipUntilText(){
     const s = vipState();
-    if (!s || !s.until) return '';
+    if (!s) return '';
+    if (!s.until) return '长期';
     const d = new Date(s.until);
     return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
   }
-  function unlockVip(raw){
+  /* 一个码只开通一次；同机再次输码按「续期」算，不覆盖剩余天数 */
+  function unlockVipWith(raw, planId){
     if (!jxVerify(raw)) return false;
+    const pl = planOf(planId || 'year');
+    if (pl.id === 'free') return false;
+    if (pl.once && trialUsed()) return false;
     const code = String(raw).toUpperCase().replace(/[^0-9A-Z]/g, '');
-    try { localStorage.setItem('jx_vip', JSON.stringify({ ok:true, code, until: Date.now() + VIP_YEAR })); } catch(e){}
+    const cur = vipState();
+    let until = 0;
+    if (!pl.life){
+      const base = Math.max(Date.now(), (cur && cur.until) || 0);
+      until = base + (pl.days || 365) * DAY_MS;
+    }
+    try {
+      localStorage.setItem('jx_vip', JSON.stringify({ ok:true, code, plan:pl.id, until }));
+      if (pl.once) localStorage.setItem('jx_trial', '1');
+    } catch(e){ return false; }
     return true;
   }
-  let codeTimer = null;
-  function renderAuth(){
-    const reg = state.authMode === 'reg';
-    const rf = $('#roleField');
-    if (rf) rf.style.display = reg ? 'block' : 'none';
-    const curRole = (reg && !state.rolePicked) ? null : roleOf().id;
-    $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === curRole));
-    const t = $('#authTitle'), sub = $('#authSub'), btn = $('#authSubmit');
-    if (t) t.textContent = reg ? '先认识一下' : '欢迎回来';
-    if (sub) sub.textContent = reg ? '只用来找回你的衣橱。手机号不会出现在社区里。' : '登录后，你的衣橱还在这里。';
-    if (btn) btn.textContent = reg ? '注册并开始' : '登录，回到衣橱';
-    const box = $('#agreeBox'); if (box) box.classList.toggle('on', state.agree);
-    $$('#authSeg button').forEach(b => b.classList.toggle('on', b.dataset.authmode === state.authMode));
+  function unlockVip(raw){ return unlockVipWith(raw, 'year'); }
+
+  function planSeen(){
+    try { return !!localStorage.getItem('jx_plan'); } catch(e){ return false; }
+  }
+  function setPlanSeen(id){
+    try { localStorage.setItem('jx_plan', id || 'free'); } catch(e){}
   }
 
+  /* ---------------- 登录 ---------------- */
+  let codeTimer = null;
+  function renderAuth(){
+    const t = $('#authTitle'), sub = $('#authSub'), btn = $('#authSubmit');
+    if (t) t.innerHTML = '把你的族群<br>和衣橱存下来';
+    if (sub) sub.textContent = '登录之后，这十一题算出的族群、以后记的每一套、领的宠物，都跟着这个账号。';
+    if (btn) btn.textContent = '登录';
+    const box = $('#agreeBox'); if (box) box.classList.toggle('on', state.agree);
+    $$('.prov').forEach(b => b.classList.remove('done'));
+  }
   function sendCode(){
     const p = ($('#authPhone') && $('#authPhone').value || '').trim();
     if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
@@ -2567,334 +2579,120 @@
     toast('验证码已发送 · 演示码 1234');
   }
 
+  /* 第三方登录：没有后端就只能在本机登录。按钮是真的能用，但别装作接上了微信。 */
+  const PROV_NAME = {wechat:'微信', qq:'QQ', apple:'Apple'};
+  function provLogin(prov){
+    const n = PROV_NAME[prov] || '这个';
+    openSheet(`
+      <h2>用${n}登录</h2>
+      <p class="shsub">内测版还没接${n}的登录服务。现在点一下，是在这台手机上建一个账号：换了手机不会同步，数据也搬不过去。</p>
+      <div class="provbox">
+        <div class="row"><span class="rl">正式版</span><span class="rr">接真的${n}登录，一次授权就回来</span></div>
+        <div class="row"><span class="rl">内测版</span><span class="rr">只在这台手机上生效</span></div>
+        <div class="row"><span class="rl">你的数据</span><span class="rr">仍然只存在本机，不上传</span></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px" data-act="provGo" data-prov="${prov}">知道了，先在本机登录</button>
+      <p class="vprivacy">不想这样就关掉，用手机号登录也一样，反正都在本机。</p>`);
+  }
+  function provGo(prov){
+    try {
+      localStorage.setItem('jx_auth', 'member');
+      localStorage.setItem('jx_prov', prov || 'phone');
+      localStorage.setItem('jx_in', '1');
+    } catch(e){}
+    closeSheet();
+    toast(`已登录 · 用${PROV_NAME[prov] || '本机'}，只在这台手机`);
+    afterLogin();
+  }
   function authSubmit(){
     const p = ($('#authPhone') && $('#authPhone').value || '').trim();
     const c = ($('#authCode') && $('#authCode').value || '').trim();
     if (!/^1\d{10}$/.test(p)){ toast('手机号好像是 11 位，检查一下'); return; }
     if (!/^\d{4}$/.test(c)){ toast('验证码是 4 位数字'); return; }
     if (!state.agree){ toast('先勾选同意《社区公约》，再继续'); return; }
-    if (state.authMode === 'reg' && !state.rolePicked){ toast('先选一个身份，青梧照这个称呼您'); return; }
-    /* 记住"这个人已经进来过"：下次打开直接回今天，不再从欢迎页开始 */
-    try { localStorage.setItem('jx_in', '1'); localStorage.setItem('jx_auth', 'member'); localStorage.setItem('jx_phone', p); } catch(e){}
-    if (state.authMode === 'reg'){
-      show('home');
-      toast('已创建 · 衣橱只有你能看见');
-      /* 上手引导已移除：现在由初见测试接住新人 */
-    } else {
-      show('home');
-      toast('欢迎回来');
-      if (!ob.finished) setTimeout(() => obOpen(), 520);
-    }
-  }
-
-  /* ---------------- 上手引导：注册之后，一步一步带着做 ----------------
-     每一步要么真的做一件事（加衣服 / 说一句 / 记一笔 / 存备份），要么给一句判断。
-     做完自动打勾、自动进下一步；退出后底部留一颗小药丸，点开接着走。 */
-  const OB = [
-    {k:'door', tag:'先认一下门', t:'五个格子，一个口一件事',
-     d:'底部五格是固定的：今天决定穿什么，衣橱放衣服，打理是妆发和版型，服务是广场与手艺人，我是设置。',
-     why:['同一个功能不会在三个地方都能点进去','找不到就是没有，不会藏起来'],
-     cta:'知道了，下一步'},
-    {k:'cloth', tag:'第 1 件要做的事', t:'先放三件你常穿的',
-     d:'她的搭配只从你柜子里取。柜子空着，她只能拿示例给你看。三件就够开始：一件上装、一条下装、一双鞋。',
-     why:['只在你已有的衣服里挑，不推荐买新','拍的照片只存这台手机，不上传'],
-     cta:'去衣橱加一件',
-     go(){ show('wardrobe'); setTimeout(() => sheetAdd(), 340); }},
-    {k:'talk', tag:'第 2 件要做的事', t:'跟她说第一句',
-     d:'回「今天」，输入框里已经替你写好一句。可以改成你自己的：明天要见客户 / 今天有点冷 / 不想想。',
-     why:['一句话就够，不用挑风格、不用报身材','她先给结论，再给理由，最后才是图'],
-     cta:'去说这一句',
-     go(){ show('home'); const i = $('#chatInput'); if (i){ i.value = '明天要见客户，不知道穿什么'; i.focus(); } }},
-    {k:'look', tag:'看一眼她怎么搭', t:'一套四件，为什么是这四件',
-     d:'她给的是整套：上装、下装、鞋，需要时加一件外套。下面会说明这套在什么场合站得住——说的是衣服和场合，不是你。',
-     why:['不合适就点「换一套」，她不会劝你将就','不评价长相和身材，不打分'],
-     cta:'去首页换一套',
-     go(){ show('home'); }},
-    {k:'record', tag:'第 3 件要做的事', t:'穿完记一笔，30 秒',
-     d:'穿完回来说一声「穿完了」，选一下今天的感觉：刚刚好 / 有点冷 / 被夸了。只存在这台手机，不公开。',
-     why:['不催你记，也没有连续天数','记过才会越搭越准'],
-     cta:'现在记一笔',
-     go(){ show('home'); setTimeout(() => sheetRecord(), 340); }},
-    {k:'backup', tag:'第 4 件要做的事', t:'收好自己的备份码',
-     d:'「我 → 备份与恢复」会生成一串 JX1. 开头的码。换手机、清缓存之前，先把它粘进备忘录。',
-     why:['数据只在这台手机，没有云端账号','这串码不是加密，等于把衣橱抄了一份，别发群里'],
-     cta:'去生成备份码',
-     go(){ show('me'); setTimeout(() => bkSheet(), 340); }},
-    {k:'rule', tag:'最后一句', t:'这里不做什么',
-     d:'不推荐买新衣、不评价长相身材、不排名、不催你记、不变现你的数据。这五条写在使用手册里，随时能翻。',
-     why:['广场默认匿名，没有榜、没有热门','能说「今天不合适」，不能说「你不好看」'],
-     cta:'开始用',
-     final:true}
-  ];
-  /* 每一步指向哪个页面、哪个元素：暗幕挖洞 + 箭头就是指着它 */
-  const OB_AT = {door:'home', cloth:'wardrobe', talk:'home', look:'home', record:'home', backup:'me'};
-  function obTargetOf(s){
-    if (!s) return null;
-    if (s.k === 'door') return $('#tabbar');
-    if (s.k === 'cloth') return $('#tabbar [data-go="wardrobe"]') || $('#tabbar');
-    if (s.k === 'talk') return $('#chatBar') || $('#chatInput');
-    if (s.k === 'look'){
-      const a = $('[data-act="reroll"]'); if (a && a.offsetHeight > 4) return a;
-      const t = $('#homeToday'); if (t && t.offsetHeight > 4) return t;
-      const h = $('#homeAside'); if (h && h.offsetHeight > 4) return h;
-      return $('#chatChips');
-    }
-    if (s.k === 'record') return $('#chatChips') || $('#chatBar');
-    if (s.k === 'backup') return $('[data-act="backup"]');
-    return null;
-  }
-  let ob = {on:false, i:0, done:[], finished:false};
-  try {
-    const s = JSON.parse(localStorage.getItem('jx_ob') || 'null');
-    if (s && typeof s === 'object'){
-      ob.i = Math.max(0, Math.min(OB.length - 1, s.i | 0));
-      ob.done = Array.isArray(s.done) ? s.done : [];
-      ob.finished = !!s.finished;
-    }
-  } catch(e){}
-  function obSave(){
-    try { localStorage.setItem('jx_ob', JSON.stringify({i:ob.i, done:ob.done, finished:ob.finished})); } catch(e){}
-  }
-  function obOpen(i){
-    if (!isMember()){
-      ob.on = false;
-      toast('登录后带你走一遍');
-      show('auth');
-      return;
-    }
-    ob.on = true;
-    if (typeof i === 'number') ob.i = Math.max(0, Math.min(OB.length - 1, i));
-    if (!$('#obDesc')) return;
-    obPaint();
-    const m = $('#obMask');
-    m.hidden = false;
-    /* 目标不在这页：先把用户带到那一页，箭头才指得着 */
-    const s0 = OB[ob.i];
-    if (s0 && OB_AT[s0.k] && state.route !== OB_AT[s0.k]) show(OB_AT[s0.k]);
-    requestAnimationFrame(() => { m.classList.add('on'); obPlace(); });
-  }
-
-  /* 暗幕挖洞 + 气泡 + 箭头：按目标元素的真实位置算，切页/横竖屏都重算 */
-  /* 只滚目标所在的内部滚动容器，不碰整页（否则底部五格会跟着跑） */
-  function obScrollTo(el){
-    let p = el.parentElement;
-    while (p && p !== document.body){
-      const st = getComputedStyle(p);
-      if (/(auto|scroll)/.test(st.overflowY) && p.scrollHeight > p.clientHeight + 4){
-        const er = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
-        p.scrollTop += (er.top + er.height / 2) - (pr.top + pr.height / 2);
-        return;
-      }
-      p = p.parentElement;
-    }
-  }
-  function obPlace(){
-    if (!ob.on) return;
-    const spot = $('#obSpot'), card = $('#obCard'), arrow = $('#obArrow');
-    if (!spot || !card) return;
-    const W = window.innerWidth, H = window.innerHeight;
-    const s = OB[ob.i];
-    let r = null;
     try {
-      const el = obTargetOf(s);
-      if (el && el.getBoundingClientRect){
-        let b = el.getBoundingClientRect();
-        /* 目标在屏幕外（矮屏、长列表）就把它所在的滚动容器滚到中间，不动整页 */
-        if (b.height > 4 && (b.top < 8 || b.bottom > H - 8)) obScrollTo(el);
-        b = el.getBoundingClientRect();
-        if (b.width > 4 && b.height > 4 && b.top > -4 && b.bottom < H + 4) r = b;
-      }
+      localStorage.setItem('jx_in', '1');
+      localStorage.setItem('jx_auth', 'member');
+      localStorage.setItem('jx_prov', 'phone');
+      localStorage.setItem('jx_phone', p);
     } catch(e){}
+    toast('已登录 · 衣橱只有你能看见');
+    afterLogin();
+  }
+  function afterLogin(){
+    if (!planSeen()){ show('plan'); return; }
+    const p = petState();
+    if (!p.kind && !p.drawn) show('petpick');
+    else show('home');
+  }
 
-    const pad = 6;
-    if (r){
-      spot.hidden = false;
-      spot.style.left = Math.round(r.left - pad) + 'px';
-      spot.style.top = Math.round(r.top - pad) + 'px';
-      spot.style.width = Math.round(r.width + pad * 2) + 'px';
-      spot.style.height = Math.round(r.height + pad * 2) + 'px';
-      spot.style.borderRadius = (s && s.k === 'door' ? 18 : 14) + 'px';
-    } else {
-      /* 找不到目标就不挖洞，整页压暗、卡片居中 */
-      spot.hidden = false;
-      spot.style.left = '0px'; spot.style.top = '0px';
-      spot.style.width = W + 'px'; spot.style.height = H + 'px';
-      spot.style.borderRadius = '0px';
+  /* ---------------- 版本选择 ---------------- */
+  function renderPlan(){
+    const box = $('#planList'); if (!box) return;
+    const cur = state.planPick || (vipState() && vipState().plan) || 'year';
+    const vip = isVip();
+    box.innerHTML = PLANS.map(pl => {
+      const used = pl.once && trialUsed();
+      const on = cur === pl.id;
+      const priceTxt = pl.price ? `<b>¥${pl.price}</b>` : '<b>免费</b>';
+      return `<button class="vplan ${on?'on':''} ${pl.hot?'hot':''} ${used?'used':''}" data-act="planPick" data-id="${pl.id}">
+        <div class="vplanhead"><span class="vplann">${pl.n}</span>${pl.tag ? `<em class="vplantag">${pl.tag}</em>` : ''}${pl.hot ? '<em class="vplantag hot">最多人选</em>' : ''}<span class="vplanprice">${priceTxt}${pl.unit?`<i>${pl.unit}</i>`:''}</span></div>
+        <div class="vplansub">${used ? '这张已经用过了' : (pl.sub || '')}</div>
+      </button>`;
+    }).join('');
+    const curPl = planOf(cur);
+    const go = $('#planGo');
+    if (go){
+      if (vip) go.textContent = '已开通 · 回今天';
+      else if (curPl.id === 'free') go.textContent = '用免费版进去';
+      else if (curPl.once && trialUsed()) go.textContent = '体验卡用过了，换一个';
+      else go.textContent = `¥${curPl.price} 开通 · 怎么付`;
     }
-
-    card.style.left = '16px'; card.style.right = '16px';
-    const h = card.offsetHeight || 240;
-    const gap = 14, arrowH = 22;
-    let above = false, top = 0;
-    if (r){
-      const roomAbove = r.top - pad - gap;
-      const roomBelow = H - (r.bottom + pad) - gap;
-      above = roomAbove >= h + arrowH || roomAbove >= roomBelow;
-      top = above
-        ? Math.max(8, Math.round(r.top - pad - gap - arrowH - h))
-        : Math.min(H - h - 8, Math.round(r.bottom + pad + gap + arrowH));
-    } else {
-      top = Math.max(30, Math.round((H - h) / 2));
-    }
-    card.style.top = top + 'px';
-    card.style.transformOrigin = above ? 'bottom center' : 'top center';
-
-    if (arrow){
-      if (!r){ arrow.hidden = true; }
-      else {
-        arrow.hidden = false;
-        const cx = Math.max(30, Math.min(W - 30, Math.round(r.left + r.width / 2)));
-        arrow.style.left = cx + 'px';
-        if (above){
-          arrow.style.top = (top + h + 2) + 'px';
-          arrow.style.transform = 'translateX(-50%) rotate(180deg)';
-        } else {
-          arrow.style.top = (top - arrowH - 2) + 'px';
-          arrow.style.transform = 'translateX(-50%)';
-        }
-      }
-    }
+    const free = $('[data-act="planFree"]');
+    if (free) free.style.display = vip ? 'none' : 'block';
   }
-  function obPaint(){
-    const s = OB[ob.i]; if (!s) return;
-    $('#obStep').textContent = '上手 · ' + String(ob.i + 1).padStart(2, '0') + ' / ' + String(OB.length).padStart(2, '0');
-    $('#obTag').textContent = s.tag;
-    $('#obTitle').textContent = s.t;
-    $('#obDesc').textContent = s.d;
-    $('#obWhy').innerHTML = (s.why || []).map(w => `<li>${w}</li>`).join('');
-    $('#obCta').textContent = s.cta;
-    $('#obDots').innerHTML = OB.map((x, i) => `<i class="${ob.done.includes(x.k) ? 'ok' : ''}${i === ob.i ? ' cur' : ''}"></i>`).join('');
-    $('#obFoot').textContent = ob.done.length
-      ? `已完成 ${ob.done.length} / ${OB.length} 步 · 随时能退出`
-      : `共 ${OB.length} 步 · 大约 3 分钟 · 随时能退出`;
-    $('#obSkipStep').textContent = s.final ? '以后在「我 → 使用手册」里翻' : '这步先跳过';
-    obPillPaint();
-    if (ob.on) obPlace();
+  function planPick(id){ state.planPick = id; renderPlan(); }
+  function planGo(){
+    if (isVip()){ show('home'); return; }
+    const pl = planOf(state.planPick || 'year');
+    if (pl.id === 'free'){ planFree(); return; }
+    if (pl.once && trialUsed()){ toast('体验卡一个人一次，换一档吧'); return; }
+    planSheet(pl);
   }
-  function obClose(){
-    ob.on = false;
-    const m = $('#obMask');
-    if (m){ m.classList.remove('on'); setTimeout(() => { if (!ob.on) m.hidden = true; }, 260); }
-    const tb = $('#tabbar'); if (tb) tb.style.display = TABS.includes(state.route) ? 'flex' : 'none';
-    obPillPaint();
+  function planFree(){
+    setPlanSeen('free');
+    const p = petState();
+    show((!p.kind && !p.drawn) ? 'petpick' : 'home');
+    toast('免费版 · 30 件，够用就先这样');
   }
-  function obPillPaint(){
-    const p = $('#obPill'); if (!p) return;
-    const vis = isMember() && ob.done.length > 0 && !ob.finished && !ob.on && !['welcome','auth','quiz'].includes(state.route);
-    p.hidden = !vis;
-    if (vis){
-      $('#obPillNum').textContent = '上手 ' + Math.min(ob.done.length + 1, OB.length) + '/' + OB.length;
-      /* 首页底部有输入条，药丸要抬到输入条上方，别压住「跟青梧说」 */
-      const hb = $('#v-home .homebar');
-      if (state.route === 'home' && hb && hb.offsetHeight){
-        const top = hb.getBoundingClientRect().top;
-        p.style.bottom = Math.max(96, Math.round(window.innerHeight - top + 10)) + 'px';
-      } else {
-        p.style.bottom = '';
-      }
-    }
+  function planSheet(pl){
+    const pay = pl.price ? `¥${pl.price}` : '免费';
+    openSheet(`
+      <h2>${pl.n} · ${pay}</h2>
+      <p class="shsub">${pl.id === 'life' ? '一次付清，之后不再收费，也不会涨价。' : `${pl.unit}，到期不自动续费，不用了就不管它。`}</p>
+      <div class="paysteps">
+        <div class="paystep"><i>1</i><p>加微信 <b>jingxu-2026</b>，备注「${pl.n}」，转账 ${pay}。</p></div>
+        <div class="paystep"><i>2</i><p>收到一串 <b>JX 开头</b>的码，一人一码，不记名。</p></div>
+        <div class="paystep"><i>3</i><p>把码填在下面，立刻开通。换手机先用备份码搬数据。</p></div>
+      </div>
+      <div class="vipcode" style="margin-top:16px">
+        <input id="planCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="JX-XXXX-XXXX" aria-label="兑换码">
+        <button class="btn btn-primary" data-act="planUnlock" data-id="${pl.id}">开通</button>
+      </div>
+      <p class="vprivacy">内测期没有接支付通道，所以是人工发码。你不付也能用免费版，功能表在上面那张卡里。</p>`);
   }
-  window.addEventListener('resize', () => { if (ob.on) obPlace(); });
-  window.addEventListener('orientationchange', () => setTimeout(() => { if (ob.on) obPlace(); }, 260));
-
-  function obStart(){
-    if (!$('#obMask')) return;
-    ob.finished = false;
-    ob.i = Math.max(0, Math.min(OB.length - 1, ob.done.length));
-    obSave();
-    obOpen(ob.i);
-  }
-  function obNext(){
-    const cur = OB[ob.i];
-    if (cur && !cur.final && !cur.go && !ob.done.includes(cur.k)) ob.done.push(cur.k);
-    if (OB[ob.i].final){
-      ob.done = OB.map(s => s.k); ob.finished = true; obSave(); obClose();
-      toast('都试过了 · 手册在「我 → 使用手册」');
-      return;
-    }
-    ob.i = Math.min(ob.i + 1, OB.length - 1);
-    obSave(); obPaint();
-    const card = $('#obCard'); if (card) card.scrollTop = 0;
-  }
-  function obDoStep(){
-    const s = OB[ob.i];
-    if (s && s.go){ obClose(); s.go(); return; }
-    obNext();
-  }
-  /* 做完一件真事之后调用：打勾，推进，留一句回应 */
-  function obMark(k){
-    if (ob.finished) return;
-    const idx = OB.findIndex(s => s.k === k);
-    if (idx < 0) return;
-    const first = !ob.done.includes(k);
-    if (first) ob.done.push(k);
-    if (ob.on && ob.i === idx){
-      obSave(); toast('✓ 这步好了');
-      setTimeout(obNext, 620);
-      return;
-    }
-    if (!ob.on && ob.i === idx) ob.i = Math.min(idx + 1, OB.length - 1);
-    obSave(); obPillPaint();
-    if (first && ob.done.length === OB.length - 1) toast('还剩一步 · 看看这里不做什么');
-    /* 做完一件真事，把卡片接回来，别让用户自己找下一步 */
-    if (first && !ob.on && !ob.finished){
-      setTimeout(() => { if (!ob.on && !ob.finished && state.route !== 'auth') obOpen(); }, 1500);
-    }
-  }
-
-  /* ---------------- 功能导览：底部五格，逐格讲一遍 ---------------- */
-  const TOUR = [
-    {r:'home', t:'今天 · 说一句就够了',
-     d:'跟她说「明天要见客户」「有点冷」就行。她给你一套，四件全从你自己的柜子里出。不用挑风格，也不用报身材。'},
-    {r:'wardrobe', t:'衣橱 · 你的衣服都在这',
-     d:'加一件、改标签、放走一件。先放几件真的进来，她才搭得准。这个柜子只有你能看见，不排名、不公开。'},
-    {r:'image', t:'打理 · 动手的地方',
-     d:'妆发图鉴、身材与版型、审美学院都在这。只给做法和版型建议，不给长相打分。'},
-    {r:'mutual', t:'服务 · 广场与手艺人',
-     d:'匿名发帖问「周五约会穿什么」，也能找搭配师、收纳师、改衣。右上角铃铛是别人回你的消息。'},
-    {r:'me', t:'我 · 设置都在这一格',
-     d:'身份、皮肤、会员、周报、排期、导出、备份、衣橱出口。想改称呼也只在「我的档案」里改，它不会每天变。'}
-  ];
-  let tourI = 0;
-
-  function tourPlace(){
-    const step = TOUR[tourI]; if (!step) return;
-    const tab = document.querySelector('.tab[data-go="' + step.r + '"]');
-    const hole = $('#tourHole'), card = $('#tourCard'), phone = $('.phone');
-    if (!tab || !hole || !card) return;
-    const b = tab.getBoundingClientRect();
-    const p = phone ? phone.getBoundingClientRect() : {left:0, top:0, bottom:window.innerHeight};
-    const pad = 9;
-    hole.style.left = (b.left - p.left - pad) + 'px';
-    hole.style.top = (b.top - p.top - pad) + 'px';
-    hole.style.width = (b.width + pad * 2) + 'px';
-    hole.style.height = (b.height + pad * 2) + 'px';
-    card.style.bottom = (p.bottom - b.top + 18) + 'px';
-  }
-
-  function tourRender(){
-    const step = TOUR[tourI]; if (!step) return;
-    const t = $('#tour'); if (!t) return;
-    t.hidden = false;
-    $('#tourStep').textContent = '功能导览 ' + String(tourI + 1).padStart(2,'0') + ' / ' + String(TOUR.length).padStart(2,'0');
-    $('#tourTitle').textContent = step.t;
-    $('#tourDesc').textContent = step.d;
-    $('#tourNext').textContent = (tourI === TOUR.length - 1) ? '开始用' : '下一步';
-    show(step.r);
-    requestAnimationFrame(tourPlace);
-    setTimeout(tourPlace, 340);
-  }
-
-  function tourStart(){ tourI = 0; tourRender(); }
-  function tourNext(){
-    if (tourI >= TOUR.length - 1){ tourEnd(); return; }
-    tourI += 1; tourRender();
-  }
-  function tourEnd(){
-    const t = $('#tour'); if (t) t.hidden = true;
-    try { localStorage.setItem('jx_tour', '1'); } catch(e){}
-    show('home');
-    toast('导览看完了 · 「我 → 功能导览」随时再看');
+  function planUnlock(planId){
+    const el = $('#planCode');
+    const raw = (el && el.value || '').trim();
+    if (!raw){ toast('先把码填上'); return; }
+    if (!unlockVipWith(raw, planId)){ toast('这个码对不上，检查一下'); return; }
+    setPlanSeen(planId);
+    closeSheet();
+    const pl = planOf(planId);
+    toast(`${pl.n}已开通${pl.life ? '' : ' · 到 ' + vipUntilText()}`);
+    renderPlan(); renderMe(); renderMember();
+    const p = petState();
+    setTimeout(() => show((!p.kind && !p.drawn) ? 'petpick' : 'home'), 220);
   }
 
   /* ---------------- quiz ---------------- */
@@ -2967,12 +2765,15 @@
     const box = $('#vipReport');
     if (box){
       const cell = (v, k) => `<div class="vrrow"><b>${v}</b><span>${k}</span></div>`;
-      const cells = cell(r.sets, '套记录') + cell(r.days, '天记过')
-        + cell(`${r.used} / ${r.wardrobe}`, '件上过身') + cell(r.idleN, '件闲置');
+      const cells = vip
+        ? cell(r.sets, '套记录') + cell(r.days, '天记过')
+          + cell(`${r.used} / ${r.wardrobe}`, '件上过身') + cell(r.idleN, '件闲置')
+        : cell('—', '套记录') + cell('—', '天记过')
+          + cell('—', '件上过身') + cell('—', '件闲置');
       const line = vip
         ? (r.topName ? `最常穿的还是 ${r.topName}，一年上身 ${r.topN} 次。闲置的 ${r.idleN} 件，当初一共花了 ¥${r.idleVal}。` : '还没有穿过的记录，记一套就能算了。')
         : '最常穿的是哪一件、闲置那几件值多少钱——会员里才显示。';
-      box.innerHTML = `<div class="vipreport grid2${vip ? '' : ' blurnum'}">${cells}</div>
+      box.innerHTML = `<div class="vipreport grid2">${cells}</div>
         <p class="vpline">${line}</p>
         <p class="sub" style="font-size:11px;color:var(--ink3)">${vip ? '全部由本机记录现算，没有估算，也没有编造。' : '这四个数一直存在你手机上。输入解锁码后立刻显示，不用重新录。'}</p>`;
     }
@@ -2984,11 +2785,9 @@
     if (rv2){ const rr = (typeof v3Race === 'function') ? v3Race() : null; rv2.textContent = rr ? `${rr.glyph} ${rr.n}` : '没算过'; }
     const pv = $('#petRowVal');
     if (pv){ pv.textContent = (typeof v3PetName === 'function') ? v3PetName() : '狸奴'; }
-    const rv = $('#roleRowVal');
-    if (rv) rv.textContent = roleOf().n;
     const p = state.profile;
     if ($('#memberBadge')) $('#memberBadge').textContent = isVip() ? '会员' : '免费版';
-    if ($('#memberRowVal')) $('#memberRowVal').innerHTML = (isVip() ? `会员 · 到 ${vipUntilText()}` : '免费版 · 30 件') + ' <i class="chev"></i>';
+    if ($('#memberRowVal')) $('#memberRowVal').innerHTML = (isVip() ? `${vipPlanName()} · ${vipUntilText() === '长期' ? '长期' : '到 ' + vipUntilText()}` : '免费版 · 30 件') + ' <i class="chev"></i>';
     const av = $('#meAvatar');
     paintAvatar(av, p);
     const skv = $('#skinRowVal');
@@ -3425,7 +3224,7 @@
   function bkCopy(){
     const t = $('#bkOut'); if (!t) return;
     t.select(); t.setSelectionRange(0, 999999);
-    const done = () => { toast('已复制 · 粘到备忘录里'); obMark('backup'); };
+    const done = () => { toast('已复制 · 粘到备忘录里'); };
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(t.value).then(done, () => {
         try { document.execCommand('copy'); done(); } catch(e){ toast('长按上面的文字手动复制'); }
@@ -4332,7 +4131,7 @@
     openSheet(`
       <div class="vipwall-head">${petSvg('sit','md')}<div class="eyebrow" style="margin:0">会员</div></div>
       <h2>${reason || '这一步要会员'}</h2>
-      <p class="shsub">¥99 / 年，一次付清，不自动续费。免费版可以一直用：每天记一套、看近 30 天的图鉴。</p>
+      <p class="shsub">年 ¥99 / 季 ¥39 / 月 ¥19 / 终身 ¥199，都一次付清，不自动续费。免费版可以一直用：每天记一套、看近 30 天的图鉴。</p>
       <div class="viplist">
         <li>衣橱不限件数<em>免费版 30 件</em></li>
         <li>图鉴看全部历史<em>免费版只看近 30 天</em></li>
@@ -4340,7 +4139,7 @@
         <li>8 枚徽章全开<em>免费版 4 枚</em></li>
         <li>导出 CSV / JSON<em>备份码永远免费</em></li>
       </div>
-      <button class="btn btn-primary" style="margin-top:16px" data-go="member">看会员 · 输入解锁码</button>
+      <button class="btn btn-primary" style="margin-top:16px" data-go="plan">看方案 · 输入兑换码</button>
       <button class="btn btn-text" style="margin:10px auto 0;display:block" data-close>先这样</button>
     `);
   }
@@ -5205,11 +5004,6 @@
         return;
       }
       if (a === 'exitCard'){ openExitCard(); return; }
-      if (a === 'guideSkip'){ try { localStorage.setItem('jx_tour','1'); } catch(e){} show('home'); return; }
-      if (a === 'tourStart'){ tourStart(); return; }
-      if (a === 'tourNext'){ tourNext(); return; }
-      if (a === 'tourSkip'){ tourEnd(); return; }
-      if (a === 'homeRole'){ setRole(actEl.dataset.role); return; }
       if (a === 'openRecord'){ sheetRecord(); return; }
       if (a === 'chatSend'){
         const inp = $('#chatInput');
@@ -5217,7 +5011,6 @@
         return;
       }
       if (a === 'chatPick'){ chatSay(actEl.dataset.q); return; }
-      if (a === 'roleSheet'){ roleSheet(); return; }
       if (a === 'cwPick'){ cwPick(); return; }
       if (a === 'cwWear'){
         state.look = Number(actEl.dataset.i);
@@ -5225,15 +5018,6 @@
         setTimeout(() => toast(`${roleOf().addr}，这套穿出去就行`), 260);
         return;
       }
-      if (a === 'regRole'){
-        state.rolePicked = true;
-        const id = actEl.dataset.role;
-        try { localStorage.setItem('jx_role', id); localStorage.removeItem('jx_qw_hi'); } catch(e){}
-        state.chat = [];   /* 注册时换身份，开场白要按新身份重说一遍，不能留着公主那句 */
-        $$('#authRoles button').forEach(b => b.classList.toggle('on', b.dataset.role === id));
-        return;
-      }
-      if (a === 'pickRole'){ setRole(actEl.dataset.role); return; }
       if (a === 'roleDress'){
         const n = (state.look + 1 + Math.floor(Math.random() * (LOOKS.length - 1))) % LOOKS.length;
         state.look = n;
@@ -5307,6 +5091,7 @@
         const name = (($('#pfName') && $('#pfName').value) || '').trim();
         if (!name){ toast('昵称不能空着'); return; }
         p.name = name;
+        try { localStorage.setItem('jx_name', name); } catch(err){}
         const birth = ($('#pfBirth') && $('#pfBirth').value) || '';
         if (birth){
           p.birth = birth;
@@ -5529,16 +5314,18 @@
       }
       if (a === 'authSubmit'){ authSubmit(); return; }
       if (a === 'authBack'){ show(state.authFrom || 'welcome'); return; }
+      if (a === 'provLogin'){ provLogin(actEl.dataset.prov); return; }
+      if (a === 'provGo'){ provGo(actEl.dataset.prov); return; }
+      if (a === 'planPick'){ planPick(actEl.dataset.id); return; }
+      if (a === 'planGo'){ planGo(); return; }
+      if (a === 'planFree'){ planFree(); return; }
+      if (a === 'planUnlock'){ planUnlock(actEl.dataset.id); return; }
       if (a === 'authSkip'){
         try { localStorage.setItem('jx_auth', 'guest'); localStorage.removeItem('jx_in'); } catch(e){}
         show('home'); renderHome();
-        toast('游客模式 · 记录不会保存，登录后才留得住');
+        toast('游客模式 · 记的东西不会保存');
         return;
       }
-      if (a === 'obDo'){ obDoStep(); return; }
-      if (a === 'obLater'){ obClose(); toast('随时点「继续上手」接着走'); return; }
-      if (a === 'obSkipStep'){ if (OB[ob.i] && OB[ob.i].final){ obNext(); } else { ob.i = Math.min(ob.i + 1, OB.length - 1); obSave(); obPaint(); } return; }
-      if (a === 'obResume'){ obOpen(); return; }
       if (a === 'badgeSheet'){
         const i = Number(actEl.dataset.i) || 0;
         const b = outfitBadges()[i];
@@ -5558,7 +5345,6 @@
         `);
         return;
       }
-      if (a === 'obRestart'){ ob.done = []; ob.i = 0; ob.finished = false; obSave(); obOpen(0); return; }
       if (a === 'openLogin'){ state.authMode = 'login'; state.authFrom = state.route === 'auth' ? 'welcome' : state.route; show('auth'); renderAuth(); return; }
       if (a === 'quizSel'){
         if (state.quizSel !== null) return;
@@ -5760,7 +5546,6 @@
       chatPush('qw', `${R.addr}，这身记下了。${state.feel}——${R.self}记着了。`);
       renderHome();
       toast(`已记下：今天这套 · ${state.feel}`);
-      obMark('record');
       setTimeout(() => personaNote('worn'), 520);
       return;
     }
@@ -5837,7 +5622,6 @@
     }
 
     if (a === 'reroll'){
-      obMark('look');
       /* 她只在被换烦了的时候才吭声：每换第三次说一句 */
       try {
         const c = Number(localStorage.getItem('jx_rr') || 0) + 1;
@@ -6040,7 +5824,7 @@
       if (!raw.trim()){ toast('先把解锁码填进来'); return; }
       if (unlockVip(raw)){
         closeSheet();
-        toast('已开通，这一年都算你的');
+        toast('已开通 · 到 ' + vipUntilText());
         renderMember();
         renderMe();
         try { renderWardrobe(); renderAtlas(); } catch(e){}
@@ -6050,21 +5834,7 @@
       return;
     }
 
-    if (a === 'buyVip'){
-      openSheet(`
-        <div class="eyebrow">怎么买</div>
-        <h2>¥99 / 年</h2>
-        <p class="shsub">内测期没有接支付，走人工发码：转账后我把一串 JX 开头的码发你，你在「会员」页输入就开通，有效期一年，不自动续费。</p>
-        <div class="viplist">
-          <li>在哪里找我<em>小红书私信，备注「镜叙会员」</em></li>
-          <li>多久发码<em>当天，最迟 24 小时</em></li>
-          <li>码丢了<em>凭转账记录重发，不收第二次钱</em></li>
-        </div>
-        <p class="vprivacy">内测期的钱只用来把这套东西做下去。你的衣橱和记录不会上传，也不会有第二个人看到。</p>
-        <button class="btn btn-primary" style="margin-top:14px" data-close>知道了</button>
-      `);
-      return;
-    }
+    if (a === 'buyVip'){ show('plan'); return; }
 
     if (a === 'subscribe'){
       show('member');
@@ -6248,7 +6018,10 @@
     if (a === 'v3Nick'){
       const v = $('#testNick');
       const n = (v ? v.value : '').trim().slice(0, 8);
-      if (n) { try { localStorage.setItem(V3_NICK_KEY, n); } catch(err){} }
+      if (n){
+        try { localStorage.setItem(V3_NICK_KEY, n); localStorage.setItem('jx_name', n); } catch(err){}
+        state.profile.name = n;
+      }
       v3State().qi = 1; renderTest(); return;
     }
     if (a === 'v3Ans'){ v3Answer(el.dataset.k, el.dataset.r); return; }
@@ -6402,6 +6175,8 @@
     if (savedAva && savedAva.id && AVATARS.some(a => a.id === savedAva.id)){ state.profile.avatar = savedAva.id; }
     const savedName = (localStorage.getItem('jx_wardrobe_name') || '').trim();
     if (savedName) state.wardrobeName = savedName.slice(0, 12);
+    const savedMe = (localStorage.getItem('jx_name') || '').trim();
+    if (savedMe) state.profile.name = savedMe.slice(0, 8);
     const mm = JSON.parse(localStorage.getItem('jx_mymoods') || '[]');
     try { state.wears = JSON.parse(localStorage.getItem('jx_wears') || '[]') || []; } catch(e){ state.wears = []; }
     if (Array.isArray(mm)) state.myMoods = mm.filter(x => typeof x === 'string').slice(-6);
@@ -6450,6 +6225,13 @@
     try { n = (localStorage.getItem(V3_NICK_KEY) || '').trim(); } catch(e){}
     return n || '你';
   }
+  /* 它怎么叫你：默认「小主」，领养时能改；这是宠物对你的称呼，和昵称分开 */
+  const V3_CALL_KEY = 'jx_call';
+  function v3Call(){
+    let c = '';
+    try { c = (localStorage.getItem(V3_CALL_KEY) || '').trim(); } catch(e){}
+    return c || '小主';
+  }
   const PET_KINDS = {
     cat:{n:'狸奴', d:'猫。安静的，会等在门口的那种。'},
     fox:{n:'阿灼', d:'狐。眼睛亮，尾巴大，坐不住。'},
@@ -6473,7 +6255,7 @@
     {k:'g', q:'有人问「今天穿什么」，你的第一反应？', opts:[['直接给结论','shen'],['再看一眼柜子','ren'],['翻出压箱底那件','yao'],['先想颜色','jing']]},
     {k:'h', q:'你喜欢的房间，是哪种？', opts:[['空的，只放必要的','shen'],['满的，处处有东西','yao'],['乱中有序','ren'],['只留一束光','jing']]},
     {k:'i', q:'如果衣服会说话，它会说你什么？', opts:[['拿不定主意','ren'],['很稳，靠着得住','shen'],['很野，说走就走','yao'],['很挑，一眼看穿','jing']]},
-    {k:'j', q:'最后：你希望这只小东西像你哪一点？', opts:[['果断','shen'],['能扛','ren'],['机灵','yao'],['细致','jing']]}
+    {k:'j', q:'很晚回家，包一放下，你通常先做什么？', opts:[['把明天要穿的先挂出来','shen'],['先躺十分钟，别的等会儿','ren'],['翻手机，看看外面有什么新东西','yao'],['先洗手洗脸，把外面洗掉','jing']]}
   ];
   function v3State(){
     if (!state.v3) state.v3 = {qi:0, ans:{}, tally:{shen:0,ren:0,yao:0,jing:0}};
@@ -6530,7 +6312,7 @@
       localStorage.setItem(V3_RACE_KEY, best);
       localStorage.setItem('jx_race_at', String(Date.now()));
       localStorage.setItem('jx_in', '1');
-      localStorage.setItem('jx_tour', '1');
+
     } catch(e){}
     state.v3 = null;
     state.chat = [];
@@ -6560,7 +6342,7 @@
       </div>
       <p class="sub" style="margin-top:18px">这一族不会变。除非你把这十一题重做一遍——那才算重新投一次。</p>
       <div class="bottomdock">
-        ${first ? `<button class="btn btn-primary" data-go="petpick">领一只小东西</button>`
+        ${first ? `<button class="btn btn-primary" data-go="auth">下一步 · 登录</button>`
                 : `<button class="btn btn-primary" data-go="home">回今天</button>
                    <button class="btn btn-text" style="margin:14px auto 0;display:block" data-act="v3Retest">重做一遍测试</button>`}
       </div>`;
@@ -6607,6 +6389,10 @@
         <div class="field" style="margin-top:20px">
           <label>给它起个名字</label>
           <input class="tinput" id="petNameIn" maxlength="6" placeholder="${PET_KINDS[cur].n}" value="${(p.name||PET_KINDS[cur].n)}">
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>它叫你什么</label>
+          <input class="tinput" id="petCallIn" maxlength="6" placeholder="小主" value="${v3Call()}">
         </div>
         <div class="bottomdock"><button class="btn btn-primary" data-act="v3Adopt">领它回家</button></div>`
       : `<p class="vprivacy">选好之后，它会一直在首页右下角。喂它、梳毛、陪它坐，一天一次就够。</p>`}
@@ -6673,6 +6459,10 @@
           <label>给它起个名字</label>
           <input class="tinput" id="petNameIn" maxlength="6" placeholder="小名" value="${(petState().name||'').slice(0,6)}">
         </div>
+        <div class="field" style="margin-top:14px">
+          <label>它叫你什么</label>
+          <input class="tinput" id="petCallIn" maxlength="6" placeholder="小主" value="${v3Call()}">
+        </div>
         <div class="bottomdock"><button class="btn btn-primary" data-act="v3Adopt">领它回家</button></div>`;
     }
     $$('.pickc').forEach(b => b.classList.remove('on'));
@@ -6681,6 +6471,9 @@
     const kind = state.v3pick || petState().kind || 'cat';
     const nameEl = $('#petNameIn');
     const nm = (nameEl ? nameEl.value : '').trim().slice(0, 6);
+    const callEl = $('#petCallIn');
+    const call = (callEl ? callEl.value : '').trim().slice(0, 6) || '小主';
+    try { localStorage.setItem(V3_CALL_KEY, call); } catch(e){}
     const p = petState();
     p.kind = kind === 'drawn' ? 'drawn' : kind;
     if (kind === 'drawn' && state.v3drawn) p.drawn = state.v3drawn;
@@ -6695,6 +6488,90 @@
     show('home');
   }
 
+
+  /* 家园场景：天空随一天变、云在飘、草在动；配色往摩尔庄园/奥比岛那种"日子是彩色"的方向靠，
+     但底子还是纸感，不闪不刺眼。不是 Unity，是一个会动的 SVG —— 理由写在更新说明里。 */
+  function petDaypart(){
+    const h = new Date().getHours();
+    if (h < 6 || h >= 20) return 'night';
+    if (h < 10) return 'morning';
+    if (h < 17) return 'day';
+    return 'dusk';
+  }
+  function petScene(){
+    const part = petDaypart();
+    const sun = (part === 'night')
+      ? `<circle cx="98" cy="18" r="7" fill="#F3EEDC" opacity=".9"/><circle cx="95.4" cy="16.4" r="6.6" fill="#D9E3E2"/>`
+      : `<circle cx="100" cy="17" r="7.4" fill="${part==='dusk' ? '#F0B27A' : '#F5D28A'}" opacity=".95"/>
+         <circle cx="100" cy="17" r="12" fill="${part==='dusk' ? '#F0B27A' : '#F5D28A'}" opacity=".18"/>`;
+    const cloud = (x, y, sc) => `<g class="cloud" style="animation-duration:${12 + sc * 6}s">
+        <ellipse cx="${x}" cy="${y}" rx="${9 * sc}" ry="${3.4 * sc}" fill="#fff" opacity=".72"/>
+        <ellipse cx="${x + 5 * sc}" cy="${y - 2.2 * sc}" rx="${5.4 * sc}" ry="${3 * sc}" fill="#fff" opacity=".62"/></g>`;
+    return `<div class="room" aria-hidden="true">
+      <svg viewBox="0 0 120 96" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="jxsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${part==='night' ? '#35455C' : part==='dusk' ? '#F6C9A8' : part==='morning' ? '#CFE7EE' : '#ABD6E6'}"/>
+            <stop offset="1" stop-color="${part==='night' ? '#5E7086' : part==='dusk' ? '#FCE7CE' : '#E9F4EE'}"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="96" fill="url(#jxsky)"/>
+        ${cloud(24, 16, 1)}
+        ${cloud(66, 11, .72)}
+        ${sun}
+        <!-- 远山 -->
+        <path d="M0 52c10-7 18-9 27-5 8 4 13 6 22 4 9-2 16-7 25-6 10 1 15 5 26 4l20-2v9H0z" fill="${part==='night' ? '#4E6570' : '#9FC4B0'}" opacity=".9"/>
+        <!-- 草地 -->
+        <path d="M0 55h120v41H0z" fill="${part==='night' ? '#56735F' : '#A7CF84'}"/>
+        <path d="M0 55c14 3 26 1 38 3 14 2 24 5 40 4 14-1 28-4 42-3v6H0z" fill="${part==='night' ? '#4B6653' : '#94C173'}"/>
+        <!-- 小路 -->
+        <path d="M42 96c6-10 14-16 22-20 8-4 16-6 24-6" stroke="${part==='night' ? '#7C8B78' : '#E6D9BE'}" stroke-width="5" opacity=".85"/>
+        <!-- 小屋 -->
+        <g stroke="${part==='night' ? '#3A403C' : '#7A6A54'}" stroke-width=".9">
+          <path d="M8 55V40l13-9 13 9v15z" fill="#F3E6CF"/>
+          <path d="M5 40.5 21 28l16 12.5" fill="${part==='night' ? '#7A4B3F' : '#C4624A'}" stroke-width="1.1"/>
+          <rect x="17" y="45" width="8" height="10" rx="1" fill="${part==='night' ? '#F2D9A6' : '#D8C39C'}"/>
+          <rect x="9.5" y="44" width="5" height="5" rx=".8" fill="${part==='night' ? '#F6E2B4' : '#CFE3E8'}"/>
+          <circle cx="21" cy="42" r="1.6" fill="${part==='night' ? '#F6E2B4' : '#EBD9B2'}"/>
+        </g>
+        <!-- 栅栏 -->
+        <g stroke="${part==='night' ? '#4E5B50' : '#B99A73'}" stroke-width=".8" opacity=".9">
+          <path d="M88 62v-7M94 62v-7M100 62v-7M106 62v-7M112 62v-7"/>
+          <path d="M86 58h28M86 60.5h28"/>
+        </g>
+        <!-- 树 -->
+        <g>
+          <path d="M107 70V56" stroke="${part==='night' ? '#4A3A2E' : '#A97F52'}" stroke-width="1.6"/>
+          <circle cx="107" cy="50" r="8.6" fill="${part==='night' ? '#3C5A46' : '#6FAE6C'}"/>
+          <circle cx="101" cy="54" r="6" fill="${part==='night' ? '#35503E' : '#88C07F'}"/>
+          <circle cx="113" cy="54" r="5.4" fill="${part==='night' ? '#35503E' : '#5D9E62'}"/>
+        </g>
+        <!-- 草丛 + 小花 -->
+        <g class="grass" stroke="${part==='night' ? '#456B4F' : '#6E9E68'}" stroke-width=".9" opacity=".95">
+          <path d="M10 88c1-4 1-6 0-9M12 88c1-3 2-5 2-8M14 88c0-3 0-5-1-7"/>
+          <path d="M30 91c1-4 1-6 0-9M32 91c1-3 2-5 2-8M34 91c0-3 0-5-1-7"/>
+          <path d="M104 90c1-4 1-6 0-9M106 90c1-3 2-5 2-8M108 90c0-3 0-5-1-7"/>
+        </g>
+        <g fill="${part==='night' ? '#E3C36B' : '#E8A0A8'}">
+          <circle cx="26" cy="82" r="1.5"/><circle cx="58" cy="86" r="1.3"/><circle cx="88" cy="83" r="1.4"/>
+        </g>
+        <g fill="${part==='night' ? '#C9B36A' : '#F0C86A'}">
+          <circle cx="40" cy="87" r="1.2"/><circle cx="74" cy="90" r="1.2"/>
+        </g>
+        <!-- 蝴蝶 + 更多小花 -->
+        <g class="fly" stroke="none">
+          <ellipse cx="58" cy="34" rx="2.6" ry="1.9" fill="${part==='night' ? '#C9B98A' : '#F2A97E'}"/>
+          <ellipse cx="61.4" cy="34" rx="2.2" ry="1.6" fill="${part==='night' ? '#BFAE7E' : '#F6C08F'}"/>
+        </g>
+        <g stroke="none">
+          <circle cx="14" cy="76" r="1.6" fill="${part==='night' ? '#D8C48A' : '#F2B8C6'}"/>
+          <circle cx="46" cy="90" r="1.5" fill="${part==='night' ? '#D8C48A' : '#F6D98A'}"/>
+          <circle cx="72" cy="78" r="1.4" fill="${part==='night' ? '#D8C48A' : '#F2B8C6'}"/>
+          <circle cx="96" cy="88" r="1.5" fill="${part==='night' ? '#D8C48A' : '#CFE3F2'}"/>
+        </g>
+      </svg>
+    </div>`;
+  }
   /* ---------------- 宠物家园 ---------------- */
   const PET_PROPS = [
     {id:'bowl', n:'陶碗', need:0,  x:6,  y:96,  d:'先有一只碗，吃饭才算件正事。'},
@@ -6724,7 +6601,7 @@
       + (on.includes('lamp') ? `<path d="M18 44v9M14.5 53h7l-1.6 7h-3.8z"/><path d="M18 35.5v3"/>` : '')
       + (on.includes('pot') ? `<path d="M99 96h11l-2.2 8h-6.6z"/><path d="M104.5 96v-7"/><path d="M104.5 89c-4-1-6-3-6-6 3 0 5 2 6 6M104.5 89c4-1 6-3 6-6-3 0-5 2-6 6"/>` : '');
     if (!g) return '';
-    return `<svg class="propsvg" viewBox="0 0 120 120" fill="none" stroke="var(--ink3)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
+    return `<svg class="propsvg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" fill="none" stroke="var(--ink3)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
   }
   /* 死：饿了太久。不推送、不催，只在你回来的时候告诉你 */
   function v3PetCheck(){
@@ -6759,7 +6636,7 @@
       box.innerHTML = `
         <div class="eyebrow">宠物家园</div>
         <div class="gonebox">
-          <div class="gonefig">${petFigure('sleep','sm')}</div>
+          <div class="gonefig">${petFigure('sleep','sm',{kind:p.kind === 'drawn' ? undefined : p.kind})}</div>
           <h1 class="tqh">${nm} 走了</h1>
           <p class="sub">它等了你 ${Math.max(12, days)} 天。碗是空的，垫子还在。</p>
           <p class="goneword">它没做错什么，你也没有。<br>只是日子隔得太久了。</p>
@@ -6778,9 +6655,10 @@
     const propsLeft = PET_PROPS.filter(x => aff < x.need).length;
     box.innerHTML = `
       <div class="eyebrow">宠物家园</div>
-      <div class="petstage">
+      <div class="petstage day-${petDaypart()}">
+        ${petScene()}
         ${petPropsSvg()}
-        ${petFigure(h.mood === 'hungry' ? 'hungry' : 'sit','hero',{badge:true})}
+        <div class="pethero">${petFigure(h.mood === 'hungry' ? 'hungry' : 'sit','',{badge:true})}</div>
       </div>
       <div class="pethead">
         <h1 class="tqh" style="margin:0">${nm}</h1>
@@ -7026,13 +6904,19 @@
   }
 
   /* ---------------- 入口接线 ---------------- */
+  /* 进门顺序：封面 → 测试 → 族群 → 登录 → 选版本 → 领养 → 今天。
+     走过哪一步跳过哪一步；已经有宠物的老用户不再被拦去选版本。 */
   function v3Bootstrap(){
     const r = v3RaceId();
     const p = petState();
+    const hasPet = !!(p.kind || p.drawn);
     let cover = false;
     try { cover = localStorage.getItem('jx_cover') === '1'; } catch(e){}
     if (!r) return cover ? 'test' : 'welcome';
-    if (!p.kind && !p.drawn) return 'petpick';
+    if (!isMember() && !isGuest()) return 'auth';
+    if (isGuest()) return 'home';
+    if (!planSeen() && !hasPet) return 'plan';
+    if (!hasPet) return 'petpick';
     return '';
   }
   /* 种族的小动作：接到搭配引擎上 */
@@ -7061,8 +6945,6 @@
   renderWardrobe();
   renderMutual();
   renderMe();
-  let seenIn = false;
-  try { seenIn = localStorage.getItem('jx_in') === '1' && !isGuest(); } catch(e){}
   const boot = v3Bootstrap();
-  show(boot || (seenIn ? 'home' : 'welcome'));
+  show(boot || 'home');
 })();

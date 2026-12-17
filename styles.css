@@ -1637,38 +1637,8 @@ html[data-skin="moss"] .rpill{border-radius:2px}
 /* 首页身份：不抢，做成一个安静的设置入口 */
 .homehead .rpill.on{background:transparent;border-color:var(--line);color:var(--ink)}
 
-/* 功能导览：底部五格聚光 */
-.tour{position:absolute;inset:0;z-index:130}
-.tour[hidden]{display:none}
-.tour-hole{
-  position:absolute;border-radius:16px;pointer-events:none;
-  box-shadow:0 0 0 9999px rgba(20,17,13,.62);
-  border:1.5px solid rgba(255,255,255,.88);
-  transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease;
-}
-.tour-card{
-  position:absolute;left:18px;right:18px;bottom:104px;
-  background:var(--surface);border:1px solid var(--line);border-radius:20px;
-  padding:18px 18px 14px;box-shadow:0 22px 48px rgba(20,17,13,.34);
-  transition:bottom .3s ease;
-}
-.tour-step{font-size:10.5px;letter-spacing:.18em;color:var(--ink3)}
-.tour-card h3{font-family:var(--serif);font-size:20px;font-weight:500;margin:9px 0 8px;letter-spacing:.02em;line-height:1.35}
-.tour-card p{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink2)}
-.tour-btns{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px}
-.tour-btns .btn{border-radius:999px}
-.tour-btns .btn-text{font-size:12.5px;color:var(--ink3);padding:9px 12px}
-.tour-btns .btn-primary{padding:11px 22px;font-size:13px}
 
-/* 首页：还没看过导览时的一行文字入口 */
-.tourcta{
-  display:inline-flex;align-items:center;gap:4px;margin-top:11px;
-  font-size:12.5px;letter-spacing:.02em;color:var(--accent);opacity:.9;
-  border-bottom:1px solid rgba(123,59,51,.28);padding-bottom:2px;
-}
-.tourcta[hidden]{display:none}
-.tourcta .chev{width:9px;height:9px}
-.tour-btns .btn-text{text-decoration:none}
+
 
 /* 12.11x · 去堆叠：铃铛回到标题行、底部留白、徽章降级 */
 .view{padding-bottom:64px}
@@ -2335,3 +2305,80 @@ h1{font-size:29px;line-height:1.32;letter-spacing:-.018em}
 .gamec .tile,.reslook .tile{aspect-ratio:3/4;border-radius:var(--r-md);background-size:contain}
 .gamegrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .reslook .tile{background-size:contain}
+
+/* ========== 12.17z16 · v4：登录 / 版本 / 家园场景 ========== */
+/* 第三方登录：三个方按钮，比一排文字链更像入口 */
+.provs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.prov{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.prov i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-style:normal;font-family:var(--serif);color:var(--paper);background:var(--ink)}
+.prov span{font-size:11.5px;color:var(--ink2)}
+.prov[data-prov="wechat"] i{background:#3E7B4E}
+.prov[data-prov="qq"] i{background:#2F5D8A}
+.prov[data-prov="apple"] i{background:#1B1A17}
+.prov:active{transform:scale(.985)}
+.provnote{font-size:11px;line-height:1.7;color:var(--ink3);margin:10px 0 0}
+.orsep{display:flex;align-items:center;gap:12px;margin:24px 0 18px;color:var(--ink3)}
+.orsep i{flex:1;height:1px;background:var(--line)}
+.orsep span{font-size:11px;letter-spacing:.08em}
+.provbox{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.provbox .row{width:100%}
+
+/* 版本卡：竖向排列，选中的把价钱放大 */
+.vplans{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.vplan{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px;position:relative}
+.vplan.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.vplan.hot:after{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--wine,#7B3B33)}
+.vplan.used{opacity:.55}
+.vplanhead{display:flex;align-items:center;gap:8px}
+.vplann{font-family:var(--serif);font-size:17px}
+.vplantag{font-size:10.5px;font-style:normal;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.vplantag.hot{color:var(--wine,#7B3B33);border-color:rgba(123,59,51,.34)}
+.vplanprice{margin-left:auto;display:flex;align-items:baseline;gap:4px}
+.vplanprice b{font-family:var(--serif);font-size:24px;line-height:1;font-weight:400}
+.vplanprice i{font-style:normal;font-size:11px;color:var(--ink3)}
+.vplansub{font-size:11.5px;color:var(--ink3);margin-top:5px}
+.paysteps{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.paystep{display:flex;gap:11px;align-items:flex-start}
+.paystep i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;color:var(--ink2)}
+.paystep p{font-size:12.5px;line-height:1.75;color:var(--ink2);margin:0}
+.paystep b{color:var(--ink)}
+
+/* ---- 宠物家园：有天空、有院子、会动 ---- */
+.petstage{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3.05;height:auto;min-height:0;display:block;
+  background:linear-gradient(#D9E9E6 0%,#E7EFE4 46%,#DCE7CE 47%,#CBDCC0 100%)}
+.petstage .sky,.petstage .ground,.petstage .fx{position:absolute;inset:0}
+.petstage svg{width:100%;height:100%;display:block}
+.petstage .room{position:absolute;inset:0}
+.petstage .pethero{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:center}
+.petstage .pethero .pet{width:44%;max-width:190px;height:auto;filter:drop-shadow(0 10px 12px rgba(27,26,23,.10))}
+.petstage .propsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 动起来 */
+@keyframes jxbreath{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.5%) scale(1.012)}}
+@keyframes jxtail{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+@keyframes jxblink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@keyframes jxsway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+@keyframes jxglow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes jxsteam{0%{opacity:0;transform:translateY(2px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-9px)}}
+@keyframes jxdrift{0%{transform:translateX(0)}100%{transform:translateX(16px)}}
+.petstage .pethero .pet{animation:jxbreath 4.6s ease-in-out infinite;transform-origin:50% 92%}
+.petstage .pethero .pet .ptail{animation:jxtail 5.2s ease-in-out infinite;transform-origin:70% 78%}
+.petstage .pethero .pet .peye{animation:jxblink 7.4s ease-in-out infinite;transform-origin:center}
+.petstage .grass{animation:jxsway 6s ease-in-out infinite;transform-origin:50% 100%}
+.petstage .lampglow{animation:jxglow 3.4s ease-in-out infinite}
+.petstage .steam{animation:jxsteam 3.6s ease-in-out infinite}
+.petstage .cloud{animation:jxdrift 14s ease-in-out infinite alternate}
+.petstage .fly{animation:jxfly 9s ease-in-out infinite}
+@keyframes jxfly{0%{transform:translate(0,0)}25%{transform:translate(6px,-4px)}50%{transform:translate(12px,2px)}75%{transform:translate(5px,4px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion: reduce){
+  .petstage *{animation:none!important}
+}
+
+/* 首页的试衣间入口 */
+.homegame{margin:14px 0 2px;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--surface);width:100%;text-align:left}
+.homegame b{font-family:var(--serif);font-size:14.5px;flex:none}
+.homegame span{font-size:11px;color:var(--ink3);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homegame em{margin-left:auto;flex:none;font-style:normal;font-size:11px;color:var(--ink3)}
+@media (max-height:700px){
+  #chatChips{display:none}
+  .homewx{margin-bottom:-2px}
+}

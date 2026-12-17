@@ -15,8 +15,8 @@
 <meta property="og:type" content="website">
 <!-- 首屏先把底色和状态栏钉住：网慢时不会白闪一下，也不会让图标先变大再缩回去 -->
 <style>html,body{background:#F4F1E9;margin:0}.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.statusbar .right{display:flex;align-items:center;gap:5px}.sbi{width:16px;height:11px;display:block}</style>
-<link rel="stylesheet" href="styles.css?v=52">
-<link rel="stylesheet" href="assets.css?v=52">
+<link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="assets.css?v=53">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F4F1E9">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -100,7 +100,7 @@
           <div class="line">你有的衣服，<br>够你今天穿。</div>
           <button class="btn btn-primary" data-go="test">开始</button>
           <button class="wlogin" data-act="openLogin">已有账号，登录</button>
-          <div class="foot">内测版 3.0 · 资料只存在这台设备</div>
+          <div class="foot">内测版 4.0 · 资料只存在这台设备</div>
         </div>
       </div>
     </section>
@@ -110,13 +110,19 @@
       <div class="authbox">
         <button class="authback" data-act="authBack" aria-label="返回">‹</button>
         <div class="authmark">镜叙</div>
-        <div class="eyebrow" style="margin-top:14px">邀请制内测</div>
-        <h1 id="authTitle">先认识一下</h1>
-        <p class="sub" id="authSub">只用来找回你的衣橱。手机号不会出现在社区里。</p>
-        <div class="seg" id="authSeg">
-          <button class="on" data-authmode="reg">注册</button>
-          <button data-authmode="login">登录</button>
+        <div class="eyebrow" style="margin-top:14px">第 3 步 · 登录</div>
+        <h1 id="authTitle">把你的族群<br>和衣橱存下来</h1>
+        <p class="sub" id="authSub">登录之后，这十一题算出的族群、以后记的每一套、领的宠物，都跟着这个账号。</p>
+
+        <div class="provs">
+          <button class="prov" data-act="provLogin" data-prov="wechat"><i>微</i><span>微信登录</span></button>
+          <button class="prov" data-act="provLogin" data-prov="qq"><i>Q</i><span>QQ 登录</span></button>
+          <button class="prov" data-act="provLogin" data-prov="apple"><i>⌘</i><span>Apple 登录</span></button>
         </div>
+        <p class="provnote">内测版还没接这三家的后端：点一下会先在这台手机上登录，换手机不会同步。正式版换成真的微信 / QQ / Apple 登录。</p>
+
+        <div class="orsep"><i></i><span>或手机号</span><i></i></div>
+
         <div class="field">
           <label>手机号</label>
           <div class="inputrow"><span class="pre">+86</span><input id="authPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel"></div>
@@ -125,24 +131,27 @@
           <label>验证码</label>
           <div class="inputrow"><input id="authCode" inputmode="numeric" maxlength="4" placeholder="4 位数字"><button class="send" id="sendCode" data-act="sendCode">发送验证码</button></div>
         </div>
-        <div class="field" id="roleField">
-          <label>你是什么身份</label>
-          <div class="authroles" id="authRoles">
-            <button data-act="regRole" data-role="princess">公主</button>
-            <button data-act="regRole" data-role="empress">女皇</button>
-            <button data-act="regRole" data-role="miss">小姐</button>
-            <button data-act="regRole" data-role="young">公子</button>
-          </div>
-          <p class="rolehint">她会按这个身份称呼您。注册后在「我 → 我的身份」改，只能在那里改。</p>
-        </div>
         <div class="agree">
           <button class="cbox" id="agreeBox" data-act="agree" aria-label="同意社区公约"></button>
           <div>我已阅读并同意 <button class="lnk" data-sheet="rules">《社区公约》</button> 和 <button class="lnk" data-go="privacy">《隐私说明》</button></div>
         </div>
-        <button class="btn btn-primary" id="authSubmit" style="margin-top:20px;width:100%" data-act="authSubmit">注册并开始</button>
-        <button class="authskip" data-act="authSkip">先看看，不注册</button>
-        <div class="afoot">内测版 · 仅限受邀成员 · 不评价长相</div>
+        <button class="btn btn-primary" id="authSubmit" style="margin-top:20px;width:100%" data-act="authSubmit">登录</button>
+        <button class="authskip" data-act="authSkip">先不登录，只看看</button>
+        <div class="afoot">内测版 · 资料只存在这台设备</div>
       </div>
+    </section>
+
+    <!-- 00c 选版本 -->
+    <section class="view" id="v-plan">
+      <div class="eyebrow">第 4 步 · 选版本</div>
+      <h1 class="tqh">先用哪个<br>版本</h1>
+      <p class="sub">免费版一直能用。付一次用一段时间，不自动续费，也不会哪天悄悄扣钱。</p>
+      <div class="plans" id="planList"></div>
+      <div class="bottomdock">
+        <button class="btn btn-primary" id="planGo" data-act="planGo">继续</button>
+        <button class="btn-text" style="margin:16px auto 0;display:block" data-act="planFree">先用免费版，进去看看</button>
+      </div>
+      <p class="vprivacy">内测期还没接支付：选好方案后会给你一个付款方式，付完拿到 JX 码，在下面输入就开通。</p>
     </section>
 
     <!-- 00b community quiz -->
@@ -164,12 +173,12 @@
         <h1 class="homeh1">今天穿什么，<br>问<span id="homeWho">狸奴</span>。</h1>
         <div class="homewx" id="homeWx">22° · 多云</div>
         <button class="guestbar" id="homeGuest" data-act="openLogin" hidden>游客 · 记录不保存，登录后衣橱才留得住<i class="chev"></i></button>
-        <button class="tourcta" id="tourCta" data-act="tourStart" hidden>第一次来 · 30 秒认一下这五个格子<i class="chev"></i></button>
       </div>
 
       <div class="homescroll" id="homeScroll">
         <div class="chat" id="chat"></div>
         <div id="homeToday"></div>
+        <div id="homeGame"></div>
         <div id="homeAside"></div>
         <div class="homefoot" id="homeFoot"></div>
       </div>
@@ -427,7 +436,6 @@
 
       <div class="label">设置</div>
       <div class="rows">
-        <button class="row" data-act="roleSheet"><span class="rl">我的身份</span><span class="rr"><span id="roleRowVal">公主</span> <i class="chev"></i></span></button>
         <button class="row" data-go="member"><span class="rl">会员与订阅</span><span class="rr" id="memberRowVal">免费版 · 30 件 <i class="chev"></i></span></button>
         <button class="row" data-go="skin"><span class="rl">外观皮肤</span><span class="rr" id="skinRowVal">纸白 <i class="chev"></i></span></button>
         <button class="row" data-act="exportYear"><span class="rl">导出年度穿搭数据</span><span class="rr">CSV · 会员 <i class="chev"></i></span></button>
@@ -468,8 +476,8 @@
     <section class="view" id="v-member">
       <button class="back" data-back>‹ 返回</button>
       <div class="vipwall-head" style="margin-top:16px"><span class="pet md on-surface" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-pet="sit"></svg></span><div class="eyebrow" style="margin:0">会员</div></div>
-      <h1>¥99 一年<br>不自动续费</h1>
-      <p class="sub">免费版可以一直用：每天记一套、衣橱装 30 件、看近 30 天的图鉴。会员解决的是装不下和翻不回去。</p>
+      <h1>六档<br>都是一次付清</h1>
+      <p class="sub">免费版可以一直用：每天记一套、衣橱装 30 件、看近 30 天的图鉴。付费解决的只是「装不下」和「翻不回去」。</p>
       <div id="vipStatus"></div>
 
       <div class="label">会员里有什么</div>
@@ -489,16 +497,16 @@
         <input id="vipCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="JX-XXXX-XXXX" aria-label="会员解锁码">
         <button class="btn btn-primary" data-act="unlockVip">解锁</button>
       </div>
-      <p class="sub" style="font-size:11.5px;color:var(--ink3);margin-top:8px">付款后你会拿到一串 JX 开头的码。输进去就开通一年，只在这台设备上生效，换手机请先用备份码搬数据。</p>
+      <p class="sub" style="font-size:11.5px;color:var(--ink3);margin-top:8px">付款后你会拿到一串 JX 开头的码，码里写着买的是哪一档，输进去按那一档的期限开通。只在这台设备上生效，换手机请先用备份码搬数据。</p>
 
       <div class="bene" style="margin-top:20px">
-        <li>按年卖，不按月，不自动续费，不会哪天悄悄扣钱</li>
+        <li>六档：终身 / 年 / 季 / 月 / 7 天体验 / 免费。都是一次付清，不自动续费，不会哪天悄悄扣钱</li>
         <li>不付钱也能用：衣橱装 30 件，每天都能量、能记</li>
         <li>备份码永远免费——数据搬走是你本来就该有的权利</li>
         <li>这段期间的钱只用来把这套东西做下去</li>
         <li>不满意随时退，不用讲理由</li>
       </div>
-      <div class="bottomdock"><button class="btn btn-primary" data-act="buyVip">¥99 / 年 · 怎么买</button></div>
+      <div class="bottomdock"><button class="btn btn-primary" data-act="buyVip">看六个版本 · ¥1 先试 7 天</button></div>
     </section>
 
     <!-- 12 privacy -->
@@ -582,20 +590,6 @@
     </button>
   </nav>
 
-  <!-- 功能导览：底部五格聚光 -->
-  <div class="tour" id="tour" hidden>
-    <div class="tour-hole" id="tourHole"></div>
-    <div class="tour-card" id="tourCard">
-      <div class="tour-step" id="tourStep">功能导览 01 / 05</div>
-      <h3 id="tourTitle"></h3>
-      <p id="tourDesc"></p>
-      <div class="tour-btns">
-        <button class="btn btn-text" data-act="tourSkip">跳过</button>
-        <button class="btn btn-primary" data-act="tourNext" id="tourNext">下一步</button>
-      </div>
-    </div>
-  </div>
-
   <div class="scrim" id="scrim"></div>
   <div class="sheet" id="sheet">
     <div class="grab"></div>
@@ -606,10 +600,10 @@
 </div>
 </div>
 
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=52").catch(() => {}));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=53").catch(() => {}));
 }
 </script>
 </body>
